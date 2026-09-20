@@ -17,11 +17,12 @@ records exactly what is formalized.
 | 7 | Three Hard Theorems | **Theorems 1–9** | 5 of 20 |
 | 8 | Least Upper Bounds | **P13** and consequences | selected |
 | 9 | Derivatives | **Theorem 1**, all worked examples | — |
+| 10 | Differentiation | **Theorems 1–9**, including the Chain Rule | — |
 | 21 | `e` is Transcendental | **the main theorem** | — |
 
 Everything builds with no `sorry`, and every audited result depends only on
-`propext`, `Classical.choice` and `Quot.sound`. About 4,100 lines across roughly
-420 declarations.
+`propext`, `Classical.choice` and `Quot.sound`. About 4,400 lines across roughly
+440 declarations.
 
 ### Chapters 1 and 2 — complete
 
@@ -97,6 +98,32 @@ derivatives are defined and computed for `x²`.
 
 Chapter 9's problem set is not yet formalized.
 
+### Chapter 10 — the rules of differentiation
+
+All nine of Spivak's theorems: constants and the identity, the sum rule, the
+product rule, constant multiples (with negation and subtraction as corollaries),
+the power rule by induction on `n` — which supersedes the direct proof in
+Chapter 9 — the reciprocal rule, the quotient rule, and the **Chain Rule**.
+
+The Chain Rule is proved Spivak's way, through the auxiliary function
+
+    φ(h) = (f(g(a+h)) − f(g(a)))/(g(a+h) − g(a))  when the denominator is nonzero,
+    φ(h) = f'(g(a))                               otherwise.
+
+The point of the two-case definition, as Spivak stresses, is that
+`(f∘g)(a+h) − (f∘g)(a) = φ(h)·(g(a+h) − g(a))` then holds in *both* cases, so
+no division by a quantity that may vanish for arbitrarily small `h` is ever
+performed. The naive argument fails for exactly this reason, and
+`x² sin(1/x)` is the standard witness.
+
+The reciprocal rule needs `g(a+h) ≠ 0` near `a`, which comes from continuity
+(Theorem 9-1) and the local sign lemma (Theorem 6-3); this is recorded
+explicitly rather than assumed.
+
+As an application, the derivative of `x² sin(1/x)` away from `0` is computed to
+be `2x sin(1/x) − cos(1/x)`, which together with `f'(0) = 0` from Chapter 9
+shows that `f'` is not continuous at `0`.
+
 ### `e` is transcendental
 
 `TranscendenceE.transcendental_e : Transcendental ℚ (Real.exp 1)`.
@@ -124,7 +151,7 @@ is a substantial project in its own right — Mathlib has been carrying the
 analytical half for years without it. Nothing here should be read as progress
 toward it.
 
-Also not done: Chapter 9's problems, Chapters 10–20 and 22–30 (derivatives through complex power
+Also not done: the problem sets of Chapters 9 and 10, Chapters 11–20 and 22–30 (derivatives through complex power
 series, and the Epilogue), and the remaining problems of Chapters 3–8 — roughly
 20 in Chapter 5, 15 in Chapter 7, 4 in Chapter 6, and most of Chapters 3, 4 and
 8.  Several of the unformalized ones (Chapter 5 Problems 23, 24; Chapter 6

@@ -26,7 +26,7 @@
 \newcommand{\eps}{\varepsilon}
 
 \title{A Formalization of Spivak's \emph{Calculus}\\[4pt]
-\large Chapters 1--9, and the transcendence of $e$}
+\large Chapters 1--10, and the transcendence of $e$}
 \author{Jon-Erik G.\ Storm, with Claude}
 \date{September 19, 2026}
 
@@ -36,7 +36,7 @@
 \begin{abstract}
 This document is the English counterpart of a Lean~4 formalization of Michael
 Spivak's \emph{Calculus}. It covers Chapters 1 and 2 in full (every problem),
-Chapters 3--9 (all of the theorems proved in the text, with selected problems),
+Chapters 3--10 (all of the theorems proved in the text, with selected problems),
 and a proof that $e$ is transcendental, which is the subject of Spivak's
 Chapter 21. Each result carries the name of the corresponding Lean declaration.
 The formalization compiles without \lean{sorry}, and every audited theorem
@@ -876,6 +876,81 @@ strictly stronger than continuity, but not by as much as one might hope, since
 a function can be differentiable at a point and still oscillate wildly near it.
 \end{remark}
 
+\section{Chapter 10: Differentiation}
+
+\begin{theorem}[Theorems 1--6, \lean{theorem1}--\lean{theorem6}]
+Constants have derivative $0$ and the identity has derivative $1$. If $f$ and
+$g$ are differentiable at $a$ then so are $f+g$ and $f\cdot g$, with
+\[
+(f+g)'(a)=f'(a)+g'(a),\qquad (f\cdot g)'(a)=f'(a)g(a)+f(a)g'(a).
+\]
+Consequently $(cf)'=cf'$, $(-f)'=-f'$ and $(f-g)'=f'-g'$, and by induction on
+$n$, $(x^n)'=nx^{n-1}$.
+\end{theorem}
+\begin{proof}
+For the product, add and subtract $f(a+h)g(a)$:
+\[
+\frac{f(a+h)g(a+h)-f(a)g(a)}{h}
+=f(a+h)\cdot\frac{g(a+h)-g(a)}{h}+\frac{f(a+h)-f(a)}{h}\cdot g(a).
+\]
+The first factor tends to $f(a)$ because differentiability implies continuity
+(Theorem 9.1); the rest is Theorem 5.2.
+\end{proof}
+
+\begin{theorem}[Theorems 7 and 8, \lean{theorem7}, \lean{theorem8}]
+If $g$ is differentiable at $a$ and $g(a)\neq0$ then
+\[
+\Bigl(\frac1g\Bigr)'(a)=\frac{-g'(a)}{g(a)^2},\qquad
+\Bigl(\frac fg\Bigr)'(a)=\frac{g(a)f'(a)-f(a)g'(a)}{g(a)^2}.
+\]
+\end{theorem}
+\begin{proof}
+For the reciprocal one must first know that $g(a+h)\neq0$ for small $h$, which
+follows from continuity together with the local sign lemma (Theorem 6.3); the
+formalization records this step rather than assuming it. Then for such $h$,
+\[
+\frac{1/g(a+h)-1/g(a)}{h}=-\frac{g(a+h)-g(a)}{h}\cdot\frac{1}{g(a)g(a+h)},
+\]
+and both factors have limits. The quotient rule follows by writing
+$f/g=f\cdot(1/g)$ and applying the product rule.
+\end{proof}
+
+\begin{theorem}[Theorem 9, the Chain Rule, \lean{theorem9}]
+If $g$ is differentiable at $a$ and $f$ is differentiable at $g(a)$, then
+$f\circ g$ is differentiable at $a$ and
+\[
+(f\circ g)'(a)=f'(g(a))\cdot g'(a).
+\]
+\end{theorem}
+\begin{proof}
+The naive argument multiplies and divides by $g(a+h)-g(a)$, which may vanish
+for arbitrarily small $h$; the function $x^2\sin(1/x)$ is the standard witness,
+since its derivative at $0$ is $0$ while it is not constant near $0$.
+Spivak's device is the auxiliary function
+\[
+\phi(h)=\begin{cases}
+\dfrac{f(g(a+h))-f(g(a))}{g(a+h)-g(a)}, & g(a+h)-g(a)\neq0,\\[2ex]
+f'(g(a)), & g(a+h)-g(a)=0.
+\end{cases}
+\]
+First, $\phi(h)\to f'(g(a))$ as $h\to0$: given $\eps$, take $\delta'$ from the
+differentiability of $f$ at $g(a)$, then $\delta$ from the continuity of $g$ at
+$a$ so that $\abs{g(a+h)-g(a)}<\delta'$; in the first case the estimate is the
+one for $f$, and in the second $\phi(h)$ equals $f'(g(a))$ exactly.
+Second, and this is the point of the two-case definition,
+\[
+\frac{f(g(a+h))-f(g(a))}{h}=\phi(h)\cdot\frac{g(a+h)-g(a)}{h}
+\]
+holds for every $h\neq0$, including those where the denominator vanishes,
+because then both sides are $0$. Now take limits.
+\end{proof}
+
+\begin{proposition}[\lean{xsqsin\_deriv\_ne\_zero}]
+For $x\neq0$ the derivative of $x^2\sin(1/x)$ is
+$2x\sin(1/x)-\cos(1/x)$. Combined with $f'(0)=0$ from Chapter 9, this shows
+$f'$ exists everywhere but is not continuous at $0$.
+\end{proposition}
+
 \section{The transcendence of \texorpdfstring{$e$}{e}}\label{sec:e}
 
 \begin{theorem}[\lean{transcendental\_e}]
@@ -989,7 +1064,7 @@ a substantial project in its own right.
 The Lean development is organized one file per chapter, in the namespace
 \lean{Spivak.ChapterNN}, with Spivak's numbering preserved: Problem $n$ part
 (iii) is \lean{problemn\_iii}, and a numbered theorem of the text is
-\lean{theoremN}. Altogether it is about 4{,}100 lines.
+\lean{theoremN}. Altogether it is about 4{,}400 lines.
 
 \begin{center}
 \begin{tabular}{llr}
@@ -1005,6 +1080,7 @@ File & Content & Lines\\
 \lean{Chapter07.lean} & Theorems 1--9, Problems & 390\\
 \lean{Chapter08.lean} & P13 and consequences & 112\\
 \lean{Chapter09.lean} & derivatives: Theorem 1, the power rule & 263\\
+\lean{Chapter10.lean} & differentiation: Theorems 1--9 & 272\\
 \lean{TranscendenceE.lean} & $e$ is transcendental & 230\\
 \lean{Verify.lean} & axiom audit & 37\\
 \hline
@@ -1012,7 +1088,7 @@ File & Content & Lines\\
 \end{center}
 
 There is no \lean{sorry} anywhere in the project. \lean{Verify.lean} prints the
-axioms of a representative theorem from each chapter; all thirty-one depend only
+axioms of a representative theorem from each chapter; all thirty-five depend only
 on \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}. Mathlib is
 used for background facts about $\Q$ and $\Z$, for tactics, and for the
 analytical lemma of Section~\ref{sec:e}; the definitions of limit and

@@ -48,6 +48,7 @@ each chapter. There is no `sorry` anywhere in the project.
 | `SpivakCalculus/Chapter07.lean` | Three Hard Theorems: intermediate value, boundedness, extreme value |
 | `SpivakCalculus/Chapter08.lean` | Least Upper Bounds: P13 and its consequences |
 | `SpivakCalculus/Chapter09.lean` | Derivatives: Theorem 1, the power rule, the standard counterexamples |
+| `SpivakCalculus/Chapter10.lean` | Differentiation: Theorems 1-9, including the Chain Rule |
 | `SpivakCalculus/TranscendenceE.lean` | Chapter 21: `e` is transcendental |
 | `SpivakCalculus/Verify.lean` | axiom audit |
 | `docs/spivak-formalization.tex` / `.pdf` | the whole development written out as English mathematics |
