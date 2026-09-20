@@ -1,0 +1,876 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\hypersetup{colorlinks=true,linkcolor=blue!60!black,urlcolor=blue!60!black}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{problem}[theorem]{Problem}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\lean}[1]{\texttt{\small #1}}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\eps}{\varepsilon}
+
+\title{A Formalization of Spivak's \emph{Calculus}\\[4pt]
+\large Chapters 1--8, and the transcendence of $e$}
+\author{Jon-Erik G.\ Storm, with Claude}
+\date{September 19, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This document is the English counterpart of a Lean~4 formalization of Michael
+Spivak's \emph{Calculus}. It covers Chapters 1 and 2 in full (every problem),
+Chapters 3--8 (all of the theorems proved in the text, with selected problems),
+and a proof that $e$ is transcendental, which is the subject of Spivak's
+Chapter 21. Each result carries the name of the corresponding Lean declaration.
+The formalization compiles without \lean{sorry}, and every audited theorem
+depends only on the three standard axioms of Lean's classical logic.
+
+Two points deserve emphasis at the outset. First, Chapters 5--8 use Spivak's own
+$\eps$--$\delta$ definitions rather than the filter-based definitions of
+Mathlib, so the three hard theorems are obtained by his least upper bound
+arguments and not as corollaries of general topology. Second, the transcendence
+of $e$ is \emph{not} available in Mathlib; only the analytical half of the
+Lindemann--Weierstrass theorem is, and the argument in Section~\ref{sec:e} is
+built on top of it. The transcendence of $\pi$ is not proved here, and
+Section~\ref{sec:pi} explains what is missing.
+\end{abstract}
+
+\tableofcontents
+
+\section{Chapter 1: Basic Properties of Numbers}
+
+Spivak opens with twelve properties. P1--P9 say that the numbers form a field;
+P10--P12 say that the positive elements are closed under addition and
+multiplication and obey trichotomy. Together they say exactly that we have an
+ordered field.
+
+\paragraph{The setting.} Wherever a result of this chapter really is a
+consequence of P1--P12, the formalization states it for an arbitrary ordered
+field, which in Lean is
+\lean{[Field F] [LinearOrder F] [IsStrictOrderedRing F]}. The restriction is
+then visible in the statement's type rather than merely asserted in prose.
+Problems mentioning $\sqrt{\,}$, $\sqrt[3]{\,}$, $\pi$ or $2^x$ need more than
+P1--P12; those are stated over $\R$ and say so.
+
+\subsection{The properties, and what follows from them}
+
+\begin{description}[leftmargin=4em,labelwidth=3.2em,align=left,itemsep=2pt]
+\item[(P1)] $a+(b+c)=(a+b)+c$.
+\item[(P2)] $a+0=0+a=a$.
+\item[(P3)] $a+(-a)=(-a)+a=0$.
+\item[(P4)] $a+b=b+a$.
+\item[(P5)] $a\cdot(b\cdot c)=(a\cdot b)\cdot c$.
+\item[(P6)] $a\cdot 1=1\cdot a=a$, and $1\neq 0$.
+\item[(P7)] $a\cdot a^{-1}=a^{-1}\cdot a=1$ for $a\neq 0$.
+\item[(P8)] $a\cdot b=b\cdot a$.
+\item[(P9)] $a\cdot(b+c)=a\cdot b+a\cdot c$.
+\item[(P10)] Exactly one of $a=0$, $a\in P$, $-a\in P$ holds.
+\item[(P11)] If $a,b\in P$ then $a+b\in P$.
+\item[(P12)] If $a,b\in P$ then $a\cdot b\in P$.
+\end{description}
+
+\begin{proposition}[\lean{eq\_zero\_of\_add\_self\_eq}]
+If $a+x=a$ for a single $a$, then $x=0$.
+\end{proposition}
+\begin{proof}
+Add $-a$ on the left: $(-a)+(a+x)=(-a)+a=0$, so by P1, $((-a)+a)+x=0$, hence
+$0+x=0$ and $x=0$. All of P1--P3 are used.
+\end{proof}
+
+\begin{proposition}[\lean{mul\_zero'}, \lean{neg\_mul'}, \lean{neg\_mul\_neg'}]
+$a\cdot 0=0$; $(-a)\cdot b=-(a\cdot b)$; and $(-a)\cdot(-b)=a\cdot b$.
+\end{proposition}
+\begin{proof}
+From P9, $a\cdot 0+a\cdot 0=a\cdot(0+0)=a\cdot 0$, so $a\cdot 0=0$ by the
+previous proposition. Then
+$(-a)\cdot b+a\cdot b=\bigl((-a)+a\bigr)\cdot b=0\cdot b=0$, which gives the
+second claim. Applying it twice,
+$(-a)\cdot(-b)=-\bigl(a\cdot(-b)\bigr)=-\bigl(-(a\cdot b)\bigr)=a\cdot b$.
+The rule that a product of two negatives is positive is thus forced by P1--P9;
+it is not an independent convention.
+\end{proof}
+
+\begin{proposition}[\lean{eq\_of\_sub\_comm}]
+If $a-b=b-a$ then $a=b$.
+\end{proposition}
+\begin{proof}
+Adding $b$ to both sides and rearranging gives $a+a=b+b$, so
+$a\cdot(1+1)=b\cdot(1+1)$. Dividing by $1+1$ requires $1+1\neq 0$, which is
+where P10--P12 enter: $1=1^2>0$, hence $1+1>0$. Problem 25 shows that this
+cannot be avoided.
+\end{proof}
+
+\begin{proposition}[\lean{lt\_trans'}, \lean{mul\_pos\_of\_neg\_of\_neg'},
+\lean{sq\_pos\_of\_ne\_zero}, \lean{one\_pos'}]
+$<$ is transitive; a product of two negatives is positive; $a^2>0$ for
+$a\neq 0$; and $1>0$.
+\end{proposition}
+\begin{proof}
+If $a<b$ and $b<c$ then $b-a$ and $c-b$ lie in $P$, so by P11 their sum $c-a$
+does. If $a<0$ and $b<0$ then $-a,-b\in P$, so by P12 $(-a)(-b)=ab\in P$.
+Combining with P12 itself, $a^2>0$ whenever $a\neq 0$; in particular
+$1=1^2>0$.
+\end{proof}
+
+\subsection{Theorem 1: the triangle inequality}
+
+\begin{theorem}[\lean{theorem1}]\label{thm:tri}
+For all $a,b$ we have $\abs{a+b}\le\abs{a}+\abs{b}$.
+\end{theorem}
+\begin{proof}
+Spivak's proof is by four cases, and that is the proof formalized.
+
+If $a\ge 0$ and $b\ge 0$, then $a+b\ge 0$ and both sides equal $a+b$.
+If $a\le 0$ and $b\le 0$, then $a+b\le 0$ and both sides equal $-a-b$.
+
+If $a\ge 0$ and $b\le 0$, we must show $\abs{a+b}\le a-b$. When $a+b\ge 0$ this
+reads $a+b\le a-b$, i.e.\ $b\le -b$, true since $b\le 0$. When $a+b\le 0$ it
+reads $-a-b\le a-b$, i.e.\ $-a\le a$, true since $a\ge 0$.
+
+The case $a\le 0$, $b\ge 0$ is the previous one with $a$ and $b$ interchanged.
+\end{proof}
+
+\begin{proposition}[\lean{theorem1\_eq\_iff}]
+Equality holds in Theorem~\ref{thm:tri} if and only if $ab\ge 0$, that is,
+exactly when $a$ and $b$ have the same sign or one of them is $0$.
+\end{proposition}
+
+\subsection{The problems}
+
+\begin{problem}[\lean{problem1}]
+$ax=a$ with $a\neq 0$ forces $x=1$; $x^2-y^2=(x-y)(x+y)$; $x^2=y^2$ implies
+$x=\pm y$; $x^3-y^3=(x-y)(x^2+xy+y^2)$; and in general
+\[
+x^n-y^n=(x-y)\sum_{i=0}^{n-1}x^i y^{\,n-1-i},
+\]
+while $x^3+y^3=(x+y)(x^2-xy+y^2)$ and more generally $x+y$ divides $x^n+y^n$
+for odd $n$.
+\end{problem}
+
+\begin{problem}[\lean{problem2}]
+The fallacious proof that $2=1$ divides by $x-y$, which is $0$ under the
+standing assumption $x=y$. The formalization records that the last valid step
+$(x+y)(x-y)=y(x-y)$ does hold, that the conclusion $x+y=y$ does not follow, and
+that cancellation is legitimate exactly when the cancelled factor is nonzero.
+\end{problem}
+
+\begin{problem}[\lean{problem3}]
+The arithmetic of fractions: $a/b=ac/(bc)$, $a/b+c/d=(ad+bc)/(bd)$,
+$(ab)^{-1}=a^{-1}b^{-1}$, $(a/b)(c/d)=ac/(db)$, $(a/b)\big/(c/d)=ad/(bc)$, and
+$a/b=c/d$ iff $ad=bc$. Moreover $a/b=b/a$ exactly when $a=\pm b$.
+\end{problem}
+
+\begin{problem}[\lean{problem4}]
+Fourteen inequalities, each formalized as an equivalence describing its
+solution set. For instance $4-x<3-2x \iff x<-1$; $5-x^2<8$ always;
+$5-x^2<-2 \iff \sqrt 7<\abs{x}$; $(x-1)(x-3)>0 \iff x<1$ or $x>3$;
+$x^2-2x+2>0$ always; $2^x<8 \iff x<3$; and $x+3^x<4 \iff x<1$, the last
+because $x\mapsto x+3^x$ is strictly increasing and takes the value $4$ at
+$x=1$.
+
+Part (xiii) needs a caveat. The assertion
+$1/x+1/(1-x)>0 \iff 0<x<1$ is stated with the hypotheses $x\neq 0$ and
+$x\neq 1$, since Lean's convention $1/0=0$ would otherwise make the left side
+true at $x=0$.
+\end{problem}
+
+\begin{problem}[\lean{problem5}, \lean{problem6}]
+The basic manipulations of inequalities, and the monotonicity of $x\mapsto x^n$:
+for $0\le x<y$ we have $x^n<y^n$; for odd $n$ this holds without the sign
+restriction; $x^n=y^n$ forces $x=y$ for odd $n$ and $x=\pm y$ for even $n$.
+\end{problem}
+
+\begin{problem}[\lean{problem7}]
+If $0<a<b$ then
+\[
+a<\sqrt{ab}<\frac{a+b}{2}<b,
+\]
+and $\sqrt{ab}\le (a+b)/2$ for all $a,b\ge 0$.
+\end{problem}
+\begin{proof}
+Since $a^2<ab$ and the square root is increasing, $a=\sqrt{a^2}<\sqrt{ab}$.
+For the middle inequality, $(a-b)^2\ge 0$ gives $ab\le\bigl((a+b)/2\bigr)^2$,
+with strict inequality when $a\neq b$; take square roots. The last inequality
+is $a<b$ rearranged.
+\end{proof}
+
+\begin{problem}[\lean{problem8}]
+Spivak's alternative axioms P$'$10--P$'$13, stated for an abstract relation,
+imply P10--P12 for the set $P=\{a: 0\prec a\}$. The formalization carries the
+relation as a parameter, so nothing about the ambient order is used.
+\end{problem}
+
+\begin{problem}[\lean{problem9}--\lean{problem11}]
+Simplifying absolute values, removing them by cases, and solving equations and
+inequalities containing them. Among these: $\abs{x-3}=8$ iff $x=11$ or $x=-5$;
+$\abs{x-1}+\abs{x-2}>1$ iff $x<1$ or $x>2$; and $\abs{x-1}+\abs{x+1}<2$ is
+never true.
+\end{problem}
+
+\begin{remark}[A correction]
+Part (viii) of Problem 11 asks for the solutions of
+$\abs{x-1}\cdot\abs{x+2}=3$. Since $(x-1)(x+2)=x^2+x-2$, the equation is
+$x^2+x-2=\pm 3$. The choice $-3$ gives $x^2+x+1=0$, which has no real root; the
+choice $+3$ gives $x^2+x-5=0$, so
+\[
+x=\frac{-1\pm\sqrt{21}}{2}.
+\]
+These are irrational. An earlier attempt at this formalization recorded the
+answer as $x=2$ or $x=-3$, which is wrong: at $x=2$ the left side is $4$.
+\end{remark}
+
+\begin{problem}[\lean{problem12}--\lean{problem14}]
+The standard identities and inequalities for $\abs{\cdot}$:
+$\abs{xy}=\abs{x}\abs{y}$, $\abs{1/x}=1/\abs{x}$,
+$\bigl|\abs{x}-\abs{y}\bigr|\le\abs{x-y}$, and
+$\abs{x+y+z}\le\abs{x}+\abs{y}+\abs{z}$, with equality exactly when
+$xy\ge 0$ and $(x+y)z\ge 0$. Also the formulas
+\[
+\max(x,y)=\frac{x+y+\abs{y-x}}{2},\qquad
+\min(x,y)=\frac{x+y-\abs{y-x}}{2},
+\]
+and the characterisation $-b\le a\le b \iff \abs a\le b$, which yields a second
+proof of Theorem~\ref{thm:tri}.
+\end{problem}
+
+\begin{problem}[\lean{problem15}--\lean{problem18}]
+Positivity of quadratic and quartic forms: $x^2+xy+y^2>0$ unless $x=y=0$, and
+similarly for $x^4+x^3y+x^2y^2+xy^3+y^4$; the cases in which
+$(x+y)^n=x^n+y^n$; the minima of several quadratics by completing the square;
+the quadratic formula; and the fact that $x^2+\alpha xy+y^2>0$ for all
+$(x,y)\neq(0,0)$ precisely when $\abs{\alpha}<2$.
+\end{problem}
+
+\begin{problem}[\lean{problem19}]
+The Schwarz inequality $x_1y_1+x_2y_2\le\sqrt{x_1^2+x_2^2}\sqrt{y_1^2+y_2^2}$,
+proved through Lagrange's identity
+\[
+(x_1^2+x_2^2)(y_1^2+y_2^2)=(x_1y_1+x_2y_2)^2+(x_1y_2-x_2y_1)^2,
+\]
+which also shows that equality forces $x_1y_2=x_2y_1$.
+\end{problem}
+
+\begin{problem}[\lean{problem20}--\lean{problem23}]
+The three estimates used throughout the book. If
+$\abs{x-x_0}<\eps/2$ and $\abs{y-y_0}<\eps/2$ then
+$\abs{(x\pm y)-(x_0\pm y_0)}<\eps$. If
+\[
+\abs{x-x_0}<\min\Bigl(\frac{\eps}{2(\abs{y_0}+1)},1\Bigr),\qquad
+\abs{y-y_0}<\frac{\eps}{2(\abs{x_0}+1)},
+\]
+then $\abs{xy-x_0y_0}<\eps$. If $y_0\neq 0$ and
+$\abs{y-y_0}<\min\bigl(\abs{y_0}/2,\;\eps\abs{y_0}^2/2\bigr)$ then $y\neq 0$
+and $\abs{1/y-1/y_0}<\eps$. The quotient estimate follows by combining the last
+two.
+\end{problem}
+
+\begin{problem}[\lean{problem24}]
+The placement of parentheses in a sum is irrelevant. Spivak's
+$a_1+\dots+a_n$ is the right-nested sum, which for a list is exactly
+\lean{List.sum}. An arbitrary parenthesisation is modelled by a binary tree
+whose leaves carry the summands, and the theorem \lean{problem24\_c} says that
+the value of any such tree equals the right-nested sum of its leaves, read in
+order.
+\end{problem}
+
+\begin{problem}[\lean{problem25}]
+The two-element field, realized as $\Z/2\Z$, satisfies P1--P9 and has
+$1+1=0$. So $1+1\neq 0$ is genuinely not a consequence of P1--P9.
+\end{problem}
+
+\section{Chapter 2: Numbers of Various Sorts}
+
+\subsection{Induction and its equivalents}
+
+\begin{theorem}[\lean{wellOrdering}, \lean{completeInduction}, \lean{problem10},
+\lean{problem11}]
+The following are equivalent formulations of the same principle, and each is
+derived from another in the formalization:
+\begin{enumerate}[label=(\roman*)]
+\item ordinary induction: a set containing $1$ and closed under $k\mapsto k+1$
+  contains every natural number;
+\item the well-ordering principle: every nonempty set of natural numbers has a
+  least member;
+\item complete induction: a set containing $1$, and containing $k+1$ whenever
+  it contains $1,\dots,k$, contains every natural number.
+\end{enumerate}
+\end{theorem}
+
+\begin{proposition}[\lean{sum\_range\_id}, \lean{problem1}, \lean{problem2}]
+$1+\dots+n=\tfrac{n(n+1)}{2}$; $1^2+\dots+n^2=\tfrac{n(n+1)(2n+1)}{6}$;
+$1^3+\dots+n^3=(1+\dots+n)^2$; $\sum_{i=1}^n(2i-1)=n^2$; and
+$\sum_{i=1}^n(2i-1)^2=\tfrac{n(2n-1)(2n+1)}{3}$.
+\end{proposition}
+
+\subsection{Binomial coefficients}
+
+\begin{theorem}[\lean{problem3}]
+Pascal's relation $\binom{n+1}{k+1}=\binom{n}{k}+\binom{n}{k+1}$; the fact that
+$k!(n-k)!$ divides $n!$, which is what makes the defining formula a natural
+number; the count of $k$-element subsets of an $n$-set; the binomial theorem
+\[
+(a+b)^n=\sum_{j=0}^{n}\binom{n}{j}a^{\,n-j}b^{\,j};
+\]
+and the four sums
+$\sum_j\binom nj=2^n$, $\sum_j(-1)^j\binom nj=0$, and the sums over odd and
+over even $j$, each equal to $2^{n-1}$.
+\end{theorem}
+
+\begin{theorem}[\lean{problem4}]
+Vandermonde's identity $\sum_{k=0}^{l}\binom nk\binom{m}{l-k}=\binom{n+m}{l}$,
+and the special case $\sum_{k=0}^{n}\binom nk^2=\binom{2n}{n}$.
+\end{theorem}
+
+\subsection{Sums}
+
+\begin{proposition}[\lean{problem5}, \lean{problem6}]
+The geometric sum $\sum_{i=0}^{n}r^i=\dfrac{1-r^{n+1}}{1-r}$ for $r\neq 1$,
+together with Spivak's derivation $S-rS=1-r^{n+1}$; the telescoping identity
+$\sum_{k<n}\bigl(f(k+1)-f(k)\bigr)=f(n)-f(0)$ on which his method rests; and
+the closed forms for $\sum k^3$, $\sum k^4$, $\sum\frac{1}{k(k+1)}$ and
+$\sum\frac{2k+1}{k^2(k+1)^2}$.
+\end{proposition}
+
+\begin{theorem}[Faulhaber, \lean{problem7\_faulhaber}]
+$\displaystyle\sum_{k<n}k^p=\sum_{i=0}^{p}\frac{B_i\binom{p+1}{i}n^{\,p+1-i}}{p+1}$,
+where $B_i$ are the Bernoulli numbers. The $i=0$ term is $n^{p+1}/(p+1)$, which
+is the leading behaviour Spivak's table displays.
+\end{theorem}
+
+\subsection{Irrationality}
+
+\begin{theorem}[\lean{sqrt\_two\_irrational}]
+No rational number has square $2$.
+\end{theorem}
+\begin{proof}
+Spivak's proof: if $(p/q)^2=2$ in lowest terms then $p^2=2q^2$, so $p^2$ is
+even, so $p$ is even (an odd number has odd square), say $p=2k$; then
+$2k^2=q^2$, so $q$ is even too, contradicting lowest terms. The formalization
+records the two parity facts \lean{even\_sq} and \lean{odd\_sq} and their
+consequence \lean{even\_of\_even\_sq} separately.
+\end{proof}
+
+\begin{proposition}[\lean{problem12}]
+A rational plus an irrational is irrational; a nonzero rational times an
+irrational is irrational. Neither statement survives dropping its hypothesis:
+$\sqrt2+(-\sqrt2)$ and $0\cdot\sqrt2$ are rational. There is a number
+($\sqrt[4]{2}$) whose square is irrational but whose fourth power is rational,
+and there are two irrationals whose sum and product are both rational.
+\end{proposition}
+
+\begin{theorem}[\lean{problem13}, \lean{problem14}, \lean{problem17}]
+$\sqrt3$, $\sqrt5$ and $\sqrt6$ are irrational, while $\sqrt4$ is not, which is
+exactly why Spivak's hint fails for it. More generally $\sqrt n$ is irrational
+unless $n$ is a perfect square, and $\sqrt[k]{n}$ is irrational unless $n$ is a
+$k$-th power. Both $\sqrt2+\sqrt6$ and $\sqrt2+\sqrt3$ are irrational.
+Every natural number exceeding $1$ is a product of primes, and there are
+infinitely many primes.
+\end{theorem}
+\begin{proof}[Proof for $\sqrt2+\sqrt3$]
+If $\sqrt2+\sqrt3=q$ were rational then squaring gives
+$5+2\sqrt6=q^2$, so $\sqrt6=(q^2-5)/2$ would be rational, contradicting the
+irrationality of $\sqrt6$. The argument for $\sqrt2+\sqrt6$ is the same, with
+$\sqrt3$ in place of $\sqrt6$.
+\end{proof}
+
+\begin{theorem}[\lean{problem18\_a}]
+A rational root of a monic polynomial with integer coefficients is an integer.
+\end{theorem}
+\begin{proof}
+Such a root is integral over $\Z$, and $\Z$ is integrally closed in $\Q$.
+\end{proof}
+
+\begin{theorem}[\lean{problem18\_b}]
+$\sqrt6-\sqrt2-\sqrt3$ is irrational.
+\end{theorem}
+\begin{proof}
+Write $s=\sqrt2$, $t=\sqrt3$, so that $\sqrt6=st$. First,
+\[
+(st+1)^2=7+2st,\qquad (s+t)^2=5+2st,
+\]
+so $(st+1)^2>(s+t)^2$ and both are positive, whence $st-s-t>-1$.
+
+Suppose $st-s-t=r$ with $r$ rational. Then $st=r+s+t$; squaring and using
+$s^2=2$, $t^2=3$ gives
+\[
+6=r^2+5+2rs+2rt+2st .
+\]
+Substituting $2st=2r+2s+2t$ and collecting terms,
+\[
+1-r^2-2r=2(r+1)(s+t).
+\]
+If $r\neq -1$ this exhibits $\sqrt2+\sqrt3=(1-r^2-2r)/\bigl(2(r+1)\bigr)$ as a
+rational number, contradicting the previous theorem. And $r=-1$ is excluded
+because $st-s-t>-1$.
+\end{proof}
+
+\begin{remark}
+This replaces a longer route through the minimal polynomial
+$X^4-22X^2-48X-23$, which is also correct but needs the rational root theorem
+and numerical bounds. Part (c) of Problem 18, the irrationality of
+$\sqrt2+\sqrt[3]{2}$, is not formalized; it requires a degree-six minimal
+polynomial.
+\end{remark}
+
+\subsection{Approximating \texorpdfstring{$\sqrt2$}{sqrt 2}}
+
+\begin{proposition}[\lean{problem16}]
+If $m^2/n^2<2$ then $(m+2n)^2/(m+n)^2>2$, and if $m>0$ the new approximation is
+strictly better:
+\[
+\frac{(m+2n)^2}{(m+n)^2}-2<2-\frac{m^2}{n^2}.
+\]
+The reversed statement holds with the inequalities reversed.
+\end{proposition}
+
+\begin{remark}[Two corrections]
+The hypothesis $m>0$ in the second inequality is necessary: at $m=0$ both sides
+equal $2$.
+
+Part (c) asks, given $m/n<\sqrt2$, for a rational strictly between them. The map
+$m/n\mapsto(m+2n)/(m+n)$ does \emph{not} serve, because by part (a) it jumps
+\emph{over} $\sqrt2$; with $m=n=1$ it produces $3/2>\sqrt2$. Applying it twice
+does work, and the formalized witness is
+\[
+\frac{m'}{n'}=\frac{3m+4n}{2m+3n}.
+\]
+Indeed $m/n<m'/n'$ reduces to $m^2<2n^2$, and $m'/n'<\sqrt2$ reduces, after
+rationalising, to the same inequality.
+\end{remark}
+
+\subsection{The remaining problems}
+
+\begin{proposition}[\lean{problem15}, \lean{problem19}--\lean{problem26}]
+$(p+\sqrt q)^m=a+b\sqrt q$ and $(p-\sqrt q)^m=a-b\sqrt q$ for the same rational
+$a,b$, proved by a single induction on $m$ carrying both statements.
+Bernoulli's inequality $(1+h)^n\ge 1+nh$ for $h\ge -1$. Binet's formula
+\[
+a_n=\frac{\varphi^n-\psi^n}{\sqrt5},\qquad
+\varphi=\frac{1+\sqrt5}{2},\ \psi=\frac{1-\sqrt5}{2},
+\]
+for the Fibonacci numbers, by strong induction using $\varphi^2=\varphi+1$ and
+$\psi^2=\psi+1$. The $n$-term Schwarz inequality and the arithmetic--geometric
+mean inequality. The laws $a^{n+m}=a^na^m$ and $(a^n)^m=a^{nm}$ from the
+recursive definition of powers, and the corresponding laws for multiplication
+defined recursively from addition. Inductive sets, and the definition of a
+natural number as a real lying in every inductive set. The Towers of Hanoi
+recursion $h(n+1)=2h(n)+1$ and its solution $h(n)=2^n-1$.
+\end{proposition}
+
+\begin{remark}
+Problems 27 and 28 of Chapter 2 are logic puzzles about a mathematics
+department. They contain no mathematical statement and are not formalized.
+\end{remark}
+
+\section{Chapters 3 and 4: Functions and Graphs}
+
+\begin{proposition}[\lean{Chapter03}]
+Composition of functions is associative but not commutative. Every function
+$f:\R\to\R$ is uniquely the sum of an even and an odd function, namely
+\[
+E(x)=\frac{f(x)+f(-x)}{2},\qquad O(x)=\frac{f(x)-f(-x)}{2}.
+\]
+Sums of even functions are even, sums of odd functions are odd, a product of
+two odd functions is even, and a product of an even and an odd function is odd.
+\end{proposition}
+\begin{proof}[Proof of uniqueness]
+If $E_1+O_1=E_2+O_2$ with $E_i$ even and $O_i$ odd, evaluate at $x$ and at
+$-x$ and add: the odd parts cancel and $2E_1(x)=2E_2(x)$. Subtracting the
+original equation gives $O_1=O_2$.
+\end{proof}
+
+\begin{proposition}[\lean{Chapter04}]
+The distance $d(p,q)=\sqrt{(p_1-q_1)^2+(p_2-q_2)^2}$ is symmetric,
+nonnegative, and vanishes exactly when $p=q$. Through any two points with
+distinct abscissae there is a line $y=mx+c$. Two non-vertical lines fail to
+meet exactly when their slopes agree and their intercepts differ. For $a>0$ the
+function $x\mapsto ax^2+bx+c$ attains its minimum at $x=-b/(2a)$, where its
+value is $c-b^2/(4a)$. The circle of radius $r$ about the origin is
+$\{p: p_1^2+p_2^2=r^2\}$.
+\end{proposition}
+
+\section{Chapter 5: Limits}
+
+Spivak's definition, formalized verbatim as \lean{ApproachesLimit}:
+
+\begin{definition}
+The function $f$ \emph{approaches the limit} $l$ \emph{near} $a$ if for every
+$\eps>0$ there is a $\delta>0$ such that, for all $x$, if
+$0<\abs{x-a}<\delta$ then $\abs{f(x)-l}<\eps$.
+\end{definition}
+
+\begin{proposition}[\lean{const\_approaches}, \lean{id\_approaches},
+\lean{sq\_approaches}, \lean{x\_mul\_sin\_inv\_approaches}]
+Constants approach themselves; the identity approaches $a$ near $a$;
+$x\mapsto x^2$ approaches $a^2$ near $a$, with Spivak's choice
+$\delta=\min\bigl(1,\eps/(2\abs a+1)\bigr)$; and $x\sin(1/x)\to 0$ near $0$,
+with $\delta=\eps$.
+\end{proposition}
+
+\begin{proposition}[\lean{sin\_inv\_no\_limit}]
+$\sin(1/x)$ approaches no limit near $0$.
+\end{proposition}
+\begin{proof}
+Take $\eps=\tfrac12$. Given any $\delta>0$, choose $n\in\N$ with
+$n>1/(2\pi\delta)$, so that $2\pi n>1/\delta$. Put
+\[
+t=\tfrac{\pi}{2}+2\pi n,\qquad u=\tfrac{\pi}{2}+\pi+2\pi n .
+\]
+Both exceed $1/\delta$, so $1/t$ and $1/u$ are nonzero and within $\delta$ of
+$0$; and $\sin t=1$ while $\sin u=-1$. If some $l$ satisfied the definition we
+would have $\abs{1-l}<\tfrac12$ and $\abs{-1-l}<\tfrac12$, which is impossible
+because $1$ and $-1$ are two units apart.
+\end{proof}
+
+\begin{theorem}[Theorem 1, \lean{theorem1}]
+A function cannot approach two different limits near $a$.
+\end{theorem}
+\begin{proof}
+Suppose $f$ approaches both $l$ and $m$ near $a$, with $l\neq m$, and put
+$\eps=\abs{l-m}/2>0$. Choose $\delta_1$ for $l$ and $\delta_2$ for $m$, and let
+$\delta=\min(\delta_1,\delta_2)$. The point $x=a+\delta/2$ satisfies
+$0<\abs{x-a}<\delta$, so both $\abs{f(x)-l}<\eps$ and $\abs{f(x)-m}<\eps$. But
+\[
+\abs{l-m}\le\abs{f(x)-l}+\abs{f(x)-m}<2\eps=\abs{l-m},
+\]
+a contradiction.
+\end{proof}
+
+\begin{theorem}[Theorem 2, \lean{theorem2\_add}, \lean{theorem2\_mul},
+\lean{theorem2\_inv}, \lean{theorem2\_div}]
+If $f\to l$ and $g\to m$ near $a$, then $f+g\to l+m$ and $fg\to lm$ near $a$;
+if moreover $m\neq 0$ then $1/g\to 1/m$ and $f/g\to l/m$ near $a$.
+\end{theorem}
+\begin{proof}
+For the sum, take $\eps/2$ for each and intersect the neighbourhoods.
+
+For the product, write
+\[
+f(x)g(x)-lm=f(x)\bigl(g(x)-m\bigr)+m\bigl(f(x)-l\bigr).
+\]
+Requiring $\abs{f(x)-l}<1$ bounds $\abs{f(x)}<\abs l+1$. Then requiring
+$\abs{g(x)-m}<\eps/\bigl(2(\abs l+1)\bigr)$ makes the first term less than
+$\eps/2$, and requiring $\abs{f(x)-l}<\eps/\bigl(2(\abs m+1)\bigr)$ makes the
+second at most $\eps/2$. This is Problem 1-21 in disguise.
+
+For the reciprocal, requiring $\abs{g(x)-m}<\abs m/2$ gives
+$\abs{g(x)}>\abs m/2$, in particular $g(x)\neq 0$, and
+\[
+\Bigl|\frac{1}{g(x)}-\frac1m\Bigr|=\frac{\abs{g(x)-m}}{\abs{g(x)}\abs m}
+<\frac{\abs{g(x)-m}}{\abs m^2/2},
+\]
+so $\abs{g(x)-m}<\eps\abs m^2/2$ suffices. The quotient follows by writing
+$f/g=f\cdot(1/g)$.
+\end{proof}
+
+\section{Chapter 6: Continuous Functions}
+
+\begin{definition}[\lean{ContinuousAtPoint}]
+$f$ is \emph{continuous at} $a$ if for every $\eps>0$ there is $\delta>0$ such
+that $\abs{x-a}<\delta$ implies $\abs{f(x)-f(a)}<\eps$.
+\end{definition}
+
+\begin{proposition}[\lean{continuousAtPoint\_iff}]
+$f$ is continuous at $a$ if and only if $f$ approaches $f(a)$ near $a$.
+\end{proposition}
+\begin{proof}
+One direction drops the hypothesis $0<\abs{x-a}$. For the other, the case
+$x=a$ is trivial since $\abs{f(a)-f(a)}=0<\eps$.
+\end{proof}
+
+\begin{theorem}[Theorem 1, \lean{theorem1\_add}, \lean{theorem1\_mul},
+\lean{theorem1\_div}]
+Sums, products and (where the denominator does not vanish) quotients of
+functions continuous at $a$ are continuous at $a$.
+\end{theorem}
+
+\begin{theorem}[Theorem 2, \lean{theorem2}]
+If $g$ is continuous at $a$ and $f$ is continuous at $g(a)$, then $f\circ g$ is
+continuous at $a$.
+\end{theorem}
+\begin{proof}
+Given $\eps$, choose $\eta$ for $f$ at $g(a)$, then $\delta$ for $g$ at $a$
+with tolerance $\eta$. If $\abs{x-a}<\delta$ then $\abs{g(x)-g(a)}<\eta$, hence
+$\abs{f(g(x))-f(g(a))}<\eps$.
+\end{proof}
+
+\begin{lemma}[Local sign, \lean{pos\_nbhd}, \lean{neg\_nbhd}]\label{lem:sign}
+If $f$ is continuous at $a$ and $f(a)>0$, there is $\delta>0$ with $f(x)>0$
+whenever $\abs{x-a}<\delta$; similarly for $f(a)<0$.
+\end{lemma}
+\begin{proof}
+Apply the definition with $\eps=f(a)$; then $f(x)>f(a)-\eps=0$.
+\end{proof}
+
+\section{Chapter 7: The Three Hard Theorems}
+
+Throughout, $f$ is continuous on $[a,b]$ in the sense that it is continuous at
+every point of that interval (\lean{ContinuousOnIcc}). All three proofs are
+Spivak's own least upper bound arguments; none of them invokes Mathlib's
+topology.
+
+\begin{theorem}[Theorem 1, intermediate value, \lean{Chapter07.theorem1}]
+If $f$ is continuous on $[a,b]$ with $a<b$, $f(a)<0$ and $f(b)>0$, then
+$f(x)=0$ for some $x\in(a,b)$.
+\end{theorem}
+\begin{proof}
+Let $A=\{x\in[a,b]: f(x)<0\}$. It contains $a$, and $b$ is an upper bound, so
+by P13 it has a least upper bound $\alpha$, and $a\le\alpha\le b$.
+
+Suppose $f(\alpha)>0$. By Lemma~\ref{lem:sign} there is $\delta>0$ with $f>0$
+on $(\alpha-\delta,\alpha+\delta)$. Every $x\in A$ satisfies $x\le\alpha$ and
+$f(x)<0$, so $x\notin(\alpha-\delta,\alpha+\delta)$, forcing
+$x\le\alpha-\delta$. Thus $\alpha-\delta$ is an upper bound of $A$ smaller than
+$\alpha$, contradicting leastness.
+
+Suppose $f(\alpha)<0$. Then $\alpha\neq b$, so $\alpha<b$. Choose $\delta$ with
+$f<0$ on $(\alpha-\delta,\alpha+\delta)$ and set
+$x_0=\min\bigl(\alpha+\delta/2,(\alpha+b)/2\bigr)$. Then $\alpha<x_0<b$ and
+$\abs{x_0-\alpha}<\delta$, so $x_0\in A$ while $x_0>\alpha$, again a
+contradiction.
+
+Hence $f(\alpha)=0$. Since $f(a)<0$ and $f(b)>0$, $\alpha$ is neither $a$ nor
+$b$, so $\alpha\in(a,b)$.
+\end{proof}
+
+\begin{corollary}[\lean{theorem1\_general}]
+A continuous function on $[a,b]$ takes every value strictly between $f(a)$ and
+$f(b)$.
+\end{corollary}
+\begin{proof}
+Apply the theorem to $f-c$.
+\end{proof}
+
+\begin{theorem}[Theorem 2, boundedness, \lean{Chapter07.theorem2}]
+A function continuous on $[a,b]$ is bounded above there.
+\end{theorem}
+\begin{proof}
+Let $A$ be the set of $x\in[a,b]$ such that $f$ is bounded above on $[a,x]$. It
+contains $a$ and is bounded by $b$, so it has a least upper bound $\alpha$ with
+$a\le\alpha\le b$.
+
+By continuity at $\alpha$ choose $\delta>0$ with $\abs{f(y)-f(\alpha)}<1$
+whenever $\abs{y-\alpha}<\delta$. Since $\alpha$ is the least upper bound,
+there is $x_0\in A$ with $x_0>\alpha-\delta$, and $f\le M_0$ on $[a,x_0]$ for
+some $M_0$. Put $\beta=\min\bigl(b,\alpha+\delta/2\bigr)$. For $y\in[a,\beta]$
+either $y\le x_0$, whence $f(y)\le M_0$, or $y>x_0>\alpha-\delta$ and
+$y\le\alpha+\delta/2$, so $\abs{y-\alpha}<\delta$ and
+$f(y)<f(\alpha)+1\le\abs{f(\alpha)}+1$. Hence $f$ is bounded on $[a,\beta]$ by
+$\max\bigl(M_0,\abs{f(\alpha)}+1\bigr)$, so $\beta\in A$ and $\beta\le\alpha$.
+
+If $\alpha<b$ then $\beta=\min(b,\alpha+\delta/2)>\alpha$, a contradiction. So
+$\alpha=b$, $\beta=b$, and the bound just obtained holds on all of $[a,b]$.
+\end{proof}
+
+\begin{theorem}[Theorem 3, extreme value, \lean{Chapter07.theorem3}]
+A function continuous on $[a,b]$ attains a maximum there.
+\end{theorem}
+\begin{proof}
+By the previous theorem the image $f\bigl([a,b]\bigr)$ is bounded above and
+nonempty, so it has a least upper bound $M$. Suppose $M$ is not attained, so
+$f(x)<M$ for all $x\in[a,b]$. Then
+\[
+g(x)=\frac{1}{M-f(x)}
+\]
+is defined and continuous on $[a,b]$, hence bounded above by some $K$, and
+$K>0$ because $g>0$. From $1/(M-f(x))\le K$ we get $M-f(x)\ge 1/K$, i.e.
+\[
+f(x)\le M-\frac1K \qquad\text{for all }x\in[a,b].
+\]
+So $M-1/K$ is an upper bound of the image smaller than $M$, contradicting
+leastness. Hence $M$ is attained.
+\end{proof}
+
+\section{Chapter 8: Least Upper Bounds}
+
+\begin{definition}
+$x$ is an \emph{upper bound} of $A$ if $a\le x$ for all $a\in A$; it is a
+\emph{least upper bound} if in addition $x\le y$ for every upper bound $y$.
+\end{definition}
+
+\begin{theorem}[P13, \lean{P13}]
+Every nonempty set of real numbers that is bounded above has a least upper
+bound.
+\end{theorem}
+
+\begin{proposition}[\lean{lub\_unique}, \lean{glb\_exists}]
+Least upper bounds are unique, and the corresponding statement for greatest
+lower bounds follows by reflecting $A$ in the origin.
+\end{proposition}
+
+\begin{proposition}[\lean{sqrt\_two\_isLUB}]
+The least upper bound of $\{x\ge 0: x^2<2\}$ is $\sqrt2$.
+\end{proposition}
+\begin{proof}
+It is an upper bound: if $x\ge 0$ and $x^2<2=(\sqrt2)^2$ then $x<\sqrt2$. It is
+least: if $y$ were an upper bound with $y<\sqrt2$, then $y\ge 0$ (since $0$ is
+in the set) and $z=(y+\sqrt2)/2$ satisfies $0\le z<\sqrt2$, hence $z^2<2$, so
+$z$ lies in the set while $z>y$.
+\end{proof}
+
+\begin{proposition}[\lean{archimedean'}, \lean{nat\_not\_bddAbove},
+\lean{exists\_rat\_between}]
+$\N$ is not bounded above in $\R$; for every real $x$ there is a natural number
+exceeding it; and between any two distinct reals there is a rational.
+\end{proposition}
+
+\section{The transcendence of \texorpdfstring{$e$}{e}}\label{sec:e}
+
+\begin{theorem}[\lean{transcendental\_e}]
+$e$ is transcendental: no nonzero polynomial with rational coefficients has $e$
+as a root.
+\end{theorem}
+
+The proof is Hermite's. The analytical input is the following statement, which
+is the half of the Lindemann--Weierstrass theorem available in Mathlib as
+\lean{LindemannWeierstrass.exp\_polynomial\_approx}.
+
+\begin{lemma}[analytical part]\label{lem:analytic}
+Let $f\in\Z[X]$ with $f(0)\neq 0$. There is a constant $c$ such that for every
+prime $p>\abs{f(0)}$ there exist an integer $n_p$ with $p\nmid n_p$ and a
+polynomial $g_p\in\Z[X]$ with $\deg g_p\le p\deg f-1$, such that for every
+complex root $r$ of $f$,
+\[
+\bigl\|\,n_p e^{r}-p\,g_p(r)\,\bigr\|\le\frac{c^{\,p}}{(p-1)!}.
+\]
+\end{lemma}
+
+\begin{proof}[Proof of the theorem]
+Suppose $e$ were algebraic over $\Q$. Clearing denominators (using that $\Z$ is
+the integer normalization of $\Q$), there is a nonzero $q\in\Z[X]$ with
+$q(e)=0$. Factoring out the largest power of $X$ dividing $q$ and using
+$e\neq 0$, we may assume $q(0)\neq 0$. Write $N=\deg q$ and $a_k$ for the
+coefficients, so that
+\[
+\sum_{k=0}^{N}a_k e^{k}=0,\qquad a_0\neq 0 .
+\]
+If $N=0$ this says $a_0=0$, so $N\ge 1$.
+
+Let
+\[
+f(X)=\prod_{i=0}^{N-1}\bigl(X-(i+1)\bigr)\in\Z[X],
+\]
+whose complex roots are exactly $1,2,\dots,N$ and whose constant term
+$\prod_{i=1}^{N}(-i)$ is nonzero. Apply Lemma~\ref{lem:analytic} to obtain $c$.
+
+Fix a prime $p$ larger than $\abs{f(0)}$, larger than $\abs{a_0}$, and large
+enough for an inequality specified below, and take $n=n_p$ and $g=g_p$ from the
+lemma. Because $g$ has integer coefficients and each root $k$ is an ordinary
+integer, $G_k:=g(k)$ is an integer, and $e^{k}$ is real, so for
+$1\le k\le N$ the lemma reads
+\[
+\abs{\,n e^{k}-p\,G_k\,}\le\frac{c^{\,p}}{(p-1)!}\le\frac{\abs c^{\,p}}{(p-1)!}.
+\]
+
+Now set $M=\sum_{k=0}^{N}a_kG_k\in\Z$ and
+\[
+I=a_0 n-p\bigl(a_0G_0-M\bigr)\in\Z .
+\]
+Multiplying the lemma's quantity by $a_k$ and summing over $k=0,\dots,N$,
+\[
+\sum_{k=0}^{N}a_k\bigl(ne^{k}-pG_k\bigr)
+= n\sum_{k=0}^{N}a_ke^{k}-p\sum_{k=0}^{N}a_kG_k=-pM,
+\]
+because the first sum vanishes by hypothesis. Separating the term $k=0$, where
+$e^0=1$, and rearranging gives
+\[
+I=-\sum_{k=1}^{N}a_k\bigl(ne^{k}-pG_k\bigr),
+\]
+whence, writing $A=\sum_{k=0}^{N}\abs{a_k}$,
+\begin{equation}\label{eq:upper}
+\abs{I}\le A\cdot\frac{\abs c^{\,p}}{(p-1)!}.
+\end{equation}
+
+On the other hand $I\equiv a_0n \pmod p$. Since $p$ is prime, $p\nmid n$, and
+$p>\abs{a_0}$ with $a_0\neq 0$ so that $p\nmid a_0$, we get $p\nmid a_0n$ and
+therefore $I\neq 0$. As $I$ is an integer,
+\begin{equation}\label{eq:lower}
+\abs{I}\ge 1 .
+\end{equation}
+
+Finally, $\abs c^{\,p}/(p-1)!=\abs c\cdot\abs c^{\,p-1}/(p-1)!\to 0$ as
+$p\to\infty$, so there is a bound $P$ beyond which
+$A\abs c\cdot\abs c^{\,m}/m!<1$ for all $m\ge P$. Choosing the prime $p$ with
+$p-1\ge P$ as well makes the right side of \eqref{eq:upper} less than $1$,
+contradicting \eqref{eq:lower}.
+\end{proof}
+
+\begin{remark}
+The step that makes this work is that the roots of $f$ are rational integers,
+so $g_p$ evaluated at them is visibly an integer. That is what lets us conclude
+$I\in\Z$ and hence $\abs I\ge 1$.
+\end{remark}
+
+\section{What is not proved: the transcendence of \texorpdfstring{$\pi$}{pi}}
+\label{sec:pi}
+
+The transcendence of $\pi$ is not formalized, and it would be misleading to
+present the preceding section as progress toward it.
+
+The standard route is the Hermite--Lindemann theorem: if $\alpha$ is a nonzero
+algebraic number then $e^{\alpha}$ is transcendental. Given that, if $\pi$ were
+algebraic then so would be $i\pi$, and $e^{i\pi}=-1$ would be transcendental,
+which is absurd.
+
+The obstruction is precisely the remark closing Section~\ref{sec:e}. For
+$e$ the auxiliary polynomial can be chosen with integer roots, so the quantity
+$I$ is manifestly an integer. For $i\pi$ one must work with the full set of
+conjugates of an arbitrary algebraic number, and showing that the analogous
+quantity is a rational integer requires the theory of symmetric functions over
+those conjugates together with facts about algebraic integers. This is the
+\emph{algebraic} half of Lindemann--Weierstrass, and it is not in Mathlib;
+only the analytical half quoted as Lemma~\ref{lem:analytic} is. Supplying it is
+a substantial project in its own right.
+
+\section{Verification}
+
+The Lean development is organized one file per chapter, in the namespace
+\lean{Spivak.ChapterNN}, with Spivak's numbering preserved: Problem $n$ part
+(iii) is \lean{problemn\_iii}, and a numbered theorem of the text is
+\lean{theoremN}. Altogether it is about 2{,}800 lines.
+
+\begin{center}
+\begin{tabular}{llr}
+\hline
+File & Content & Lines\\
+\hline
+\lean{Chapter01.lean} & P1--P12, Theorem 1, Problems 1--25 & 1049\\
+\lean{Chapter02.lean} & induction, binomials, irrationality, Problems 1--26 & 705\\
+\lean{Chapter03.lean} & functions, composition, even/odd & 104\\
+\lean{Chapter04.lean} & distance, lines, quadratics, circles & 92\\
+\lean{Chapter05.lean} & limits: Theorems 1 and 2 & 210\\
+\lean{Chapter06.lean} & continuity: Theorems 1 and 2 & 98\\
+\lean{Chapter07.lean} & the three hard theorems & 203\\
+\lean{Chapter08.lean} & P13 and consequences & 112\\
+\lean{TranscendenceE.lean} & $e$ is transcendental & 230\\
+\lean{Verify.lean} & axiom audit & 37\\
+\hline
+\end{tabular}
+\end{center}
+
+There is no \lean{sorry} anywhere in the project. \lean{Verify.lean} prints the
+axioms of a representative theorem from each chapter; all sixteen depend only
+on \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}. Mathlib is
+used for background facts about $\Q$ and $\Z$, for tactics, and for the
+analytical lemma of Section~\ref{sec:e}; the definitions of limit and
+continuity, and the proofs of the three hard theorems, are Spivak's and are
+carried out from his axioms.
+
+\end{document}

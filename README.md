@@ -13,6 +13,16 @@ Chapters 5–8 use Spivak's own `ε`–`δ` definitions rather than Mathlib's
 filters, so the three hard theorems are proved by his least-upper-bound
 arguments.
 
+## The document
+
+`docs/spivak-formalization.pdf` is the English counterpart of the whole
+development: every theorem and problem rendered as ordinary mathematical prose,
+with the Lean name attached to each. Rebuild it with
+
+```sh
+cd docs && tectonic spivak-formalization.tex
+```
+
 ## Building
 
 ```sh
@@ -39,3 +49,4 @@ each chapter. There is no `sorry` anywhere in the project.
 | `SpivakCalculus/Chapter08.lean` | Least Upper Bounds: P13 and its consequences |
 | `SpivakCalculus/TranscendenceE.lean` | Chapter 21: `e` is transcendental |
 | `SpivakCalculus/Verify.lean` | axiom audit |
+| `docs/spivak-formalization.tex` / `.pdf` | the whole development written out as English mathematics |
