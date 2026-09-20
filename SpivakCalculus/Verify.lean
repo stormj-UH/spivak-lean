@@ -7,6 +7,7 @@ in particular never `sorryAx`.
 -/
 import SpivakCalculus.Chapter01
 import SpivakCalculus.Chapter02
+import SpivakCalculus.TranscendenceE
 
 namespace Spivak
 
@@ -17,5 +18,6 @@ namespace Spivak
 #print axioms Chapter02.sqrt_two_irrational
 #print axioms Chapter02.problem3_d
 #print axioms Chapter02.problem20
+#print axioms TranscendenceE.transcendental_e
 
 end Spivak
