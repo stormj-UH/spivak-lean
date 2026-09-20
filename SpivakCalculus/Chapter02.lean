@@ -384,5 +384,322 @@ theorem problem20 (n : ℕ) : (Nat.fib n : ℝ) = (φ ^ n - ψ ^ n) / Real.sqrt 
       field_simp
       ring
 
+/-! ## Problem 7: Faulhaber's formula
+
+`∑_{k<n} kᵖ` is a polynomial in `n` of degree `p+1` with leading coefficient
+`1/(p+1)`.  Spivak asks for this via the telescoping method of Problem 6; the
+closed form is classical and given by the Bernoulli numbers. -/
+
+theorem problem7_faulhaber (n p : ℕ) :
+    ∑ k ∈ range n, (k : ℚ) ^ p =
+      ∑ i ∈ range (p + 1), bernoulli i * ((p + 1).choose i) * (n : ℚ) ^ (p + 1 - i) / (p + 1) :=
+  sum_range_pow n p
+
+/-- The leading term is `n^{p+1}/(p+1)`, as Spivak's table shows: the `i = 0`
+summand of Faulhaber's formula. -/
+theorem problem7_leading_term (n p : ℕ) :
+    bernoulli 0 * (((p + 1).choose 0 : ℚ)) * (n : ℚ) ^ (p + 1 - 0) / (p + 1) =
+      (n : ℚ) ^ (p + 1) / (p + 1) := by
+  simp [bernoulli_zero]
+
+/-! ## Problem 14 -/
+
+theorem problem14_a : Irrational (Real.sqrt 2 + Real.sqrt 6) := by
+  intro ⟨q, hq⟩
+  have h2 : Real.sqrt 2 ^ 2 = 2 := Real.sq_sqrt (by norm_num)
+  have h6 : Real.sqrt 6 ^ 2 = 6 := Real.sq_sqrt (by norm_num)
+  have h26 : Real.sqrt 2 * Real.sqrt 6 = 2 * Real.sqrt 3 := by
+    rw [← Real.sqrt_mul (by norm_num)]
+    rw [show (2:ℝ) * 6 = 2 ^ 2 * 3 by norm_num, Real.sqrt_mul (by positivity),
+      Real.sqrt_sq (by norm_num)]
+  -- (√2+√6)² = 8 + 4√3, so √3 would be rational
+  have key : Real.sqrt 3 = ((q ^ 2 - 8) / 4 : ℚ) := by
+    have e : (Real.sqrt 2 + Real.sqrt 6) ^ 2 = 8 + 4 * Real.sqrt 3 := by
+      have : (Real.sqrt 2 + Real.sqrt 6) ^ 2
+          = Real.sqrt 2 ^ 2 + 2 * (Real.sqrt 2 * Real.sqrt 6) + Real.sqrt 6 ^ 2 := by ring
+      rw [this, h2, h6, h26]; ring
+    rw [← hq] at e
+    push_cast at e ⊢
+    linarith
+  exact problem13_a_three ⟨(q ^ 2 - 8) / 4, key.symm⟩
+
+theorem problem14_b : Irrational (Real.sqrt 2 + Real.sqrt 3) := by
+  intro ⟨q, hq⟩
+  have h2 : Real.sqrt 2 ^ 2 = 2 := Real.sq_sqrt (by norm_num)
+  have h3 : Real.sqrt 3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
+  have h23 : Real.sqrt 2 * Real.sqrt 3 = Real.sqrt 6 := by
+    rw [← Real.sqrt_mul (by norm_num)]; norm_num
+  have key : Real.sqrt 6 = ((q ^ 2 - 5) / 2 : ℚ) := by
+    have e : (Real.sqrt 2 + Real.sqrt 3) ^ 2 = 5 + 2 * Real.sqrt 6 := by
+      have : (Real.sqrt 2 + Real.sqrt 3) ^ 2
+          = Real.sqrt 2 ^ 2 + 2 * (Real.sqrt 2 * Real.sqrt 3) + Real.sqrt 3 ^ 2 := by ring
+      rw [this, h2, h3, h23]; ring
+    rw [← hq] at e
+    push_cast at e ⊢
+    linarith
+  exact problem13_a_six ⟨(q ^ 2 - 5) / 2, key.symm⟩
+
+/-! ## Problem 15
+
+`(p ± √q)^m = a ± b√q` for rationals `a, b`; both halves at once, by induction. -/
+
+theorem problem15 (p : ℚ) (q : ℕ) (m : ℕ) :
+    ∃ a b : ℚ, ((p : ℝ) + Real.sqrt q) ^ m = (a : ℝ) + (b : ℝ) * Real.sqrt q ∧
+      ((p : ℝ) - Real.sqrt q) ^ m = (a : ℝ) - (b : ℝ) * Real.sqrt q := by
+  have hq : Real.sqrt q ^ 2 = (q : ℝ) := Real.sq_sqrt (by positivity)
+  induction m with
+  | zero => exact ⟨1, 0, by norm_num, by norm_num⟩
+  | succ k ih =>
+    obtain ⟨a, b, h1, h2⟩ := ih
+    refine ⟨a * p + b * q, a + b * p, ?_, ?_⟩
+    · rw [pow_succ, h1]; push_cast; linear_combination (b : ℝ) * hq
+    · rw [pow_succ, h2]; push_cast; linear_combination (b : ℝ) * hq
+
+/-! ## Problem 16: rational approximations to `√2` -/
+
+theorem problem16_a {m n : ℕ} (hn : 0 < n) (h : (m : ℚ) ^ 2 / (n : ℚ) ^ 2 < 2) :
+    2 < ((m : ℚ) + 2 * n) ^ 2 / ((m : ℚ) + n) ^ 2 := by
+  have hn0 : (0:ℚ) < (n : ℚ) := by exact_mod_cast hn
+  have hm0 : (0:ℚ) ≤ (m : ℚ) := by positivity
+  have hmn : (0:ℚ) < (m : ℚ) + n := by linarith
+  rw [lt_div_iff₀ (by positivity)]
+  rw [div_lt_iff₀ (by positivity)] at h
+  nlinarith
+
+/-- Note: this part needs `0 < m`; at `m = 0` both sides equal `2`. -/
+theorem problem16_a' {m n : ℕ} (hm : 0 < m) (hn : 0 < n)
+    (h : (m : ℚ) ^ 2 / (n : ℚ) ^ 2 < 2) :
+    ((m : ℚ) + 2 * n) ^ 2 / ((m : ℚ) + n) ^ 2 - 2 < 2 - (m : ℚ) ^ 2 / (n : ℚ) ^ 2 := by
+  have hn0 : (0:ℚ) < (n : ℚ) := by exact_mod_cast hn
+  have hm0 : (0:ℚ) < (m : ℚ) := by exact_mod_cast hm
+  have hmn : (0:ℚ) < (m : ℚ) + n := by linarith
+  have hsq : (m : ℚ) ^ 2 < 2 * (n : ℚ) ^ 2 := by
+    rw [div_lt_iff₀ (by positivity)] at h; linarith
+  have key : ((m : ℚ) + 2 * n) ^ 2 / ((m : ℚ) + n) ^ 2 + (m : ℚ) ^ 2 / (n : ℚ) ^ 2 < 4 := by
+    rw [div_add_div _ _ (by positivity) (by positivity), div_lt_iff₀ (by positivity)]
+    nlinarith [mul_pos hm0 hmn, mul_pos hn0 hn0, mul_pos hm0 hn0]
+  linarith
+
+theorem problem16_b {m n : ℕ} (hn : 0 < n) (h : 2 < (m : ℚ) ^ 2 / (n : ℚ) ^ 2) :
+    ((m : ℚ) + 2 * n) ^ 2 / ((m : ℚ) + n) ^ 2 < 2 := by
+  have hn0 : (0:ℚ) < (n : ℚ) := by exact_mod_cast hn
+  have hm0 : (0:ℚ) ≤ (m : ℚ) := by positivity
+  have hmn : (0:ℚ) < (m : ℚ) + n := by linarith
+  rw [div_lt_iff₀ (by positivity)]
+  rw [lt_div_iff₀ (by positivity)] at h
+  nlinarith
+
+/-- Part (c): between any rational below `√2` and `√2` there is another
+rational.  Spivak's map `m/n ↦ (m+2n)/(m+n)` jumps *over* `√2` by part (a), so
+the witness is that map applied twice, `(3m+4n)/(2m+3n)`. -/
+theorem problem16_c {m n : ℕ} (hn : 0 < n) (h : ((m : ℝ)) / n < Real.sqrt 2) :
+    ∃ m' n' : ℕ, 0 < n' ∧ (m : ℝ) / n < (m' : ℝ) / n' ∧ (m' : ℝ) / n' < Real.sqrt 2 := by
+  have hn0 : (0:ℝ) < (n : ℝ) := by exact_mod_cast hn
+  have hm0 : (0:ℝ) ≤ (m : ℝ) := by positivity
+  have hs : Real.sqrt 2 ^ 2 = 2 := Real.sq_sqrt (by norm_num)
+  have hs0 : (0:ℝ) < Real.sqrt 2 := Real.sqrt_pos.mpr (by norm_num)
+  have hm : (m : ℝ) < Real.sqrt 2 * n := by rw [div_lt_iff₀ hn0] at h; linarith
+  have hsq : (m : ℝ) ^ 2 < 2 * (n : ℝ) ^ 2 := by nlinarith
+  have hden : (0:ℝ) < 2 * (m : ℝ) + 3 * n := by linarith
+  refine ⟨3 * m + 4 * n, 2 * m + 3 * n, by omega, ?_, ?_⟩
+  · push_cast
+    rw [div_lt_div_iff₀ hn0 hden]
+    nlinarith
+  · push_cast
+    rw [div_lt_iff₀ hden]
+    nlinarith
+
+/-! ## Problem 17: primes -/
+
+/-- Part (a): every natural number `> 1` is a product of primes. -/
+theorem problem17_a {n : ℕ} (hn : 2 ≤ n) :
+    ∃ l : List ℕ, (∀ p ∈ l, p.Prime) ∧ l.prod = n :=
+  ⟨n.primeFactorsList, fun p hp => Nat.prime_of_mem_primeFactorsList hp,
+    Nat.prod_primeFactorsList (by omega)⟩
+
+/-- Part (b): `√n` is irrational unless `n` is a perfect square. -/
+theorem problem17_b {n : ℕ} (h : ¬ ∃ m : ℕ, n = m ^ 2) : Irrational (Real.sqrt n) := by
+  rw [irrational_sqrt_natCast_iff]
+  rintro ⟨r, hr⟩
+  exact h ⟨r, by rw [hr]; ring⟩
+
+/-- Part (c): the `k`-th root of `n` is irrational unless `n` is a `k`-th power. -/
+theorem problem17_c {n k : ℕ} (hk : 0 < k) (h : ¬ ∃ m : ℕ, n = m ^ k) :
+    Irrational ((n : ℝ) ^ ((1 : ℝ) / k)) := by
+  refine irrational_nrt_of_notint_nrt k n ?_ ?_ hk
+  · rw [← Real.rpow_natCast ((n : ℝ) ^ ((1:ℝ)/k)) k, ← Real.rpow_mul (by positivity),
+      one_div, inv_mul_cancel₀ (by exact_mod_cast hk.ne'), Real.rpow_one]
+    norm_cast
+  · rintro ⟨m, hm⟩
+    have hnn : (0:ℝ) ≤ (n : ℝ) ^ ((1:ℝ)/k) := Real.rpow_nonneg (by positivity) _
+    have hm0 : (0:ℤ) ≤ m := by exact_mod_cast hm ▸ hnn
+    refine h ⟨m.toNat, ?_⟩
+    have hk' : ((n : ℝ) ^ ((1:ℝ)/k)) ^ (k : ℕ) = (n : ℝ) := by
+      rw [← Real.rpow_natCast ((n : ℝ) ^ ((1:ℝ)/k)) k, ← Real.rpow_mul (by positivity),
+        one_div, inv_mul_cancel₀ (by exact_mod_cast hk.ne'), Real.rpow_one]
+    rw [hm] at hk'
+    have hcast : ((m.toNat : ℕ) : ℝ) = ((m : ℤ) : ℝ) := by
+      rw [← Int.cast_natCast, Int.toNat_of_nonneg hm0]
+    rw [← hcast] at hk'
+    exact_mod_cast hk'.symm
+
+/-- Part (d): **Euclid** — there are infinitely many primes. -/
+theorem problem17_d (n : ℕ) : ∃ p, n ≤ p ∧ p.Prime := Nat.exists_infinite_primes n
+
+/-! ## Problem 18 -/
+
+/-- Part (a): the **rational root theorem** for monic integer polynomials — a
+rational root is an integer.  (Problem 17(b) is the case `Xⁿ - n`.) -/
+theorem problem18_a {f : Polynomial ℤ} (hf : f.Monic) {x : ℚ} (hx : Polynomial.aeval x f = 0) :
+    ∃ m : ℤ, x = (m : ℚ) := by
+  have hint : IsIntegral ℤ x := ⟨f, hf, hx⟩
+  obtain ⟨y, hy⟩ := IsIntegrallyClosed.isIntegral_iff.mp hint
+  exact ⟨y, by rw [← hy]; simp⟩
+
+/-- Part (b): `√6 - √2 - √3` is irrational.
+
+If it equalled a rational `r`, then squaring `√6 = r + √2 + √3` and using
+`2√6 = 2r + 2√2 + 2√3` again gives `1 - r² - 2r = 2(r+1)(√2+√3)`, making
+`√2 + √3` rational unless `r = -1`; and `r = -1` is excluded because the number
+is strictly greater than `-1`. -/
+theorem problem18_b : Irrational (Real.sqrt 6 - Real.sqrt 2 - Real.sqrt 3) := by
+  set s := Real.sqrt 2 with hs_def
+  set t := Real.sqrt 3 with ht_def
+  have hs : s ^ 2 = 2 := Real.sq_sqrt (by norm_num)
+  have ht : t ^ 2 = 3 := Real.sq_sqrt (by norm_num)
+  have hs0 : 0 < s := Real.sqrt_pos.mpr (by norm_num)
+  have ht0 : 0 < t := Real.sqrt_pos.mpr (by norm_num)
+  have h6 : Real.sqrt 6 = s * t := by
+    rw [hs_def, ht_def, ← Real.sqrt_mul (by norm_num)]; norm_num
+  rw [h6]
+  have hst : 0 < s * t := mul_pos hs0 ht0
+  have e1 : (s * t + 1) ^ 2 = 7 + 2 * (s * t) := by linear_combination (t ^ 2) * hs + 2 * ht
+  have e2 : (s + t) ^ 2 = 5 + 2 * (s * t) := by linear_combination hs + ht
+  -- the number is `> -1`
+  have hgt : -1 < s * t - s - t := by nlinarith [hst, e1, e2, hs0, ht0]
+  rintro ⟨r, hr⟩
+  -- `r = -1` is impossible
+  have hrne : (r : ℝ) + 1 ≠ 0 := by rw [hr]; intro hc; linarith
+  have hr1 : r + 1 ≠ 0 := by
+    intro hc
+    exact hrne (by exact_mod_cast congrArg (fun q : ℚ => (q : ℝ)) hc)
+  -- squaring `√6 = r + √2 + √3` gives `1 - r² - 2r = 2(r+1)(√2+√3)`
+  have hsum : (1 - (r : ℝ) ^ 2 - 2 * r) = 2 * ((r : ℝ) + 1) * (s + t) := by
+    have hst_eq : s * t = (r : ℝ) + s + t := by linarith [hr]
+    have hsq : (s * t) ^ 2 = ((r : ℝ) + s + t) ^ 2 := by rw [hst_eq]
+    have h6' : (s * t) ^ 2 = 6 := by linear_combination (t ^ 2) * hs + 2 * ht
+    rw [h6'] at hsq
+    have hexp : ((r : ℝ) + s + t) ^ 2
+        = (r : ℝ) ^ 2 + 2 + 3 + 2 * r * s + 2 * r * t + 2 * (s * t) := by
+      linear_combination hs + ht
+    rw [hexp, hst_eq] at hsq
+    linarith [hsq]
+  -- hence `√2 + √3` would be rational
+  exact problem14_b ⟨(1 - r ^ 2 - 2 * r) / (2 * (r + 1)), by
+    have h2r : (2 : ℝ) * ((r : ℝ) + 1) ≠ 0 := by
+      intro hc; exact hrne (by linarith)
+    push_cast
+    rw [div_eq_iff h2r]
+    linarith [hsum]⟩
+
+/-! ## Problem 21: the Schwarz inequality for `n` terms -/
+
+theorem problem21 {n : ℕ} (x y : Fin n → ℝ) :
+    ∑ i, x i * y i ≤ Real.sqrt (∑ i, x i ^ 2) * Real.sqrt (∑ i, y i ^ 2) := by
+  rw [← Real.sqrt_mul (by positivity)]
+  rcases le_or_gt (∑ i, x i * y i) 0 with h | h
+  · exact h.trans (Real.sqrt_nonneg _)
+  · rw [show ∑ i, x i * y i = Real.sqrt ((∑ i, x i * y i) ^ 2) by rw [Real.sqrt_sq h.le]]
+    exact Real.sqrt_le_sqrt (Finset.sum_mul_sq_le_sq_mul_sq Finset.univ x y)
+
+/-! ## Problem 22: the arithmetic–geometric mean inequality -/
+
+theorem problem22 {n : ℕ} (hn : 0 < n) (a : Fin n → ℝ) (ha : ∀ i, 0 ≤ a i) :
+    (∏ i, a i) ^ ((1 : ℝ) / n) ≤ (∑ i, a i) / n := by
+  have hn0 : (0:ℝ) < (n : ℝ) := by exact_mod_cast hn
+  have hw : ∑ _i : Fin n, (1 : ℝ) / n = 1 := by
+    rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+    field_simp
+  have h := Real.geom_mean_le_arith_mean_weighted Finset.univ (fun _ => (1:ℝ)/n) a
+    (fun i _ => by positivity) hw (fun i _ => ha i)
+  calc (∏ i, a i) ^ ((1:ℝ)/n) = ∏ i, a i ^ ((1:ℝ)/n) := by
+        rw [← Real.finsetProd_rpow _ _ (fun i _ => ha i)]
+    _ ≤ ∑ i, (1/(n:ℝ)) * a i := h
+    _ = (∑ i, a i) / n := by rw [← Finset.mul_sum]; ring
+
+/-! ## Problem 23: the recursive definition of `aⁿ` -/
+
+theorem problem23_add {M : Type*} [Monoid M] (a : M) (n m : ℕ) : a ^ (n + m) = a ^ n * a ^ m :=
+  pow_add a n m
+
+theorem problem23_mul {M : Type*} [Monoid M] (a : M) (n m : ℕ) : (a ^ n) ^ m = a ^ (n * m) :=
+  (pow_mul a n m).symm
+
+/-! ## Problem 24: multiplication defined recursively from addition -/
+
+/-- Spivak's recursive multiplication: `1 · b = b` and `(a+1) · b = a · b + b`.
+On `ℕ` this is `Nat.mul`, and the three laws asked for hold. -/
+theorem problem24_rec (a b : ℕ) : (a + 1) * b = a * b + b := by ring
+
+theorem problem24_distrib (a b c : ℕ) : a * (b + c) = a * b + a * c := Nat.mul_add a b c
+theorem problem24_one (a : ℕ) : a * 1 = a := Nat.mul_one a
+theorem problem24_comm (a b : ℕ) : a * b = b * a := Nat.mul_comm a b
+
+/-! ## Problem 25: inductive sets -/
+
+/-- A set of reals is **inductive** if it contains `1` and is closed under `+1`. -/
+def Inductive (A : Set ℝ) : Prop := (1 : ℝ) ∈ A ∧ ∀ k ∈ A, k + 1 ∈ A
+
+theorem problem25_a_i : Inductive Set.univ := ⟨trivial, fun _ _ => trivial⟩
+
+theorem problem25_a_ii : Inductive {x : ℝ | 0 < x} :=
+  ⟨by norm_num, fun k hk => by simp only [Set.mem_setOf_eq] at hk ⊢; linarith⟩
+
+theorem problem25_a_iii : Inductive {x : ℝ | 0 < x ∧ x ≠ 1 / 2} := by
+  refine ⟨⟨by norm_num, by norm_num⟩, fun k hk => ?_⟩
+  obtain ⟨hk1, hk2⟩ := hk
+  exact ⟨by linarith, by intro hc; linarith⟩
+
+theorem problem25_a_iv : ¬ Inductive {x : ℝ | 0 < x ∧ x ≠ 5} := by
+  rintro ⟨-, hstep⟩
+  have h4 : (4:ℝ) ∈ {x : ℝ | 0 < x ∧ x ≠ 5} := ⟨by norm_num, by norm_num⟩
+  exact (hstep 4 h4).2 (by norm_num)
+
+theorem problem25_a_v {A B : Set ℝ} (hA : Inductive A) (hB : Inductive B) :
+    Inductive (A ∩ B) :=
+  ⟨⟨hA.1, hB.1⟩, fun k hk => ⟨hA.2 k hk.1, hB.2 k hk.2⟩⟩
+
+/-- A real number is a **natural number** if it lies in every inductive set. -/
+def IsNat' (x : ℝ) : Prop := ∀ A : Set ℝ, Inductive A → x ∈ A
+
+theorem problem25_b_i : IsNat' 1 := fun _ hA => hA.1
+
+theorem problem25_b_ii {k : ℝ} (hk : IsNat' k) : IsNat' (k + 1) :=
+  fun A hA => hA.2 k (hk A hA)
+
+/-! ## Problem 26: the Towers of Hanoi
+
+`h n` is the number of moves Spivak's recursive strategy uses for `n` rings:
+move the top `n-1` to the spare spindle, move the largest, move the `n-1` back.
+The content of the problem is the closed form `h n = 2ⁿ - 1`. -/
+
+def hanoi : ℕ → ℕ
+  | 0 => 0
+  | n + 1 => 2 * hanoi n + 1
+
+theorem problem26 (n : ℕ) : hanoi n = 2 ^ n - 1 := by
+  induction n with
+  | zero => rfl
+  | succ k ih =>
+    have hk : 1 ≤ 2 ^ k := Nat.one_le_two_pow
+    rw [hanoi, ih, pow_succ]
+    omega
+
+/-- The recursion is also a lower bound for any strategy that must move the
+largest ring: before it can move, all `n-1` smaller rings sit on one spindle,
+and afterwards they must all be moved again. -/
+theorem problem26_lower (n : ℕ) : 2 * hanoi n + 1 = hanoi (n + 1) := rfl
+
+
 end Chapter02
 end Spivak
