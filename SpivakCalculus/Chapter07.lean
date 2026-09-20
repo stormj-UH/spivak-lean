@@ -199,5 +199,200 @@ theorem theorem3 {f : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b) (hcont : Continuo
     have hKinv : 0 < 1 / K := by positivity
     linarith
 
+/-! ## Helpers -/
+
+theorem neg_continuousOnIcc {f : ℝ → ℝ} {a b : ℝ} (hcont : ContinuousOnIcc f a b) :
+    ContinuousOnIcc (fun t => -f t) a b := by
+  intro y hy
+  have hc := theorem1_mul (const_continuous (-1) y) (hcont y hy)
+  have he : (fun t => (-1 : ℝ) * f t) = fun t => -f t := by funext t; ring
+  rwa [he] at hc
+
+theorem sub_continuousOnIcc {f g : ℝ → ℝ} {a b : ℝ} (hf : ContinuousOnIcc f a b)
+    (hg : ContinuousOnIcc g a b) : ContinuousOnIcc (fun t => f t - g t) a b := by
+  intro y hy
+  have hc := theorem1_add (hf y hy) (theorem1_mul (const_continuous (-1) y) (hg y hy))
+  have he : (fun t => f t + (-1 : ℝ) * g t) = fun t => f t - g t := by funext t; ring
+  rwa [he] at hc
+
+/-! ## Theorems 4–7: the easy consequences (page 122) -/
+
+/-- **Theorem 4**: if `f(a) < c < f(b)` then `f` takes the value `c`. -/
+theorem theorem4 {f : ℝ → ℝ} {a b c : ℝ} (hab : a < b) (hcont : ContinuousOnIcc f a b)
+    (h : f a < c ∧ c < f b) : ∃ x, x ∈ Ioo a b ∧ f x = c := theorem1_general hab hcont h
+
+/-- **Theorem 5**: the same with the inequalities reversed. -/
+theorem theorem5 {f : ℝ → ℝ} {a b c : ℝ} (hab : a < b) (hcont : ContinuousOnIcc f a b)
+    (h : f b < c ∧ c < f a) : ∃ x, x ∈ Ioo a b ∧ f x = c := by
+  obtain ⟨x, hx, hfx⟩ := theorem1_general (f := fun t => -f t) (c := -c) hab
+    (neg_continuousOnIcc hcont) ⟨by linarith [h.2], by linarith [h.1]⟩
+  exact ⟨x, hx, by linarith [hfx]⟩
+
+/-- **Theorem 6**: a continuous function on `[a,b]` is bounded below. -/
+theorem theorem6 {f : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b) (hcont : ContinuousOnIcc f a b) :
+    ∃ N, ∀ x ∈ Icc a b, N ≤ f x := by
+  obtain ⟨M, hM⟩ := theorem2 hab (neg_continuousOnIcc hcont)
+  exact ⟨-M, fun x hx => by linarith [hM x hx]⟩
+
+/-- Theorems 2 and 6 together: `|f|` is bounded on `[a,b]`. -/
+theorem abs_bounded {f : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b) (hcont : ContinuousOnIcc f a b) :
+    ∃ N, ∀ x ∈ Icc a b, |f x| ≤ N := by
+  obtain ⟨M, hM⟩ := theorem2 hab hcont
+  obtain ⟨N, hN⟩ := theorem6 hab hcont
+  refine ⟨max |M| |N|, fun x hx => ?_⟩
+  rw [abs_le]
+  exact ⟨by linarith [hN x hx, neg_abs_le N, le_max_right |M| |N|],
+    by linarith [hM x hx, le_abs_self M, le_max_left |M| |N|]⟩
+
+/-- **Theorem 7**: a continuous function on `[a,b]` attains a minimum. -/
+theorem theorem7 {f : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b) (hcont : ContinuousOnIcc f a b) :
+    ∃ y ∈ Icc a b, ∀ x ∈ Icc a b, f y ≤ f x := by
+  obtain ⟨y, hy, hmax⟩ := theorem3 hab (neg_continuousOnIcc hcont)
+  exact ⟨y, hy, fun x hx => by linarith [hmax x hx]⟩
+
+/-! ## Theorem 8: every positive number has a square root -/
+
+theorem theorem8 {α : ℝ} (hα : 0 < α) : ∃ x, 0 < x ∧ x ^ 2 = α := by
+  set b := max α 1 with hb
+  have hb1 : 1 ≤ b := le_max_right _ _
+  have hbα : α ≤ b := le_max_left _ _
+  have hcont : ContinuousOnIcc (fun t => t ^ 2) 0 (b + 1) := fun y _ => pow_continuous y 2
+  obtain ⟨x, hx, hfx⟩ := theorem1_general (f := fun t => t ^ 2) (c := α) (by linarith) hcont
+    ⟨by nlinarith, by nlinarith⟩
+  exact ⟨x, hx.1, hfx⟩
+
+/-! ## Theorem 9: an odd-degree equation has a root -/
+
+/-- Polynomials are continuous. -/
+theorem poly_continuous (a : ℕ → ℝ) (n : ℕ) (x : ℝ) :
+    ContinuousAtPoint (fun t => ∑ k ∈ Finset.range n, a k * t ^ k) x := by
+  induction n with
+  | zero => simpa using const_continuous 0 x
+  | succ m ih =>
+    have h := theorem1_add ih (theorem1_mul (const_continuous (a m) x) (pow_continuous x m))
+    simpa [Finset.sum_range_succ] using h
+
+/-- The tail of a monic polynomial is dominated once `|x|` exceeds the sum of
+the absolute values of the other coefficients. -/
+theorem tail_bound (a : ℕ → ℝ) {n : ℕ} (hn : 1 ≤ n) {R : ℝ} (hR : 1 ≤ R) {x : ℝ}
+    (hx : |x| = R) :
+    |∑ k ∈ Finset.range n, a k * x ^ k| ≤ (∑ k ∈ Finset.range n, |a k|) * R ^ (n - 1) := by
+  calc |∑ k ∈ Finset.range n, a k * x ^ k|
+      ≤ ∑ k ∈ Finset.range n, |a k * x ^ k| := Finset.abs_sum_le_sum_abs _ _
+    _ = ∑ k ∈ Finset.range n, |a k| * R ^ k := by
+        refine Finset.sum_congr rfl fun k _ => ?_
+        rw [abs_mul, abs_pow, hx]
+    _ ≤ ∑ k ∈ Finset.range n, |a k| * R ^ (n - 1) := by
+        refine Finset.sum_le_sum fun k hk => ?_
+        refine mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hR ?_) (abs_nonneg _)
+        exact Nat.le_sub_one_of_lt (Finset.mem_range.mp hk)
+    _ = (∑ k ∈ Finset.range n, |a k|) * R ^ (n - 1) := by rw [← Finset.sum_mul]
+
+theorem theorem9 {n : ℕ} (hn : Odd n) (a : ℕ → ℝ) :
+    ∃ x : ℝ, x ^ n + ∑ k ∈ Finset.range n, a k * x ^ k = 0 := by
+  have hn1 : 1 ≤ n := hn.pos
+  set S := ∑ k ∈ Finset.range n, |a k| with hS
+  have hS0 : 0 ≤ S := Finset.sum_nonneg fun k _ => abs_nonneg _
+  set R := S + 1 with hR
+  have hR1 : 1 ≤ R := by rw [hR]; linarith
+  have hR0 : 0 < R := by linarith
+  set f : ℝ → ℝ := fun t => t ^ n + ∑ k ∈ Finset.range n, a k * t ^ k with hf
+  have hcont : ContinuousOnIcc f (-R) R := fun y _ => by
+    have h := theorem1_add (pow_continuous y n) (poly_continuous a n y)
+    simpa [hf] using h
+  have hpowR : R ^ n = R * R ^ (n - 1) := by
+    rw [← pow_succ']; congr 1; omega
+  have hdom : S * R ^ (n - 1) < R ^ n := by
+    have hp : (0:ℝ) < R ^ (n - 1) := by positivity
+    rw [hpowR]; nlinarith
+  have hposR : 0 < f R := by
+    have hb := tail_bound a hn1 hR1 (x := R) (abs_of_pos hR0)
+    have hl := neg_abs_le (∑ k ∈ Finset.range n, a k * R ^ k)
+    simp only [hf]
+    linarith
+  have hnegR : f (-R) < 0 := by
+    have habs : |(-R)| = R := by rw [abs_neg, abs_of_pos hR0]
+    have hb := tail_bound a hn1 hR1 habs
+    have hu : ∑ k ∈ Finset.range n, a k * (-R) ^ k ≤ S * R ^ (n - 1) :=
+      le_trans (le_abs_self _) hb
+    have hpow : (-R) ^ n = -(R ^ n) := hn.neg_pow R
+    simp only [hf, hpow]
+    linarith
+  obtain ⟨x, _, hfx⟩ := theorem1 (f := f) (by linarith) hcont hnegR hposR
+  exact ⟨x, hfx⟩
+
+/-! ## Problems -/
+
+/-- Problem 5: a continuous function on `[a,b]` all of whose values are
+rational is constant, because otherwise the intermediate value theorem would
+force it to take an irrational value. -/
+theorem problem5 {f : ℝ → ℝ} {a b : ℝ} (hcont : ContinuousOnIcc f a b)
+    (hrat : ∀ x ∈ Icc a b, ∃ q : ℚ, f x = (q : ℝ)) :
+    ∀ x ∈ Icc a b, f x = f a := by
+  intro x hx
+  by_contra hne
+  have hax : a < x := by
+    rcases lt_or_eq_of_le hx.1 with h | h
+    · exact h
+    · exact absurd (by rw [← h]) hne
+  have hsub : ContinuousOnIcc f a x := fun y hy => hcont y ⟨hy.1, le_trans hy.2 hx.2⟩
+  rcases lt_or_gt_of_ne hne with h | h
+  · obtain ⟨y, hyirr, hy1, hy2⟩ := exists_irrational_btwn h
+    obtain ⟨z, hz, hfz⟩ := theorem5 (a := a) (b := x) (c := y) hax hsub ⟨hy1, hy2⟩
+    obtain ⟨q, hq⟩ := hrat z ⟨hz.1.le, le_trans hz.2.le hx.2⟩
+    exact hyirr ⟨q, by rw [← hq, hfz]⟩
+  · obtain ⟨y, hyirr, hy1, hy2⟩ := exists_irrational_btwn h
+    obtain ⟨z, hz, hfz⟩ := theorem4 (a := a) (b := x) (c := y) hax hsub ⟨hy1, hy2⟩
+    obtain ⟨q, hq⟩ := hrat z ⟨hz.1.le, le_trans hz.2.le hx.2⟩
+    exact hyirr ⟨q, by rw [← hq, hfz]⟩
+
+/-- Problem 10: if `f(a) < g(a)` and `g(b) < f(b)` then `f` and `g` cross. -/
+theorem problem10 {f g : ℝ → ℝ} {a b : ℝ} (hab : a < b)
+    (hf : ContinuousOnIcc f a b) (hg : ContinuousOnIcc g a b)
+    (h1 : f a < g a) (h2 : g b < f b) : ∃ x ∈ Icc a b, f x = g x := by
+  obtain ⟨x, hx, hfx⟩ := theorem1 (f := fun t => f t - g t) hab (sub_continuousOnIcc hf hg)
+    (by linarith) (by linarith)
+  exact ⟨x, ⟨hx.1.le, hx.2.le⟩, by linarith [hfx]⟩
+
+/-- Problem 11: a continuous map of `[0,1]` into itself has a fixed point. -/
+theorem problem11 {f : ℝ → ℝ} (hcont : ContinuousOnIcc f 0 1)
+    (hmaps : ∀ x ∈ Icc (0:ℝ) 1, f x ∈ Icc (0:ℝ) 1) : ∃ x ∈ Icc (0:ℝ) 1, f x = x := by
+  by_cases h0 : f 0 = 0
+  · exact ⟨0, ⟨le_refl 0, zero_le_one⟩, h0⟩
+  by_cases h1 : f 1 = 1
+  · exact ⟨1, ⟨zero_le_one, le_refl 1⟩, h1⟩
+  have hf0 : 0 < f 0 := lt_of_le_of_ne (hmaps 0 ⟨le_refl 0, zero_le_one⟩).1 (Ne.symm h0)
+  have hf1 : f 1 < 1 := lt_of_le_of_ne (hmaps 1 ⟨zero_le_one, le_refl 1⟩).2 h1
+  have hid : ContinuousOnIcc (fun t : ℝ => t) 0 1 := fun y _ => id_continuous y
+  obtain ⟨x, hx, hfx⟩ := theorem1 (f := fun t => t - f t) one_pos
+    (sub_continuousOnIcc hid hcont) (by linarith) (by linarith)
+  exact ⟨x, ⟨hx.1.le, hx.2.le⟩, by linarith [hfx]⟩
+
+/-- Problem 14(a): `|c·f| ≤ |c|·M` whenever `M` bounds `|f|`. -/
+theorem problem14_a {f : ℝ → ℝ} {c M : ℝ} (hM : ∀ x ∈ Icc (0:ℝ) 1, |f x| ≤ M)
+    (x : ℝ) (hx : x ∈ Icc (0:ℝ) 1) : |c * f x| ≤ |c| * M := by
+  rw [abs_mul]
+  exact mul_le_mul_of_nonneg_left (hM x hx) (abs_nonneg _)
+
+/-- Problem 19(a), the telescoping identity the proof rests on: the `n`
+differences `f(k/n + 1/n) − f(k/n)` sum to `f(1) − f(0) = 0`, so they cannot
+all have the same strict sign. -/
+theorem problem19_aux {f : ℝ → ℝ} {n : ℕ} (hn : 0 < n) (hends : f 0 = f 1) :
+    ∑ k ∈ Finset.range n, (f ((k : ℝ) / n + 1 / n) - f ((k : ℝ) / n)) = 0 := by
+  have hn0 : (n : ℝ) ≠ 0 := by positivity
+  have htel : ∀ m : ℕ, ∑ k ∈ Finset.range m, (f ((k : ℝ) / n + 1 / n) - f ((k : ℝ) / n))
+      = f ((m : ℝ) / n) - f ((0 : ℝ) / n) := by
+    intro m
+    induction m with
+    | zero => simp
+    | succ j ih =>
+      rw [Finset.sum_range_succ, ih,
+        show ((j : ℝ) / n + 1 / n) = ((j : ℕ) + 1 : ℝ) / n by ring]
+      push_cast
+      ring
+  rw [htel n, show ((n : ℝ) / n) = 1 by field_simp,
+    show ((0 : ℝ) / n) = 0 by simp, hends, sub_self]
+
+
 end Chapter07
 end Spivak

@@ -27,10 +27,17 @@ namespace Spivak
 #print axioms Chapter05.theorem1
 #print axioms Chapter05.theorem2_mul
 #print axioms Chapter05.sin_inv_no_limit
+#print axioms Chapter05.problem13
+#print axioms Chapter05.problem19
+#print axioms Chapter05.problem29
 #print axioms Chapter06.theorem2
 #print axioms Chapter07.theorem1
 #print axioms Chapter07.theorem2
 #print axioms Chapter07.theorem3
+#print axioms Chapter07.theorem8
+#print axioms Chapter07.theorem9
+#print axioms Chapter07.problem5
+#print axioms Chapter07.problem11
 #print axioms Chapter08.P13
 #print axioms TranscendenceE.transcendental_e
 

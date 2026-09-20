@@ -12,14 +12,15 @@ records exactly what is formalized.
 | 2 | Numbers of Various Sorts | all | **26 of 28** |
 | 3 | Functions | operations, composition | selected |
 | 4 | Graphs | distance, lines, quadratics, circle | selected |
-| 5 | Limits | **Theorems 1 and 2**, worked examples | — |
-| 6 | Continuous Functions | **Theorems 1 and 2** | — |
-| 7 | Three Hard Theorems | **Theorems 1, 2, 3** | — |
+| 5 | Limits | **Theorems 1 and 2**, worked examples, all four extra limit notions | ~20 of 41 |
+| 6 | Continuous Functions | **Theorems 1 and 2**, local sign | — |
+| 7 | Three Hard Theorems | **Theorems 1–9** | 5 of 20 |
 | 8 | Least Upper Bounds | **P13** and consequences | selected |
 | 21 | `e` is Transcendental | **the main theorem** | — |
 
 Everything builds with no `sorry`, and every audited result depends only on
-`propext`, `Classical.choice` and `Quot.sound`. About 2,800 lines.
+`propext`, `Classical.choice` and `Quot.sound`. About 3,500 lines across roughly
+360 declarations.
 
 ### Chapters 1 and 2 — complete
 
@@ -50,13 +51,26 @@ theorems are his:
   lemmas Chapter 7 needs.
 - `Chapter07` proves all three hard theorems — intermediate value, boundedness,
   extreme value — by Spivak's own least-upper-bound arguments, not by citing
-  Mathlib's topology.
+  Mathlib's topology, and then his Theorems 4–9: the two intermediate-value
+  variants, boundedness below, the minimum, the existence of square roots, and
+  that **every odd-degree equation has a root**.  The last is proved as Spivak
+  does, by showing the leading term dominates once `|x|` exceeds the sum of the
+  absolute values of the remaining coefficients, then applying Theorem 1.
 - `Chapter08` states P13 explicitly, proves uniqueness of least upper bounds,
   the greatest lower bound property, that `sup {x | x² < 2} = √2`, and the
   Archimedean property.
 
-Problem coverage in Chapters 3–8 is selective rather than complete; the text's
-theorems are all there.
+Chapter 5's problem set now includes the algebraic limits of Problems 1 and 2,
+the translation and locality results (9, 10, 11), monotonicity and the squeeze
+theorem (12, 13), the behaviour of `|f|`, `max` and `min` (16), the
+non-existence results for `1/x` and the Dirichlet function (17, 19), the
+bounded-times-vanishing lemma (21), the sum criterion (22), the equivalent and
+inequivalent restatements of the definition (25, 26), the one-sided limit
+criterion (29, 30), limits at infinity (33, 34), infinite limits (37, 38), and
+the fallacy of Problem 41.  Chapter 7 adds Problems 5, 10, 11, 14 and 19.
+
+Problem coverage in Chapters 3–8 is still selective rather than complete; the
+text's theorems are all there.
 
 ### `e` is transcendental
 
@@ -86,7 +100,10 @@ analytical half for years without it. Nothing here should be read as progress
 toward it.
 
 Also not done: Chapters 9–20 and 22–30 (derivatives through complex power
-series, and the Epilogue), and full problem coverage for Chapters 3–8.
+series, and the Epilogue), and the remaining problems of Chapters 3–8 — roughly
+20 in Chapter 5, 15 in Chapter 7, and most of Chapters 3, 4, 6 and 8.  Several
+of the unformalized ones (Chapter 5 Problems 23, 24; Chapter 7 Problems 18–20)
+are starred by Spivak as genuinely hard.
 Chapter 29 (Construction of the Real Numbers) is formalized independently in
 the sibling `RealConstruction` project in this workspace.
 

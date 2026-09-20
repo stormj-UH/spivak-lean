@@ -516,6 +516,11 @@ $\eps>0$ there is a $\delta>0$ such that, for all $x$, if
 $0<\abs{x-a}<\delta$ then $\abs{f(x)-l}<\eps$.
 \end{definition}
 
+Spivak also defines one-sided limits, limits at $\pm\infty$ and infinite
+limits; all four appear in the formalization as \lean{ApproachesAbove},
+\lean{ApproachesBelow}, \lean{ApproachesAtTop}, \lean{ApproachesAtBot},
+\lean{ApproachesInfinity} and \lean{ApproachesInfinityAbove}.
+
 \begin{proposition}[\lean{const\_approaches}, \lean{id\_approaches},
 \lean{sq\_approaches}, \lean{x\_mul\_sin\_inv\_approaches}]
 Constants approach themselves; the identity approaches $a$ near $a$;
@@ -579,6 +584,37 @@ $\abs{g(x)}>\abs m/2$, in particular $g(x)\neq 0$, and
 so $\abs{g(x)-m}<\eps\abs m^2/2$ suffices. The quotient follows by writing
 $f/g=f\cdot(1/g)$.
 \end{proof}
+
+\subsection{Problems}
+
+\begin{proposition}[Problems 1, 2, 9--13, 16]
+The algebraic limits of Problems 1 and 2, including
+$\lim_{h\to0}(\sqrt{a+h}-\sqrt a)/h=1/(2\sqrt a)$, obtained by rationalising.
+Translation, $\lim_{x\to a}f(x)=\lim_{h\to0}f(a+h)$, and the reductions
+$\lim f=l \iff \lim(f-l)=0$. Limits are a local property. Limits preserve
+$\le$; they do \emph{not} preserve $<$, because a limit ignores the value at
+the point, and $f(x)=-x^2$ modified at $0$ against $g(x)=x^2$ witnesses this.
+The squeeze theorem. Limits commute with $\abs{\cdot}$, $\max$ and $\min$, the
+last via $\abs{\max(u,v)-\max(p,q)}\le\max(\abs{u-p},\abs{v-q})$.
+\end{proposition}
+
+\begin{proposition}[Problems 17, 19, 21, 22]
+$1/x$ has no limit at $0$; the Dirichlet function has no limit anywhere; if
+$g\to 0$ and $h$ is bounded then $gh\to 0$, so $g(x)\sin(1/x)\to0$; and if
+$\lim f$ exists while $\lim g$ does not, then $\lim(f+g)$ does not.
+\end{proposition}
+
+\begin{proposition}[Problems 25, 26, 29, 30, 33, 34, 37, 38, 41]
+Swapping the names of $\eps$ and $\delta$, or weakening the conclusion to
+$\le\eps$, gives equivalent definitions; quantifying $\delta$ first does not.
+A limit exists exactly when both one-sided limits do and agree.
+$\lim_{x\to\infty}1/x=0$ and $\lim_{x\to0^+}f(1/x)=\lim_{x\to\infty}f(x)$.
+$\lim_{x\to3}1/(x-3)^2=\infty$ and $\lim_{x\to0^+}1/x=\infty$. Finally,
+Problem 41 asks where Spivak's "simpler proof" that $x^2\to a^2$ goes wrong:
+the two endpoints $\sqrt{a^2\pm\eps}$ are at different distances from $a$, so
+the minimum controls only one side; what the minimum does give is recorded as
+\lean{problem41}.
+\end{proposition}
 
 \section{Chapter 6: Continuous Functions}
 
@@ -679,6 +715,35 @@ If $\alpha<b$ then $\beta=\min(b,\alpha+\delta/2)>\alpha$, a contradiction. So
 $\alpha=b$, $\beta=b$, and the bound just obtained holds on all of $[a,b]$.
 \end{proof}
 
+\begin{theorem}[Theorems 4--7, \lean{theorem4}--\lean{theorem7}]
+The easy consequences: $f$ takes every value between $f(a)$ and $f(b)$ in
+either order; $f$ is bounded below as well as above, so $\abs f$ is bounded;
+and $f$ attains a minimum. Each follows by applying Theorems 1--3 to $-f$.
+\end{theorem}
+
+\begin{theorem}[Theorem 8, \lean{theorem8}]
+Every positive number has a square root.
+\end{theorem}
+\begin{proof}
+Apply the intermediate value theorem to $x\mapsto x^2$ on $[0,b+1]$, where
+$b=\max(\alpha,1)$: then $0^2<\alpha<(b+1)^2$.
+\end{proof}
+
+\begin{theorem}[Theorem 9, \lean{theorem9}]
+If $n$ is odd then $x^n+a_{n-1}x^{n-1}+\dots+a_0=0$ has a root.
+\end{theorem}
+\begin{proof}
+Let $S=\sum_{k<n}\abs{a_k}$ and $R=S+1\ge 1$. For $\abs x=R$,
+\[
+\Bigl|\sum_{k<n}a_kx^k\Bigr|\le\sum_{k<n}\abs{a_k}R^k
+\le\Bigl(\sum_{k<n}\abs{a_k}\Bigr)R^{\,n-1}=S\,R^{\,n-1}<R\cdot R^{\,n-1}=R^n,
+\]
+using $R\ge 1$ to replace each $R^k$ by $R^{n-1}$, and $S<R$ at the last step.
+So at $x=R$ the polynomial is at least $R^n-S R^{n-1}>0$, while at $x=-R$, since
+$n$ is odd, $(-R)^n=-R^n$ and the polynomial is at most $-R^n+SR^{n-1}<0$.
+Theorem 1 applied on $[-R,R]$ finishes it.
+\end{proof}
+
 \begin{theorem}[Theorem 3, extreme value, \lean{Chapter07.theorem3}]
 A function continuous on $[a,b]$ attains a maximum there.
 \end{theorem}
@@ -697,6 +762,21 @@ f(x)\le M-\frac1K \qquad\text{for all }x\in[a,b].
 So $M-1/K$ is an upper bound of the image smaller than $M$, contradicting
 leastness. Hence $M$ is attained.
 \end{proof}
+
+\subsection{Problems}
+
+\begin{proposition}[\lean{problem5}, \lean{problem10}, \lean{problem11}]
+A continuous function on $[a,b]$ all of whose values are rational is constant,
+since otherwise the intermediate value theorem would force an irrational value.
+If $f(a)<g(a)$ and $g(b)<f(b)$ then $f$ and $g$ cross. A continuous map of
+$[0,1]$ into itself has a fixed point, by applying Theorem 1 to $x\mapsto x-f(x)$.
+\end{proposition}
+
+\begin{proposition}[\lean{problem19\_aux}]
+If $f(0)=f(1)$ then the $n$ differences $f(k/n+1/n)-f(k/n)$ telescope to
+$f(1)-f(0)=0$, so they cannot all be strictly positive or all strictly
+negative. This is the identity behind Problem 19(a).
+\end{proposition}
 
 \section{Chapter 8: Least Upper Bounds}
 
@@ -844,7 +924,7 @@ a substantial project in its own right.
 The Lean development is organized one file per chapter, in the namespace
 \lean{Spivak.ChapterNN}, with Spivak's numbering preserved: Problem $n$ part
 (iii) is \lean{problemn\_iii}, and a numbered theorem of the text is
-\lean{theoremN}. Altogether it is about 2{,}800 lines.
+\lean{theoremN}. Altogether it is about 3{,}500 lines.
 
 \begin{center}
 \begin{tabular}{llr}
@@ -855,9 +935,9 @@ File & Content & Lines\\
 \lean{Chapter02.lean} & induction, binomials, irrationality, Problems 1--26 & 705\\
 \lean{Chapter03.lean} & functions, composition, even/odd & 104\\
 \lean{Chapter04.lean} & distance, lines, quadratics, circles & 92\\
-\lean{Chapter05.lean} & limits: Theorems 1 and 2 & 210\\
+\lean{Chapter05.lean} & limits: Theorems 1 and 2, Problems & 704\\
 \lean{Chapter06.lean} & continuity: Theorems 1 and 2 & 98\\
-\lean{Chapter07.lean} & the three hard theorems & 203\\
+\lean{Chapter07.lean} & Theorems 1--9, Problems & 390\\
 \lean{Chapter08.lean} & P13 and consequences & 112\\
 \lean{TranscendenceE.lean} & $e$ is transcendental & 230\\
 \lean{Verify.lean} & axiom audit & 37\\
@@ -866,7 +946,7 @@ File & Content & Lines\\
 \end{center}
 
 There is no \lean{sorry} anywhere in the project. \lean{Verify.lean} prints the
-axioms of a representative theorem from each chapter; all sixteen depend only
+axioms of a representative theorem from each chapter; all twenty-three depend only
 on \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}. Mathlib is
 used for background facts about $\Q$ and $\Z$, for tactics, and for the
 analytical lemma of Section~\ref{sec:e}; the definitions of limit and
