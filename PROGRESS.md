@@ -18,11 +18,12 @@ records exactly what is formalized.
 | 8 | Least Upper Bounds | **P13** and consequences | selected |
 | 9 | Derivatives | **Theorem 1**, all worked examples | — |
 | 10 | Differentiation | **Theorems 1–9**, including the Chain Rule | — |
+| 11 | Significance of the Derivative | **Theorems 1–4**, Corollaries 1–3 | — |
 | 21 | `e` is Transcendental | **the main theorem** | — |
 
 Everything builds with no `sorry`, and every audited result depends only on
-`propext`, `Classical.choice` and `Quot.sound`. About 4,400 lines across roughly
-440 declarations.
+`propext`, `Classical.choice` and `Quot.sound`. About 4,600 lines across roughly
+460 declarations.
 
 ### Chapters 1 and 2 — complete
 
@@ -124,6 +125,31 @@ As an application, the derivative of `x² sin(1/x)` away from `0` is computed to
 be `2x sin(1/x) − cos(1/x)`, which together with `f'(0) = 0` from Chapter 9
 shows that `f'` is not continuous at `0`.
 
+### Chapter 11 — where the derivative starts paying
+
+Theorem 1: an interior maximum or minimum at which `f` is differentiable has
+`f'(x) = 0`.  The proof is Spivak's sign argument on the two sides, run
+directly against the `ε`–`δ` definition rather than through one-sided limits:
+if `f'(x) > 0` the difference quotient is eventually positive, contradicting
+its being `≤ 0` for small positive `h`.  Theorem 2 is the local version.
+
+Theorem 3 is **Rolle's Theorem**, proved from the extreme value theorem of
+Chapter 7: take the maximum and minimum guaranteed there; if either is
+interior, Theorem 1 finishes it, and otherwise both are at the endpoints, where
+`f(a) = f(b)` forces `f` to be constant, so the midpoint is an interior
+maximum.
+
+Theorem 4 is the **Mean Value Theorem**, obtained by applying Rolle to
+`g(t) = f(t) − s(t − a)` with `s` the average slope.
+
+The corollaries are the payoff, and are the first results that deduce
+properties of `f` from properties of `f'`: a vanishing derivative on an
+interval means constant; equal derivatives mean differing by a constant; and a
+positive derivative means increasing, a negative one decreasing.  Both places
+where the converse fails are recorded: `x³` has a critical point at `0` that is
+not a local extremum, and `x³` is increasing although its derivative vanishes
+somewhere.
+
 ### `e` is transcendental
 
 `TranscendenceE.transcendental_e : Transcendental ℚ (Real.exp 1)`.
@@ -151,7 +177,9 @@ is a substantial project in its own right — Mathlib has been carrying the
 analytical half for years without it. Nothing here should be read as progress
 toward it.
 
-Also not done: the problem sets of Chapters 9 and 10, Chapters 11–20 and 22–30 (derivatives through complex power
+Also not done: the problem sets of Chapters 9, 10 and 11, the later parts of
+Chapter 11 (the Cauchy Mean Value Theorem and l'Hôpital's rule), Chapters 12–20
+and 22–30 (derivatives through complex power
 series, and the Epilogue), and the remaining problems of Chapters 3–8 — roughly
 20 in Chapter 5, 15 in Chapter 7, 4 in Chapter 6, and most of Chapters 3, 4 and
 8.  Several of the unformalized ones (Chapter 5 Problems 23, 24; Chapter 6

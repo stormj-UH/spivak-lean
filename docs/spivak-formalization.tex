@@ -26,7 +26,7 @@
 \newcommand{\eps}{\varepsilon}
 
 \title{A Formalization of Spivak's \emph{Calculus}\\[4pt]
-\large Chapters 1--10, and the transcendence of $e$}
+\large Chapters 1--11, and the transcendence of $e$}
 \author{Jon-Erik G.\ Storm, with Claude}
 \date{September 19, 2026}
 
@@ -36,7 +36,7 @@
 \begin{abstract}
 This document is the English counterpart of a Lean~4 formalization of Michael
 Spivak's \emph{Calculus}. It covers Chapters 1 and 2 in full (every problem),
-Chapters 3--10 (all of the theorems proved in the text, with selected problems),
+Chapters 3--11 (all of the theorems proved in the text, with selected problems),
 and a proof that $e$ is transcendental, which is the subject of Spivak's
 Chapter 21. Each result carries the name of the corresponding Lean declaration.
 The formalization compiles without \lean{sorry}, and every audited theorem
@@ -951,6 +951,69 @@ $2x\sin(1/x)-\cos(1/x)$. Combined with $f'(0)=0$ from Chapter 9, this shows
 $f'$ exists everywhere but is not continuous at $0$.
 \end{proposition}
 
+\section{Chapter 11: Significance of the Derivative}
+
+\begin{theorem}[Theorems 1 and 2, \lean{theorem1\_max}, \lean{theorem1\_min},
+\lean{Chapter11.theorem2}]
+If $x$ is an interior maximum (or minimum) point of $f$ on $(a,b)$ and $f$ is
+differentiable at $x$, then $f'(x)=0$. The same holds for a \emph{local}
+extremum.
+\end{theorem}
+\begin{proof}
+Suppose $f$ has a maximum at $x$ and $f'(x)>0$. Taking $\eps=f'(x)$ in the
+definition of the derivative gives a $\delta$ with the difference quotient
+strictly positive for $0<\abs h<\delta$. But for small $h>0$ the numerator
+$f(x+h)-f(x)$ is $\le0$ while $h>0$, so the quotient is $\le0$. Contradiction.
+Symmetrically $f'(x)<0$ is refuted using small $h<0$, where the quotient is
+$\ge0$. The minimum case follows by applying this to $-f$.
+\end{proof}
+
+\begin{remark}
+The converse fails: $f(x)=x^3$ has $f'(0)=0$ but no local extremum anywhere,
+since $u^3<0<v^3$ for $u<0<v$ arbitrarily close to $0$
+(\lean{cube\_critical\_not\_extremum}). Spivak stresses that this is the most
+widespread misconception about calculus, so it is worth having in the
+formalization as a theorem rather than a remark.
+\end{remark}
+
+\begin{theorem}[Theorem 3, Rolle, \lean{Chapter11.theorem3}]
+If $f$ is continuous on $[a,b]$, differentiable on $(a,b)$, and $f(a)=f(b)$,
+then $f'(x)=0$ for some $x\in(a,b)$.
+\end{theorem}
+\begin{proof}
+By the extreme value theorem (Chapter 7) $f$ has a maximum point $M$ and a
+minimum point $m$ on $[a,b]$. If $M\in(a,b)$, Theorem 1 gives $f'(M)=0$.
+If $m\in(a,b)$, likewise. Otherwise both lie in $\{a,b\}$, and since
+$f(a)=f(b)$ we get $f(M)=f(m)$, so $f$ is constant on $[a,b]$; then the
+midpoint is an interior maximum point and Theorem 1 applies there.
+\end{proof}
+
+\begin{theorem}[Theorem 4, the Mean Value Theorem, \lean{Chapter11.theorem4}]
+If $f$ is continuous on $[a,b]$ and differentiable on $(a,b)$, then
+\[
+f'(x)=\frac{f(b)-f(a)}{b-a}\qquad\text{for some }x\in(a,b).
+\]
+\end{theorem}
+\begin{proof}
+Put $s=(f(b)-f(a))/(b-a)$ and $g(t)=f(t)-s(t-a)$. Then $g$ is continuous on
+$[a,b]$, differentiable on $(a,b)$ with $g'=f'-s$, and $g(a)=f(a)=g(b)$. Rolle
+applied to $g$ gives $x$ with $f'(x)-s=0$.
+\end{proof}
+
+\begin{corollary}[\lean{corollary1}, \lean{corollary2}, \lean{corollary3\_increasing},
+\lean{corollary3\_decreasing}]
+On an interval: if $f'=0$ throughout then $f$ is constant; if $f'=g'$
+throughout then $f-g$ is constant; if $f'>0$ throughout then $f$ is increasing,
+and if $f'<0$ then $f$ is decreasing.
+\end{corollary}
+
+\begin{remark}
+These are the first results in the book that run the implication backwards,
+deducing properties of $f$ from properties of $f'$. The converse of the last
+one fails: $x^3$ is increasing on all of $\R$ although its derivative vanishes
+at $0$ (\lean{corollary3\_converse\_fails}).
+\end{remark}
+
 \section{The transcendence of \texorpdfstring{$e$}{e}}\label{sec:e}
 
 \begin{theorem}[\lean{transcendental\_e}]
@@ -1064,7 +1127,7 @@ a substantial project in its own right.
 The Lean development is organized one file per chapter, in the namespace
 \lean{Spivak.ChapterNN}, with Spivak's numbering preserved: Problem $n$ part
 (iii) is \lean{problemn\_iii}, and a numbered theorem of the text is
-\lean{theoremN}. Altogether it is about 4{,}400 lines.
+\lean{theoremN}. Altogether it is about 4{,}600 lines.
 
 \begin{center}
 \begin{tabular}{llr}
@@ -1081,6 +1144,7 @@ File & Content & Lines\\
 \lean{Chapter08.lean} & P13 and consequences & 112\\
 \lean{Chapter09.lean} & derivatives: Theorem 1, the power rule & 263\\
 \lean{Chapter10.lean} & differentiation: Theorems 1--9 & 272\\
+\lean{Chapter11.lean} & Rolle, the Mean Value Theorem, corollaries & 263\\
 \lean{TranscendenceE.lean} & $e$ is transcendental & 230\\
 \lean{Verify.lean} & axiom audit & 37\\
 \hline
@@ -1088,7 +1152,7 @@ File & Content & Lines\\
 \end{center}
 
 There is no \lean{sorry} anywhere in the project. \lean{Verify.lean} prints the
-axioms of a representative theorem from each chapter; all thirty-five depend only
+axioms of a representative theorem from each chapter; all forty depend only
 on \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}. Mathlib is
 used for background facts about $\Q$ and $\Z$, for tactics, and for the
 analytical lemma of Section~\ref{sec:e}; the definitions of limit and

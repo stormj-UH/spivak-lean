@@ -49,6 +49,7 @@ each chapter. There is no `sorry` anywhere in the project.
 | `SpivakCalculus/Chapter08.lean` | Least Upper Bounds: P13 and its consequences |
 | `SpivakCalculus/Chapter09.lean` | Derivatives: Theorem 1, the power rule, the standard counterexamples |
 | `SpivakCalculus/Chapter10.lean` | Differentiation: Theorems 1-9, including the Chain Rule |
+| `SpivakCalculus/Chapter11.lean` | Significance of the Derivative: Rolle, the Mean Value Theorem, corollaries |
 | `SpivakCalculus/TranscendenceE.lean` | Chapter 21: `e` is transcendental |
 | `SpivakCalculus/Verify.lean` | axiom audit |
 | `docs/spivak-formalization.tex` / `.pdf` | the whole development written out as English mathematics |

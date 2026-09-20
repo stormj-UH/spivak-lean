@@ -15,6 +15,7 @@ import SpivakCalculus.Chapter07
 import SpivakCalculus.Chapter08
 import SpivakCalculus.Chapter09
 import SpivakCalculus.Chapter10
+import SpivakCalculus.Chapter11
 import SpivakCalculus.TranscendenceE
 
 namespace Spivak
@@ -53,6 +54,11 @@ namespace Spivak
 #print axioms Chapter10.theorem6
 #print axioms Chapter10.theorem8
 #print axioms Chapter10.theorem9
+#print axioms Chapter11.theorem1_max
+#print axioms Chapter11.theorem3
+#print axioms Chapter11.theorem4
+#print axioms Chapter11.corollary1
+#print axioms Chapter11.corollary3_increasing
 #print axioms TranscendenceE.transcendental_e
 
 end Spivak

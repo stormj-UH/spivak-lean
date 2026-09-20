@@ -8,5 +8,6 @@ import SpivakCalculus.Chapter07
 import SpivakCalculus.Chapter08
 import SpivakCalculus.Chapter09
 import SpivakCalculus.Chapter10
+import SpivakCalculus.Chapter11
 import SpivakCalculus.TranscendenceE
 import SpivakCalculus.Verify
