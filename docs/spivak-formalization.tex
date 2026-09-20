@@ -26,7 +26,7 @@
 \newcommand{\eps}{\varepsilon}
 
 \title{A Formalization of Spivak's \emph{Calculus}\\[4pt]
-\large Chapters 1--8, and the transcendence of $e$}
+\large Chapters 1--9, and the transcendence of $e$}
 \author{Jon-Erik G.\ Storm, with Claude}
 \date{September 19, 2026}
 
@@ -36,7 +36,7 @@
 \begin{abstract}
 This document is the English counterpart of a Lean~4 formalization of Michael
 Spivak's \emph{Calculus}. It covers Chapters 1 and 2 in full (every problem),
-Chapters 3--8 (all of the theorems proved in the text, with selected problems),
+Chapters 3--9 (all of the theorems proved in the text, with selected problems),
 and a proof that $e$ is transcendental, which is the subject of Spivak's
 Chapter 21. Each result carries the name of the corresponding Lean declaration.
 The formalization compiles without \lean{sorry}, and every audited theorem
@@ -811,6 +811,71 @@ $\N$ is not bounded above in $\R$; for every real $x$ there is a natural number
 exceeding it; and between any two distinct reals there is a rational.
 \end{proposition}
 
+\section{Chapter 9: Derivatives}
+
+\begin{definition}[\lean{HasDerivAtPoint}]
+$f$ is \emph{differentiable at} $a$ with derivative $d$ if
+\[
+\lim_{h\to0}\frac{f(a+h)-f(a)}{h}=d
+\]
+in the sense of Chapter 5. By Theorem 5.1 the derivative is unique, so the
+notation $f'(a)$ is justified (\lean{deriv\_unique}).
+\end{definition}
+
+\begin{proposition}[\lean{hasDeriv\_const}, \lean{hasDeriv\_linear},
+\lean{hasDeriv\_sq}, \lean{hasDeriv\_cube}]
+Constants have derivative $0$; $cx+d$ has derivative $c$; $x^2$ has derivative
+$2a$; and $x^3$ has derivative $3a^2$. Each is proved with the explicit
+$\delta$ Spivak's computation suggests.
+\end{proposition}
+
+\begin{theorem}[The power rule, \lean{hasDeriv\_pow}]
+$(x^n)'=n\,x^{n-1}$.
+\end{theorem}
+\begin{proof}
+By Problem 1-1(v), for $h\neq0$,
+\[
+\frac{(a+h)^n-a^n}{h}=\sum_{i<n}(a+h)^i a^{\,n-1-i},
+\]
+since the factor $x-y$ there is exactly $h$. Each summand tends to
+$a^i a^{n-1-i}=a^{n-1}$, and a limit of a finite sum is the sum of the limits
+(\lean{approachesLimit\_sum}), so the whole expression tends to $n\,a^{n-1}$.
+The difference quotient agrees with that sum for every $h\neq0$, so by the
+locality of limits (Problem 5-11) it has the same limit.
+\end{proof}
+
+\begin{theorem}[Theorem 1, \lean{Chapter09.theorem1}]
+If $f$ is differentiable at $a$ then $f$ is continuous at $a$.
+\end{theorem}
+\begin{proof}
+Let $d=f'(a)$. Taking $\eps=1$ in the definition of the derivative gives
+$\delta$ with $\bigl|\frac{f(x)-f(a)}{x-a}-d\bigr|<1$, hence
+$\bigl|\frac{f(x)-f(a)}{x-a}\bigr|<\abs d+1$, for $0<\abs{x-a}<\delta$. Then
+\[
+\abs{f(x)-f(a)}=\abs{x-a}\cdot\Bigl|\frac{f(x)-f(a)}{x-a}\Bigr|
+<\abs{x-a}\,(\abs d+1),
+\]
+so requiring also $\abs{x-a}<\eps/(\abs d+1)$ makes this less than $\eps$. The
+case $x=a$ is trivial.
+\end{proof}
+
+\begin{proposition}[\lean{abs\_not\_differentiable},
+\lean{xsin\_not\_differentiable}, \lean{xsqsin\_differentiable}]
+The converse of Theorem 1 fails. $\abs x$ is continuous but not differentiable
+at $0$, since the difference quotient is $1$ for $h>0$ and $-1$ for $h<0$.
+The function equal to $x\sin(1/x)$ for $x\neq0$ and to $0$ at $0$ is likewise
+not differentiable at $0$: its difference quotient there is exactly
+$\sin(1/h)$, which Chapter 5 showed has no limit. But $x^2\sin(1/x)$, with the
+same convention at $0$, \emph{is} differentiable at $0$, with derivative $0$,
+because its quotient is $h\sin(1/h)$, which is bounded by $\abs h$.
+\end{proposition}
+
+\begin{remark}
+The last two examples are the point of the chapter: differentiability is
+strictly stronger than continuity, but not by as much as one might hope, since
+a function can be differentiable at a point and still oscillate wildly near it.
+\end{remark}
+
 \section{The transcendence of \texorpdfstring{$e$}{e}}\label{sec:e}
 
 \begin{theorem}[\lean{transcendental\_e}]
@@ -924,7 +989,7 @@ a substantial project in its own right.
 The Lean development is organized one file per chapter, in the namespace
 \lean{Spivak.ChapterNN}, with Spivak's numbering preserved: Problem $n$ part
 (iii) is \lean{problemn\_iii}, and a numbered theorem of the text is
-\lean{theoremN}. Altogether it is about 3{,}500 lines.
+\lean{theoremN}. Altogether it is about 4{,}100 lines.
 
 \begin{center}
 \begin{tabular}{llr}
@@ -939,6 +1004,7 @@ File & Content & Lines\\
 \lean{Chapter06.lean} & continuity: Theorems 1 and 2 & 98\\
 \lean{Chapter07.lean} & Theorems 1--9, Problems & 390\\
 \lean{Chapter08.lean} & P13 and consequences & 112\\
+\lean{Chapter09.lean} & derivatives: Theorem 1, the power rule & 263\\
 \lean{TranscendenceE.lean} & $e$ is transcendental & 230\\
 \lean{Verify.lean} & axiom audit & 37\\
 \hline
@@ -946,7 +1012,7 @@ File & Content & Lines\\
 \end{center}
 
 There is no \lean{sorry} anywhere in the project. \lean{Verify.lean} prints the
-axioms of a representative theorem from each chapter; all twenty-three depend only
+axioms of a representative theorem from each chapter; all thirty-one depend only
 on \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}. Mathlib is
 used for background facts about $\Q$ and $\Z$, for tactics, and for the
 analytical lemma of Section~\ref{sec:e}; the definitions of limit and

@@ -16,11 +16,12 @@ records exactly what is formalized.
 | 6 | Continuous Functions | **Theorems 1, 2, 3** | 12 of 16 |
 | 7 | Three Hard Theorems | **Theorems 1–9** | 5 of 20 |
 | 8 | Least Upper Bounds | **P13** and consequences | selected |
+| 9 | Derivatives | **Theorem 1**, all worked examples | — |
 | 21 | `e` is Transcendental | **the main theorem** | — |
 
 Everything builds with no `sorry`, and every audited result depends only on
-`propext`, `Classical.choice` and `Quot.sound`. About 3,900 lines across roughly
-400 declarations.
+`propext`, `Classical.choice` and `Quot.sound`. About 4,100 lines across roughly
+420 declarations.
 
 ### Chapters 1 and 2 — complete
 
@@ -78,6 +79,24 @@ discontinuity.
 Problem coverage in Chapters 3–8 is still selective rather than complete; the
 text's theorems are all there.
 
+### Chapter 9 — derivatives
+
+`HasDerivAtPoint f a d` is Spivak's boxed definition, built on the Chapter 5
+limit, so the derivative is literally the limit of difference quotients. The
+derivative is unique (by Theorem 5-1). The chapter's worked examples are all
+here: constants, linear functions, `x²` and `x³` with Spivak's own `δ`'s, and
+the general power rule `(xⁿ)' = n xⁿ⁻¹`, obtained from the factorization of
+Problem 1-1(v) together with a lemma that limits add over a finite sum.
+
+Theorem 1, that differentiability implies continuity, is proved as Spivak does.
+The counterexamples are all there too: `|x|` is not differentiable at `0`
+because the one-sided quotients are `1` and `−1`; `x sin(1/x)` is not, because
+its difference quotient at `0` is exactly `sin(1/h)`, which Chapter 5 already
+showed has no limit; and `x² sin(1/x)` **is**, with derivative `0`. Second
+derivatives are defined and computed for `x²`.
+
+Chapter 9's problem set is not yet formalized.
+
 ### `e` is transcendental
 
 `TranscendenceE.transcendental_e : Transcendental ℚ (Real.exp 1)`.
@@ -105,7 +124,7 @@ is a substantial project in its own right — Mathlib has been carrying the
 analytical half for years without it. Nothing here should be read as progress
 toward it.
 
-Also not done: Chapters 9–20 and 22–30 (derivatives through complex power
+Also not done: Chapter 9's problems, Chapters 10–20 and 22–30 (derivatives through complex power
 series, and the Epilogue), and the remaining problems of Chapters 3–8 — roughly
 20 in Chapter 5, 15 in Chapter 7, 4 in Chapter 6, and most of Chapters 3, 4 and
 8.  Several of the unformalized ones (Chapter 5 Problems 23, 24; Chapter 6
