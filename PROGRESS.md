@@ -13,14 +13,14 @@ records exactly what is formalized.
 | 3 | Functions | operations, composition | selected |
 | 4 | Graphs | distance, lines, quadratics, circle | selected |
 | 5 | Limits | **Theorems 1 and 2**, worked examples, all four extra limit notions | ~20 of 41 |
-| 6 | Continuous Functions | **Theorems 1 and 2**, local sign | — |
+| 6 | Continuous Functions | **Theorems 1, 2, 3** | 12 of 16 |
 | 7 | Three Hard Theorems | **Theorems 1–9** | 5 of 20 |
 | 8 | Least Upper Bounds | **P13** and consequences | selected |
 | 21 | `e` is Transcendental | **the main theorem** | — |
 
 Everything builds with no `sorry`, and every audited result depends only on
-`propext`, `Classical.choice` and `Quot.sound`. About 3,500 lines across roughly
-360 declarations.
+`propext`, `Classical.choice` and `Quot.sound`. About 3,900 lines across roughly
+400 declarations.
 
 ### Chapters 1 and 2 — complete
 
@@ -67,7 +67,13 @@ non-existence results for `1/x` and the Dirichlet function (17, 19), the
 bounded-times-vanishing lemma (21), the sum criterion (22), the equivalent and
 inequivalent restatements of the definition (25, 26), the one-sided limit
 criterion (29, 30), limits at infinity (33, 34), infinite limits (37, 38), and
-the fallacy of Problem 41.  Chapter 7 adds Problems 5, 10, 11, 14 and 19.
+the fallacy of Problem 41.  Chapter 7 adds Problems 5, 10, 11, 14 and 19.  Chapter 6 adds Theorem 3 and
+Problems 1, 3, 4, 5, 7, 8, 10, 14 and 16: continuous extensions, the
+`|f(x)| ≤ |x|` criterion, a function continuous nowhere whose absolute value is
+continuous everywhere, a function continuous at exactly one point, additive
+functions continuous at `0`, the even/odd and nonnegative-difference
+decompositions of a continuous function, pasting, and filling a removable
+discontinuity.
 
 Problem coverage in Chapters 3–8 is still selective rather than complete; the
 text's theorems are all there.
@@ -101,9 +107,11 @@ toward it.
 
 Also not done: Chapters 9–20 and 22–30 (derivatives through complex power
 series, and the Epilogue), and the remaining problems of Chapters 3–8 — roughly
-20 in Chapter 5, 15 in Chapter 7, and most of Chapters 3, 4, 6 and 8.  Several
-of the unformalized ones (Chapter 5 Problems 23, 24; Chapter 7 Problems 18–20)
-are starred by Spivak as genuinely hard.
+20 in Chapter 5, 15 in Chapter 7, 4 in Chapter 6, and most of Chapters 3, 4 and
+8.  Several of the unformalized ones (Chapter 5 Problems 23, 24; Chapter 6
+Problem 16(e); Chapter 7 Problems 18–20) are starred by Spivak as genuinely
+hard, and one of them (6-16(e)) he explicitly says cannot be settled with the
+tools available at that point in the book.
 Chapter 29 (Construction of the Real Numbers) is formalized independently in
 the sibling `RealConstruction` project in this workspace.
 

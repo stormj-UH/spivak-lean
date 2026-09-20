@@ -31,6 +31,10 @@ namespace Spivak
 #print axioms Chapter05.problem19
 #print axioms Chapter05.problem29
 #print axioms Chapter06.theorem2
+#print axioms Chapter06.problem7
+#print axioms Chapter06.problem10_b
+#print axioms Chapter06.problem10_d
+#print axioms Chapter06.problem4_not_continuous
 #print axioms Chapter07.theorem1
 #print axioms Chapter07.theorem2
 #print axioms Chapter07.theorem3
