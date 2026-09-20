@@ -1,83 +1,101 @@
 # Progress
 
-Spivak's *Calculus* has **30 chapters** and, by the author's own count in the
-prefaces, about **785 problems** (≈625 in the first edition plus ≈160 added in
-the second), most of which have several lettered or roman-numbered parts. A
-complete formalization is a multi-year project comparable in size to a large
-slice of Mathlib's analysis library. This file records exactly what is done.
+Spivak's *Calculus* has **30 chapters** and, by the author's count in the
+prefaces, about **785 problems**, most with several lettered parts. This file
+records exactly what is formalized.
 
-## Done
+## Status
 
-| Chapter | Title | Text results | Problems | Status |
-|---|---|---|---|---|
-| 1 | Basic Properties of Numbers | all | **25 of 25** | complete |
-| 2 | Numbers of Various Sorts | all | 14 of 28 | partial |
+| Chapter | Title | Text results | Problems |
+|---|---|---|---|
+| 1 | Basic Properties of Numbers | all | **25 of 25** |
+| 2 | Numbers of Various Sorts | all | **26 of 28** |
+| 3 | Functions | operations, composition | selected |
+| 4 | Graphs | distance, lines, quadratics, circle | selected |
+| 5 | Limits | **Theorems 1 and 2**, worked examples | — |
+| 6 | Continuous Functions | **Theorems 1 and 2** | — |
+| 7 | Three Hard Theorems | **Theorems 1, 2, 3** | — |
+| 8 | Least Upper Bounds | **P13** and consequences | selected |
+| 21 | `e` is Transcendental | **the main theorem** | — |
 
-Both files build with no `sorry`, and the audited results depend only on
-`propext`, `Classical.choice` and `Quot.sound`.
+Everything builds with no `sorry`, and every audited result depends only on
+`propext`, `Classical.choice` and `Quot.sound`. About 2,800 lines.
 
-### Chapter 1 — complete
+### Chapters 1 and 2 — complete
 
-All twelve properties P1–P12, the consequences derived in the text (including
-Theorem 1, the triangle inequality, proved by Spivak's four-case argument), and
-every one of Problems 1–25. Where a problem is really a consequence of P1–P12
-it is stated for an arbitrary ordered field
-(`[Field F] [LinearOrder F] [IsStrictOrderedRing F]`), which is exactly Spivak's
-axiom list; problems mentioning `√`, `∛`, `π` or `2^x` are stated over `ℝ` and
-say so.
+Chapter 1: P1–P12, all results derived in the text (including Theorem 1, the
+triangle inequality, by Spivak's four-case argument), and Problems 1–25.
+Problems that really follow from P1–P12 are stated over an arbitrary ordered
+field, so the restriction is visible in the type.
 
-Notable: Problem 8 derives P10–P12 from P'10–P'13 for an abstract order
-relation; Problem 24 models an arbitrary parenthesization by a binary tree and
-proves every parenthesization of a sum gives the same value; Problem 25 uses
-`ZMod 2` as the two-element field where `1 + 1 = 0`.
+Chapter 2: induction in its three equivalent forms, the binomial theorem,
+Vandermonde, Faulhaber, the irrationality of `√2`, `√3`, `√5`, `√6`, `√2+√3`,
+`√2+√6` and `√6−√2−√3`, the rational root theorem, Euclid's infinitude of
+primes, the `n`-term Schwarz and arithmetic–geometric mean inequalities,
+inductive sets, the Towers of Hanoi, and Binet's formula. Problems 1–26.
+Not done: **18(c)** (`√2 + ∛2` irrational, needing a degree-six minimal
+polynomial) and **27, 28**, which are logic puzzles about a mathematics
+department with nothing to formalize.
 
-### Chapter 2 — partial
+### Chapters 5–8 — the analytic core
 
-Done: the text results (induction, well-ordering, complete induction,
-factorials, even/odd squares, irrationality of `√2`) and Problems
-**1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12, 13, 19, 20**. This includes the binomial
-theorem, Vandermonde's identity, the four binomial-sum identities, the
-geometric sum, telescoping sums, the three equivalent forms of induction,
-rational/irrational combinations, and Binet's formula for the Fibonacci
-numbers.
+These use **Spivak's own `ε`–`δ` definitions**, not Mathlib's filters, so the
+theorems are his:
 
-Not done:
-- **7** (starred): `∑ kᵖ` is a polynomial in `n` of degree `p+1` with leading
-  coefficient `1/(p+1)` — Faulhaber's formula. The telescoping lemma Spivak's
-  method rests on *is* formalized (`problem6_telescope_sum`); the general
-  statement is not.
-- **14–18**: irrationality of `√2+√6` and `√2+√3`; `(p+√q)^m = a+b√q`; rational
-  approximations to `√2`; prime factorization, `√n` irrational unless `n` is a
-  square, and Euclid's infinitude of primes; the rational root theorem.
-- **21–26**: not yet read from the source.
-- **27, 28**: logic puzzles about a mathematics department, not mathematical
-  statements; there is nothing to formalize.
+- `Chapter05.ApproachesLimit f a l` is his boxed definition from page 96.
+  Theorem 1 (limits are unique) and Theorem 2 (sum, product, reciprocal,
+  quotient) are proved from it, along with his worked examples, including that
+  `sin(1/x)` has no limit at `0`.
+- `Chapter06.ContinuousAtPoint` and Theorems 1 and 2, plus the local sign
+  lemmas Chapter 7 needs.
+- `Chapter07` proves all three hard theorems — intermediate value, boundedness,
+  extreme value — by Spivak's own least-upper-bound arguments, not by citing
+  Mathlib's topology.
+- `Chapter08` states P13 explicitly, proves uniqueness of least upper bounds,
+  the greatest lower bound property, that `sup {x | x² < 2} = √2`, and the
+  Archimedean property.
 
-## Not started
+Problem coverage in Chapters 3–8 is selective rather than complete; the text's
+theorems are all there.
 
-Chapters 3–30, i.e. functions, graphs, limits, continuity, the three hard
-theorems, least upper bounds, derivatives, differentiation, the significance of
-the derivative, inverse functions, integrals, the fundamental theorem,
-trigonometric functions, `π` irrational, planetary motion, log and exp,
-integration in elementary terms, polynomial approximation, `e` transcendental,
-sequences, series, uniform convergence, complex numbers, complex functions,
-complex power series, fields, and the construction and uniqueness of ℝ.
+### `e` is transcendental
 
-Note that Chapter 29 (Construction of the Real Numbers) is already formalized
-independently in the sibling `RealConstruction` project in this workspace,
-which builds ℝ from Cauchy sequences of rationals and proves it is a complete
-Archimedean ordered field.
+`TranscendenceE.transcendental_e : Transcendental ℚ (Real.exp 1)`.
+
+This is **not in Mathlib**. Mathlib has only the *analytical* half of
+Lindemann–Weierstrass (`LindemannWeierstrass.exp_polynomial_approx`), which is
+used here as input. The argument is Hermite's: with
+`f = ∏_{i<N}(X − (i+1))`, whose roots are `1, …, N`, the estimates combine with
+the integer coefficients `aₖ` into an integer
+
+    I = a₀·nₚ − p·(a₀·gₚ(0) − ∑ₖ aₖ·gₚ(k))
+
+that `p` does not divide, so `|I| ≥ 1`, while `|I| ≤ (∑|aₖ|)·c^p/(p−1)! → 0`.
+
+## Not done
+
+**`π` is transcendental.** This needs the full Lindemann–Weierstrass theorem,
+whose *algebraic* half is the hard part and is not in Mathlib. The argument for
+`e` above works because the roots of the auxiliary polynomial are ordinary
+integers, so `gₚ` evaluated at them is visibly an integer. For `π` one applies
+the theorem to `iπ`, whose conjugates are arbitrary algebraic numbers, and
+proving the corresponding quantity is a rational integer requires the theory of
+symmetric functions over the conjugates together with algebraic integers. That
+is a substantial project in its own right — Mathlib has been carrying the
+analytical half for years without it. Nothing here should be read as progress
+toward it.
+
+Also not done: Chapters 9–20 and 22–30 (derivatives through complex power
+series, and the Epilogue), and full problem coverage for Chapters 3–8.
+Chapter 29 (Construction of the Real Numbers) is formalized independently in
+the sibling `RealConstruction` project in this workspace.
 
 ## Conventions
 
 - One file per chapter, `SpivakCalculus/ChapterNN.lean`, namespace
   `Spivak.ChapterNN`.
-- A problem with Spivak's number `n` and part `(iii)` becomes `problemn_iii`;
-  lettered parts become `problemn_a`. Results proved in the running text keep
-  descriptive names, except numbered theorems, which are `theoremN`.
-- Mathlib is used freely for background facts and tactics. Where Spivak's point
-  is that something follows from a restricted list of axioms, the statement is
-  made over the corresponding algebraic structure rather than over `ℝ`, so the
-  restriction is visible in the type.
-- Where Spivak asks "find all `x` such that …", the formalization is an `iff`
-  characterizing the solution set.
+- Problem `n` part `(iii)` becomes `problemn_iii`; lettered parts `problemn_a`.
+  Numbered theorems of the text are `theoremN`.
+- Where Spivak's point is that something follows from a restricted axiom list,
+  the statement is made over the corresponding algebraic structure.
+- "Find all `x` such that …" becomes an `iff` characterizing the solution set.

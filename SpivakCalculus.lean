@@ -1,4 +1,10 @@
 import SpivakCalculus.Chapter01
 import SpivakCalculus.Chapter02
+import SpivakCalculus.Chapter03
+import SpivakCalculus.Chapter04
+import SpivakCalculus.Chapter05
+import SpivakCalculus.Chapter06
+import SpivakCalculus.Chapter07
+import SpivakCalculus.Chapter08
 import SpivakCalculus.TranscendenceE
 import SpivakCalculus.Verify

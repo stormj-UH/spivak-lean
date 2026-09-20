@@ -2,22 +2,36 @@
 # Verification
 
 Axiom audit for a representative result from each formalized chapter.  Every
-line below should report only `propext`, `Classical.choice` and `Quot.sound` —
-in particular never `sorryAx`.
+line should report only `propext`, `Classical.choice` and `Quot.sound` — never
+`sorryAx`.
 -/
 import SpivakCalculus.Chapter01
 import SpivakCalculus.Chapter02
+import SpivakCalculus.Chapter03
+import SpivakCalculus.Chapter04
+import SpivakCalculus.Chapter05
+import SpivakCalculus.Chapter06
+import SpivakCalculus.Chapter07
+import SpivakCalculus.Chapter08
 import SpivakCalculus.TranscendenceE
 
 namespace Spivak
 
 #print axioms Chapter01.theorem1
-#print axioms Chapter01.problem19
 #print axioms Chapter01.problem21
-#print axioms Chapter01.problem24_c
 #print axioms Chapter02.sqrt_two_irrational
-#print axioms Chapter02.problem3_d
+#print axioms Chapter02.problem18_b
 #print axioms Chapter02.problem20
+#print axioms Chapter03.exists_even_add_odd
+#print axioms Chapter04.quadratic_min
+#print axioms Chapter05.theorem1
+#print axioms Chapter05.theorem2_mul
+#print axioms Chapter05.sin_inv_no_limit
+#print axioms Chapter06.theorem2
+#print axioms Chapter07.theorem1
+#print axioms Chapter07.theorem2
+#print axioms Chapter07.theorem3
+#print axioms Chapter08.P13
 #print axioms TranscendenceE.transcendental_e
 
 end Spivak
