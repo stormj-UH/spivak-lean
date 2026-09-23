@@ -18,11 +18,11 @@ records exactly what is formalized.
 | 8 | Least Upper Bounds | **P13** and consequences | selected |
 | 9 | Derivatives | **Theorem 1**, all worked examples | — |
 | 10 | Differentiation | **Theorems 1–9**, including the Chain Rule | — |
-| 11 | Significance of the Derivative | **Theorems 1–4**, Corollaries 1–3 | — |
+| 11 | Significance of the Derivative | **Theorems 1–9**, Corollaries 1–3 | — |
 | 21 | `e` is Transcendental | **the main theorem** | — |
 
 Everything builds with no `sorry`, and every audited result depends only on
-`propext`, `Classical.choice` and `Quot.sound`. About 4,600 lines across roughly
+`propext`, `Classical.choice` and `Quot.sound`. About 5,000 lines across roughly
 460 declarations.
 
 ### Chapters 1 and 2 — complete
@@ -150,6 +150,34 @@ where the converse fails are recorded: `x³` has a critical point at `0` that is
 not a local extremum, and `x³` is increasing although its derivative vanishes
 somewhere.
 
+Theorems 5 and 6 are the **second-derivative test** and its partial converse.
+Spivak's hypothesis "`f''(a)` exists" is stated as: `f'` is the derivative of
+`f` on an interval around `a`, and `f'` has derivative `d` at `a`.  The proof
+of Theorem 5 is his — the sign of `f'(a+h)/h` fixes the sign of `f'` on each
+side of `a` — except that the Mean Value Theorem is applied directly on
+`[a, y]` rather than through Corollary 3.  It in fact gives a *strict* local
+minimum, and that strict form shortens Theorem 6: where Spivak concludes that
+`f` would be constant near `a`, here `a` would be a strict local maximum, which
+a local minimum cannot be.  His worked example — `x³ − x` has a local maximum at
+`−1/√3` and a local minimum at `1/√3` — is included.
+
+Theorem 7 (a derivative with a limit at `a` takes that limit as its value)
+supplies the `ε`–`δ` argument Spivak invites the reader to write: the Mean Value
+Theorem on `[a, a+h]` or `[a+h, a]` gives `αₕ` strictly between, and `|αₕ − a| <
+|h|` transfers the limit.
+
+Theorem 8 is the **Cauchy Mean Value Theorem**, by Rolle applied to
+`h(x) = f(x)[g(b) − g(a)] − g(x)[f(b) − f(a)]`, and `theorem8_gives_mvt`
+records Spivak's remark that `g(x) = x` gives back the Mean Value Theorem.
+
+Theorem 9 is **l'Hôpital's Rule**.  Spivak's two "implicit assumptions" — that
+`f'` and `g'` exist near `a`, and `g' ≠ 0` there — become explicit hypotheses,
+since in Lean `f'/g'` is just a quotient of two functions and carries no such
+information.  His device of redefining `f(a) = g(a) = 0` is `redefineAt`, with
+lemmas that the result is continuous at `a` and has the same derivative
+everywhere else; then Rolle shows `g(x) ≠ 0` and Cauchy gives `f(x)/g(x) =
+f'(αₓ)/g'(αₓ)`, with the final limit argument written out.
+
 ### `e` is transcendental
 
 `TranscendenceE.transcendental_e : Transcendental ℚ (Real.exp 1)`.
@@ -177,8 +205,8 @@ is a substantial project in its own right — Mathlib has been carrying the
 analytical half for years without it. Nothing here should be read as progress
 toward it.
 
-Also not done: the problem sets of Chapters 9, 10 and 11, the later parts of
-Chapter 11 (the Cauchy Mean Value Theorem and l'Hôpital's rule), Chapters 12–20
+Also not done: the problem sets of Chapters 9, 10 and 11, the Appendix to
+Chapter 11 (convexity and concavity), Chapters 12–20
 and 22–30 (derivatives through complex power
 series, and the Epilogue), and the remaining problems of Chapters 3–8 — roughly
 20 in Chapter 5, 15 in Chapter 7, 4 in Chapter 6, and most of Chapters 3, 4 and

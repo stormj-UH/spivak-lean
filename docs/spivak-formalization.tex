@@ -1014,6 +1014,96 @@ one fails: $x^3$ is increasing on all of $\R$ although its derivative vanishes
 at $0$ (\lean{corollary3\_converse\_fails}).
 \end{remark}
 
+\begin{theorem}[Theorem 5, the second-derivative test, \lean{theorem5\_min},
+\lean{theorem5\_max}]
+Suppose $f'$ exists on an interval around $a$, $f'(a)=0$, and $f''(a)$ exists.
+If $f''(a)>0$ then $f$ has a local minimum at $a$; if $f''(a)<0$, a local
+maximum.
+\end{theorem}
+\begin{proof}
+Since $f'(a)=0$, $f''(a)=\lim_{h\to0}f'(a+h)/h$. Taking $\eps=f''(a)>0$ in this
+limit shows $f'(a+h)/h>0$ for $0<\abs h<\delta_1$, so $f'$ is positive just to
+the right of $a$ and negative just to the left. For $y$ close to $a$ on the
+right, the Mean Value Theorem on $[a,y]$ gives $f(y)-f(a)=f'(\xi)(y-a)>0$; on
+the left, the same on $[y,a]$ gives $f(a)-f(y)=f'(\xi)(a-y)<0$. Either way
+$f(a)<f(y)$. The maximum case follows by applying this to $-f$.
+\end{proof}
+
+\begin{remark}
+The formal proof applies the Mean Value Theorem directly where Spivak cites
+Corollary 3, and the conclusion it reaches is \emph{strict}: $f(a)<f(y)$ for
+all $y\ne a$ near $a$ (\lean{theorem5\_strict\_min}). Spivak's example, that
+$x^3-x$ has a local maximum at $-1/\sqrt3$ and a local minimum at $1/\sqrt3$
+since $f''(x)=6x$, is \lean{theorem5\_example}.
+\end{remark}
+
+\begin{theorem}[Theorem 6, \lean{theorem6\_min}, \lean{theorem6\_max}]
+Under the same hypotheses on $f'$ and $f''(a)$: at a local minimum
+$f''(a)\ge0$, and at a local maximum $f''(a)\le0$.
+\end{theorem}
+\begin{proof}
+At a local minimum $a$ is an interior minimum of some interval, so
+$f'(a)=0$ by Theorem 1. If $f''(a)<0$, the strict form of Theorem 5 would make
+$f(y)<f(a)$ for every $y\ne a$ near $a$, contradicting $f(a)\le f(y)$.
+\end{proof}
+
+\begin{remark}
+Spivak's argument goes through the observation that $a$ would be both a local
+maximum and a local minimum, so $f$ would be constant near $a$ and $f''(a)=0$.
+Having the strict form of Theorem 5 available removes the detour.
+\end{remark}
+
+\begin{theorem}[Theorem 7, \lean{Chapter11.theorem7}]
+Suppose $f$ is continuous at $a$, $f'(x)$ exists for $x\ne a$ in an interval
+around $a$, and $\lim_{x\to a}f'(x)=L$. Then $f'(a)$ exists and equals $L$.
+\end{theorem}
+\begin{proof}
+Given $\eps>0$, choose $\delta_1$ from the limit of $f'$ and let
+$\delta=\min(\delta_0,\delta_1)$. For $0<h<\delta$, $f$ is continuous on
+$[a,a+h]$ (at $a$ by hypothesis, elsewhere because it is differentiable) and
+differentiable on $(a,a+h)$, so the Mean Value Theorem gives
+$\alpha_h\in(a,a+h)$ with $(f(a+h)-f(a))/h=f'(\alpha_h)$. Since
+$0<\abs{\alpha_h-a}<h<\delta_1$, this is within $\eps$ of $L$. For
+$-\delta<h<0$ use $[a+h,a]$ instead. This is the $\eps$--$\delta$ argument
+Spivak leaves to the reader.
+\end{proof}
+
+\begin{theorem}[Theorem 8, the Cauchy Mean Value Theorem, \lean{Chapter11.theorem8}]
+If $f$ and $g$ are continuous on $[a,b]$ and differentiable on $(a,b)$, then
+for some $x\in(a,b)$,
+\[
+[f(b)-f(a)]\,g'(x)=[g(b)-g(a)]\,f'(x).
+\]
+\end{theorem}
+\begin{proof}
+Apply Rolle's Theorem to $h(x)=f(x)[g(b)-g(a)]-g(x)[f(b)-f(a)]$, which
+satisfies $h(a)=f(a)g(b)-g(a)f(b)=h(b)$. Taking $g(x)=x$ recovers the Mean
+Value Theorem (\lean{theorem8\_gives\_mvt}).
+\end{proof}
+
+\begin{theorem}[Theorem 9, l'H\^opital's Rule, \lean{Chapter11.theorem9}]
+Suppose $\lim_{x\to a}f(x)=0=\lim_{x\to a}g(x)$, that $f'$ and $g'$ exist and
+$g'\ne0$ at every $x\ne a$ in an interval around $a$, and that
+$\lim_{x\to a}f'(x)/g'(x)=L$. Then $\lim_{x\to a}f(x)/g(x)=L$.
+\end{theorem}
+\begin{proof}
+Redefine $f(a)=g(a)=0$ (\lean{redefineAt}); this makes $f$ and $g$
+continuous at $a$ and changes neither derivative anywhere else. For
+$a<x<a+\delta_0$, both are then continuous on $[a,x]$ and differentiable on
+$(a,x)$. If $g(x)=0$, Rolle's Theorem would give a zero of $g'$ in $(a,x)$, so
+$g(x)\ne0$. The Cauchy Mean Value Theorem gives $\alpha_x\in(a,x)$ with
+$f(x)g'(\alpha_x)=g(x)f'(\alpha_x)$, that is
+$f(x)/g(x)=f'(\alpha_x)/g'(\alpha_x)$. The case $x<a$ is symmetric. Since
+$0<\abs{\alpha_x-a}<\abs{x-a}$, the limit of $f'/g'$ transfers to $f/g$.
+\end{proof}
+
+\begin{remark}
+Spivak observes that the hypothesis ``$\lim f'(x)/g'(x)$ exists'' contains two
+implicit assumptions: that $f'$ and $g'$ exist near $a$, and that $g'\ne0$
+there. In Lean $f'/g'$ is merely a quotient of two functions, so both
+assumptions are stated as hypotheses.
+\end{remark}
+
 \section{The transcendence of \texorpdfstring{$e$}{e}}\label{sec:e}
 
 \begin{theorem}[\lean{transcendental\_e}]
@@ -1127,7 +1217,7 @@ a substantial project in its own right.
 The Lean development is organized one file per chapter, in the namespace
 \lean{Spivak.ChapterNN}, with Spivak's numbering preserved: Problem $n$ part
 (iii) is \lean{problemn\_iii}, and a numbered theorem of the text is
-\lean{theoremN}. Altogether it is about 4{,}600 lines.
+\lean{theoremN}. Altogether it is about 5{,}000 lines.
 
 \begin{center}
 \begin{tabular}{llr}
@@ -1138,21 +1228,21 @@ File & Content & Lines\\
 \lean{Chapter02.lean} & induction, binomials, irrationality, Problems 1--26 & 705\\
 \lean{Chapter03.lean} & functions, composition, even/odd & 104\\
 \lean{Chapter04.lean} & distance, lines, quadratics, circles & 92\\
-\lean{Chapter05.lean} & limits: Theorems 1 and 2, Problems & 704\\
-\lean{Chapter06.lean} & continuity: Theorems 1 and 2 & 98\\
-\lean{Chapter07.lean} & Theorems 1--9, Problems & 390\\
+\lean{Chapter05.lean} & limits: Theorems 1 and 2, Problems & 706\\
+\lean{Chapter06.lean} & continuity: Theorems 1--3, Problems & 398\\
+\lean{Chapter07.lean} & Theorems 1--9, Problems & 398\\
 \lean{Chapter08.lean} & P13 and consequences & 112\\
-\lean{Chapter09.lean} & derivatives: Theorem 1, the power rule & 263\\
-\lean{Chapter10.lean} & differentiation: Theorems 1--9 & 272\\
-\lean{Chapter11.lean} & Rolle, the Mean Value Theorem, corollaries & 263\\
+\lean{Chapter09.lean} & derivatives: Theorem 1, the power rule & 259\\
+\lean{Chapter10.lean} & differentiation: Theorems 1--9 & 262\\
+\lean{Chapter11.lean} & Theorems 1--9: Rolle, MVT, l'H\^opital & 639\\
 \lean{TranscendenceE.lean} & $e$ is transcendental & 230\\
-\lean{Verify.lean} & axiom audit & 37\\
+\lean{Verify.lean} & axiom audit & 70\\
 \hline
 \end{tabular}
 \end{center}
 
 There is no \lean{sorry} anywhere in the project. \lean{Verify.lean} prints the
-axioms of a representative theorem from each chapter; all forty depend only
+axioms of a representative theorem from each chapter; all forty-six depend only
 on \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}. Mathlib is
 used for background facts about $\Q$ and $\Z$, for tactics, and for the
 analytical lemma of Section~\ref{sec:e}; the definitions of limit and

@@ -59,6 +59,12 @@ namespace Spivak
 #print axioms Chapter11.theorem4
 #print axioms Chapter11.corollary1
 #print axioms Chapter11.corollary3_increasing
+#print axioms Chapter11.theorem5_min
+#print axioms Chapter11.theorem5_example
+#print axioms Chapter11.theorem6_min
+#print axioms Chapter11.theorem7
+#print axioms Chapter11.theorem8
+#print axioms Chapter11.theorem9
 #print axioms TranscendenceE.transcendental_e
 
 end Spivak
