@@ -26,9 +26,9 @@
 \newcommand{\eps}{\varepsilon}
 
 \title{A Formalization of Spivak's \emph{Calculus}\\[4pt]
-\large Chapters 1--11, and the transcendence of $e$}
+\large Chapters 1--12, and the transcendence of $e$}
 \author{Jon-Erik G.\ Storm, with Claude}
-\date{September 19, 2026}
+\date{September 25, 2026}
 
 \begin{document}
 \maketitle
@@ -36,7 +36,8 @@
 \begin{abstract}
 This document is the English counterpart of a Lean~4 formalization of Michael
 Spivak's \emph{Calculus}. It covers Chapters 1 and 2 in full (every problem),
-Chapters 3--11 (all of the theorems proved in the text, with selected problems),
+Chapters 3--12 (all of the theorems proved in the text, with most of the
+problems of Chapters 3 and 5--10 and many of those of Chapters 4, 11 and 12),
 and a proof that $e$ is transcendental, which is the subject of Spivak's
 Chapter 21. Each result carries the name of the corresponding Lean declaration.
 The formalization compiles without \lean{sorry}, and every audited theorem
@@ -811,6 +812,19 @@ $\N$ is not bounded above in $\R$; for every real $x$ there is a natural number
 exceeding it; and between any two distinct reals there is a rational.
 \end{proposition}
 
+
+\subsection{The problems of Chapters 3--8}
+
+The problem sets of Chapters 3 through 8 are formalized almost completely, in
+\lean{Chapter03}, \lean{Chapter04} and the files \lean{Chapter05Problems}
+through \lean{Chapter08Problems}. Highlights: Lagrange interpolation and the
+characterisation of ordered pairs as sets (Chapter 3); the vectors and polar
+coordinates appendices (Chapter 4); all but three of the forty-one limit
+problems (Chapter 5); Thomae's function, which has limit $0$ everywhere
+(Chapter 6); Spivak's Theorems 7.10 and 7.11 on equations of even degree,
+together with nineteen of the twenty problems (Chapter 7); and the Rising Sun
+lemma and uniform continuity on $[a,b]$ (Chapter 8).
+
 \section{Chapter 9: Derivatives}
 
 \begin{definition}[\lean{HasDerivAtPoint}]
@@ -875,6 +889,67 @@ The last two examples are the point of the chapter: differentiability is
 strictly stronger than continuity, but not by as much as one might hope, since
 a function can be differentiable at a point and still oscillate wildly near it.
 \end{remark}
+
+
+\subsection{The problems of Chapter 9}
+
+All but Problem 30, which only asks for readings of Leibniz notation, are in
+\lean{Chapter09Problems}. The general facts are proved from the definition; a
+few concrete derivatives ($1/x$, $\sqrt x$) are obtained through the Bridge.
+
+\begin{proposition}[Problems 21, 8, 13, 19, 22]
+The derivative is $\lim_{x\to a}(f(x)-f(a))/(x-a)$, and it depends only on
+$f$ near $a$. If $g(x)=f(x+c)$ then $g'(x)=f'(x+c)$; if $g(x)=f(cx)$ then
+$g'(x)=cf'(cx)$; hence the derivative of a periodic function is periodic.
+Matching one-sided derivatives paste together. If $f\le g\le h$ agree at $a$
+and $f'(a)=h'(a)$, then $g'(a)$ exists and is the same; without agreement at
+$a$ this fails ($-1\le\abs x\le x^2+1$). If $f'(x)$ exists then
+\[
+f'(x)=\lim_{h\to0}\frac{f(x+h)-f(x-h)}{2h}
+=\lim_{h,k\to0^+}\frac{f(x+h)-f(x-k)}{h+k},
+\]
+the second because the quotient is the convex combination
+$\frac{h}{h+k}\,q(h)+\frac{k}{h+k}\,q(-k)$ of two difference quotients.
+\end{proposition}
+
+\begin{proposition}[Problems 14--17]
+If $\abs{f(x)}\le\abs{g(x)}$ where $g(0)=g'(0)=0$, then $f'(0)=0$; in
+particular this holds when $\abs{f(x)}\le x^2$ or $\abs{f(x)}\le\abs x^\alpha$
+with $\alpha>1$. If $0<\beta<1$, $f(0)=0$ and $\abs{f(x)}\ge\abs x^\beta$, then
+$f$ is not differentiable at $0$: choosing $h$ with
+$h^{1-\beta}<1/(2K)$ makes $\abs{f(h)/h}\ge h^{\beta-1}>K$.
+\end{proposition}
+
+\begin{theorem}[Problem 18, \lean{problem18}]
+Thomae's function is differentiable nowhere.
+\end{theorem}
+\begin{proof}
+At a rational point it is not even continuous. At an irrational $a$, the
+quotient is $0$ along rational $h$ (for then $a+h$ is irrational), so a
+derivative would have to be $0$. But Dirichlet's theorem gives integers $j,k$
+with $1\le k\le n$ and $\abs{ka-j}\le1/(n+1)$; with $h=j/k-a$,
+$f(a+h)\ge1/k$ while $\abs h\le1/(k(n+1))$, so the quotient is at least $n+1$,
+and $\abs h$ can be made smaller than any $\delta$.
+\end{proof}
+
+\begin{proposition}[Problem 20, \lean{problem20\_b}]
+For a polynomial $f$, $(x-a)^2$ divides $f(x)-f'(a)(x-a)-f(a)$.
+\end{proposition}
+\begin{proof}
+Spivak's argument: $f(x)-f(a)=(x-a)q(x)$, and differentiating gives
+$f'(a)=q(a)$. Then the difference is $(x-a)(q(x)-q(a))$, and $q(x)-q(a)$ is
+again divisible by $x-a$.
+\end{proof}
+
+\begin{proposition}[Problems 23--25, 27--29]
+If $f$ is even then $f'(x)=-f'(-x)$, and if $f$ is odd then $f'(x)=f'(-x)$;
+consequently $f^{(k)}(-x)=(-1)^kf^{(k)}(x)$ for even $f$. The $k$-th derivative
+of $x^n$ is $\frac{n!}{(n-k)!}x^{n-k}=k!\binom nk x^{n-k}$. For
+$f(x)=\abs x^3$, $f'(x)=3x\abs x$ and $f''(x)=6\abs x$, and $f'''(0)$ does not
+exist; similarly for $x^4\operatorname{sgn}x$ one step later. For the function
+equal to $x^n$ when $x\ge0$ and $0$ otherwise, $f^{(n-1)}=n!\max(x,0)$ and
+$f^{(n)}(0)$ does not exist.
+\end{proposition}
 
 \section{Chapter 10: Differentiation}
 
@@ -949,6 +1024,61 @@ because then both sides are $0$. Now take limits.
 For $x\neq0$ the derivative of $x^2\sin(1/x)$ is
 $2x\sin(1/x)-\cos(1/x)$. Combined with $f'(0)=0$ from Chapter 9, this shows
 $f'$ exists everywhere but is not continuous at $0$.
+\end{proposition}
+
+
+\subsection{The problems of Chapter 10}
+
+\lean{Chapter10Problems} contains twenty-six of the thirty-three problems,
+including the warm-up derivatives, the derivatives of $\tan$, $\cot$, $\sec$
+and $\csc$, the chain-rule exercises, and the related rates of Problems 7 and 8.
+
+\begin{proposition}[Problems 13, 14]
+The tangent line to a circle, ellipse or hyperbola meets it only at the point
+of tangency. For the ellipse $p^2+q^2=1$ (after scaling) with tangent line
+$sp+tq=1$ at $(s,t)$, $(p-s)^2+(q-t)^2=2-2(sp+tq)=0$. For the hyperbola
+$p^2-q^2=1$ with tangent $sp-tq=1$, one gets $(p-s)^2=(q-t)^2$ and
+$s(p-s)=t(q-t)$, whence $(s^2-t^2)(p-s)^2=0$ and $s^2-t^2=1$.
+\end{proposition}
+
+\begin{proposition}[Problems 15, 16]
+If $f\cdot g$ and $f$ are differentiable at $a$ and $f(a)\ne0$ then $g$ is
+differentiable at $a$. If $f(a)\ne0$ then $\abs f$ is differentiable at $a$,
+and if $f(a)\ne g(a)$ then $\max(f,g)$ and $\min(f,g)$ are; the hypotheses
+cannot be dropped.
+\end{proposition}
+
+\begin{theorem}[Problem 17, the Schwarzian derivative]
+Let $\mathcal Df=f'''/f'-\frac32(f''/f')^2$. Then
+$\mathcal D(f\circ g)=(\mathcal Df\circ g)\,g'^2+\mathcal Dg$, and
+$\mathcal Df=0$ when $f(x)=(ax+b)/(cx+d)$ with $ad-bc\ne0$.
+\end{theorem}
+The first three derivatives of $f\circ g$ are computed with the chain and
+product rules (\lean{comp\_derivs}); the identity is then algebra.
+
+\begin{theorem}[Problem 18, Leibniz's formula]
+$(fg)^{(n)}=\sum_{k=0}^n\binom nk f^{(k)}g^{(n-k)}$.
+\end{theorem}
+\begin{proof}
+By induction: differentiating the sum term by term and applying Pascal's rule.
+\end{proof}
+
+\begin{proposition}[Problems 22, 25]
+$a$ is a double root of a polynomial $f$ exactly when $f(a)=f'(a)=0$ (one
+direction is Problem 9-20). If $a<b$ are consecutive simple roots of
+$f=(x-a)(x-b)g$, then $g(a)$ and $g(b)$ have the same sign, else $g$ would
+vanish in between; so $f'(a)=(a-b)g(a)$ and $f'(b)=(b-a)g(b)$ have opposite
+signs, and $f'$ vanishes in $(a,b)$ by the intermediate value theorem. This is
+Rolle's original theorem.
+\end{proposition}
+
+\begin{proposition}[Problems 26--30]
+If $g$ is continuous at $0$ then $x\,g(x)$ has derivative $g(0)$ there;
+conversely every $f$ with $f(0)=0$ differentiable at $0$ has this form. It is
+impossible that $x=f(x)g(x)$ with $f(0)=g(0)=0$ and both differentiable at
+$0$, since differentiating gives $1=0$. The $k$-th derivative of $x^{-n}$ is
+$(-1)^k n(n+1)\cdots(n+k-1)\,x^{-n-k}$, and that of $1/(x^2-1)$ is
+$\frac{(-1)^kk!}{2}\bigl((x-1)^{-k-1}-(x+1)^{-k-1}\bigr)$.
 \end{proposition}
 
 \section{Chapter 11: Significance of the Derivative}
@@ -1375,7 +1505,7 @@ a substantial project in its own right.
 The Lean development is organized one file per chapter, in the namespace
 \lean{Spivak.ChapterNN}, with Spivak's numbering preserved: Problem $n$ part
 (iii) is \lean{problemn\_iii}, and a numbered theorem of the text is
-\lean{theoremN}. Altogether it is about 8{,}400 lines.
+\lean{theoremN}. Altogether it is about 14{,}500 lines.
 
 \begin{center}
 \begin{tabular}{llr}
@@ -1384,14 +1514,20 @@ File & Content & Lines\\
 \hline
 \lean{Chapter01.lean} & P1--P12, Theorem 1, Problems 1--25 & 1049\\
 \lean{Chapter02.lean} & induction, binomials, irrationality, Problems 1--26 & 705\\
-\lean{Chapter03.lean} & functions, composition, even/odd & 104\\
-\lean{Chapter04.lean} & distance, lines, quadratics, circles & 92\\
-\lean{Chapter05.lean} & limits: Theorems 1 and 2, Problems & 706\\
+\lean{Chapter03.lean} & functions, Problems 1--28, ordered pairs & 878\\
+\lean{Chapter04.lean} & graphs, vectors and polar appendices & 552\\
+\lean{Chapter05.lean} & limits: Theorems 1 and 2, Problems & 707\\
+\lean{Chapter05Problems.lean} & more of the 41 problems & 1086\\
 \lean{Chapter06.lean} & continuity: Theorems 1--3, Problems & 398\\
-\lean{Chapter07.lean} & Theorems 1--9, Problems & 398\\
+\lean{Chapter06Problems.lean} & the remaining problems & 461\\
+\lean{Chapter07.lean} & Theorems 1--11, Problems & 472\\
+\lean{Chapter07Problems.lean} & 19 of the 20 problems & 804\\
 \lean{Chapter08.lean} & P13 and consequences & 112\\
+\lean{Chapter08Problems.lean} & problems, uniform continuity & 778\\
 \lean{Chapter09.lean} & derivatives: Theorem 1, the power rule & 259\\
+\lean{Chapter09Problems.lean} & 29 of the 30 problems & 838\\
 \lean{Chapter10.lean} & differentiation: Theorems 1--9 & 262\\
+\lean{Chapter10Problems.lean} & 26 of the 33 problems & 712\\
 \lean{Chapter11.lean} & Theorems 1--9: Rolle, MVT, l'H\^opital & 639\\
 \lean{Chapter11Problems.lean} & 48 of the 67 problems & 1841\\
 \lean{Chapter11Appendix.lean} & convexity: Theorems 1--4, Jensen & 605\\
@@ -1400,13 +1536,13 @@ File & Content & Lines\\
 \lean{Chapter12Appendix.lean} & parametric curves & 103\\
 \lean{Bridge.lean} & Spivak's derivative $=$ Mathlib's & 65\\
 \lean{TranscendenceE.lean} & $e$ is transcendental & 230\\
-\lean{Verify.lean} & axiom audit & 95\\
+\lean{Verify.lean} & axiom audit & 140\\
 \hline
 \end{tabular}
 \end{center}
 
 There is no \lean{sorry} anywhere in the project. \lean{Verify.lean} prints the
-axioms of a representative theorem from each chapter; all sixty-six depend only
+axioms of representative theorems from each chapter; all 108 depend only
 on \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}. Mathlib is
 used for background facts about $\Q$ and $\Z$, for tactics, and for the
 analytical lemma of Section~\ref{sec:e}; the definitions of limit and

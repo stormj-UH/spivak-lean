@@ -17,6 +17,7 @@ import SpivakCalculus.Chapter08
 import SpivakCalculus.Chapter08Problems
 import SpivakCalculus.Chapter09
 import SpivakCalculus.Chapter10
+import SpivakCalculus.Chapter10Problems
 import SpivakCalculus.Chapter11
 import SpivakCalculus.Chapter11Problems
 import SpivakCalculus.Chapter11Appendix
@@ -81,10 +82,28 @@ namespace Spivak
 #print axioms Chapter09.hasDeriv_pow
 #print axioms Chapter09.abs_not_differentiable
 #print axioms Chapter09.xsqsin_differentiable
+#print axioms Chapter09.problem5
+#print axioms Chapter09.problem17
+#print axioms Chapter09.problem18
+#print axioms Chapter09.problem20_b
+#print axioms Chapter09.problem22_b
+#print axioms Chapter09.problem25
+#print axioms Chapter09.problem29
+#print axioms Chapter09.problem28_b
 #print axioms Chapter10.theorem4
 #print axioms Chapter10.theorem6
 #print axioms Chapter10.theorem8
 #print axioms Chapter10.theorem9
+#print axioms Chapter10.problem8
+#print axioms Chapter10.problem14_hyperbola
+#print axioms Chapter10.problem16_c
+#print axioms Chapter10.problem17_a
+#print axioms Chapter10.problem17_b
+#print axioms Chapter10.problem18
+#print axioms Chapter10.problem22_a
+#print axioms Chapter10.problem25
+#print axioms Chapter10.problem28
+#print axioms Chapter10.problem30_b
 #print axioms Chapter11.theorem1_max
 #print axioms Chapter11.theorem3
 #print axioms Chapter11.theorem4

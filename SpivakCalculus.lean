@@ -12,6 +12,8 @@ import SpivakCalculus.Chapter07Problems
 import SpivakCalculus.Chapter08Problems
 import SpivakCalculus.Chapter09
 import SpivakCalculus.Chapter10
+import SpivakCalculus.Chapter09Problems
+import SpivakCalculus.Chapter10Problems
 import SpivakCalculus.Chapter11
 import SpivakCalculus.Bridge
 import SpivakCalculus.Chapter11Problems

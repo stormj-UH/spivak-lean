@@ -10,14 +10,14 @@ records exactly what is formalized.
 |---|---|---|---|
 | 1 | Basic Properties of Numbers | all | **25 of 25** |
 | 2 | Numbers of Various Sorts | all | **26 of 28** |
-| 3 | Functions | operations, composition | selected |
-| 4 | Graphs | distance, lines, quadratics, circle | selected |
-| 5 | Limits | **Theorems 1 and 2**, worked examples, all four extra limit notions | ~20 of 41 |
-| 6 | Continuous Functions | **Theorems 1, 2, 3** | 12 of 16 |
-| 7 | Three Hard Theorems | **Theorems 1–9** | 5 of 20 |
-| 8 | Least Upper Bounds | **P13** and consequences | selected |
-| 9 | Derivatives | **Theorem 1**, all worked examples | — |
-| 10 | Differentiation | **Theorems 1–9**, including the Chain Rule | — |
+| 3 | Functions | operations, composition; appendix on ordered pairs | **28 of 28** |
+| 4 | Graphs | distance, lines, quadratics, circle; vectors and polar appendices | 10 of 23 |
+| 5 | Limits | **Theorems 1 and 2**, worked examples, all four extra limit notions | **38 of 41** |
+| 6 | Continuous Functions | **Theorems 1, 2, 3** | **16 of 16** |
+| 7 | Three Hard Theorems | **Theorems 1–11** | **19 of 20** |
+| 8 | Least Upper Bounds | **P13** and consequences; appendix on uniform continuity | **16 of 20** |
+| 9 | Derivatives | **Theorem 1**, all worked examples | **29 of 30** |
+| 10 | Differentiation | **Theorems 1–9**, including the Chain Rule | **26 of 33** |
 | 11 | Significance of the Derivative | **Theorems 1–9**, Corollaries 1–3 | **48 of 67** |
 | 11 App. | Convexity and Concavity | **Definitions 1–2, Lemma, Theorems 1–4**, Spivak's example | 5 of 13 |
 | 12 | Inverse Functions | **Theorems 1–5**, derivative of `x^{1/n}` | 19 of 26 |
@@ -25,7 +25,7 @@ records exactly what is formalized.
 | 21 | `e` is Transcendental | **the main theorem** | — |
 
 Everything builds with no `sorry`, and every audited result depends only on
-`propext`, `Classical.choice` and `Quot.sound`. About 8,400 lines.
+`propext`, `Classical.choice` and `Quot.sound`. About 14,500 lines.
 
 ### Chapters 1 and 2 — complete
 
@@ -80,8 +80,17 @@ functions continuous at `0`, the even/odd and nonnegative-difference
 decompositions of a continuous function, pasting, and filling a removable
 discontinuity.
 
-Problem coverage in Chapters 3–8 is still selective rather than complete; the
-text's theorems are all there.
+The problem sets of Chapters 3–8 are now nearly complete, in
+`Chapter03`, `Chapter04` and the `ChapterNNProblems` files: in Chapter 3 all 28
+(Lagrange interpolation, the even/odd decomposition, functional equations,
+ordered pairs as sets); in Chapter 4 the line, distance and parabola problems
+together with the vectors and polar-coordinates appendices; in Chapter 5 all but
+Problems 5, 28 and 32; in Chapter 6 all sixteen (Thomae's function, removable
+discontinuities, sign preservation); in Chapter 7 all but the starred Problem
+20, together with Spivak's Theorems 10 and 11 on even-degree equations, which
+had been missing; and in Chapter 8 everything except Problems 15, 16, 18 and 19,
+including the Rising Sun lemma (Problem 20) and the appendix's proof that a
+continuous function on `[a, b]` is uniformly continuous.
 
 ### Chapter 9 — derivatives
 
@@ -99,7 +108,18 @@ its difference quotient at `0` is exactly `sin(1/h)`, which Chapter 5 already
 showed has no limit; and `x² sin(1/x)` **is**, with derivative `0`. Second
 derivatives are defined and computed for `x²`.
 
-Chapter 9's problem set is not yet formalized.
+**Problems** (`Chapter09Problems`), all but Problem 30, which asks only for
+readings of Leibniz notation: derivatives of `1/x`, `1/x²` and `√x` with the
+geometry of their tangent lines; `[x]`; shifting, scaling and periodicity;
+Galileo's error and the falling chandelier; speed limits; pasting one-sided
+derivatives; `|f| ≤ x²`, `|f| ≤ |x|^α` (`α > 1`) and `|f| ≥ |x|^β` (`β < 1`);
+**Thomae's function is differentiable nowhere** (at irrationals via Dirichlet's
+approximation theorem); the squeeze for derivatives; the tangent line meets a
+polynomial doubly (`(x−a)² ∣ f − f'(a)(x−a) − f(a)`, by Spivak's argument);
+the local property; symmetric and two-sided difference quotients; derivatives
+of even and odd functions and of their `k`-th derivatives; the `k`-th
+derivative of `xⁿ`; and the functions `|x|³`, `x⁴ sgn x` and `xⁿ·[x ≥ 0]`,
+whose `(n−1)`-st derivative exists and whose `n`-th does not at `0`.
 
 ### Chapter 10 — the rules of differentiation
 
@@ -126,6 +146,21 @@ explicitly rather than assumed.
 As an application, the derivative of `x² sin(1/x)` away from `0` is computed to
 be `2x sin(1/x) − cos(1/x)`, which together with `f'(0) = 0` from Chapter 9
 shows that `f'` is not continuous at `0`.
+
+**Problems** (`Chapter10Problems`): the warm-up derivatives of Problem 1;
+`tan`, `cot`, `sec`, `csc`; `f'(f(x))` versus `f(f'(x))`; the chain-rule
+exercises of Problem 6; the related rates of Problems 7 and 8; Problems 10–12;
+the tangent lines of the circle, ellipse and hyperbola meet them once; `f + g`,
+`f·g`, `|f|`, `max` and `min`; the **Schwarzian derivative**, its composition
+law and its vanishing on Möbius transformations; **Leibniz's formula** for
+`(fg)⁽ⁿ⁾`; antiderivatives of polynomials and of `∑ bₖ/xᵏ`; critical points of
+`xⁿ + x` and `xⁿ`; double roots are the common roots of `f` and `f'`;
+**Rolle's theorem for polynomials** by Spivak's sign argument; `f(x) = x g(x)`;
+the `k`-th derivatives of `x⁻ⁿ`, `(x−a)⁻ⁿ` and `1/(x²−1)`; and the
+impossibility of `x = f(x) g(x)` with `f(0) = g(0) = 0`.  Not done: the drill
+of Problem 2, the particles of Problem 9, Problems 19 and 24 (the `n`-th
+derivative of a composite and Hermite interpolation), Problems 31–32
+(`x^{2n} sin(1/x)`), and the notation of Problem 33.
 
 ### Chapter 11 — where the derivative starts paying
 
@@ -276,15 +311,12 @@ is a substantial project in its own right — Mathlib has been carrying the
 analytical half for years without it. Nothing here should be read as progress
 toward it.
 
-Also not done: the problem sets of Chapters 9 and 10, the Chapter 11 and 12
-problems listed above, Chapters 13–20
-and 22–30 (derivatives through complex power
-series, and the Epilogue), and the remaining problems of Chapters 3–8 — roughly
-20 in Chapter 5, 15 in Chapter 7, 4 in Chapter 6, and most of Chapters 3, 4 and
-8.  Several of the unformalized ones (Chapter 5 Problems 23, 24; Chapter 6
-Problem 16(e); Chapter 7 Problems 18–20) are starred by Spivak as genuinely
-hard, and one of them (6-16(e)) he explicitly says cannot be settled with the
-tools available at that point in the book.
+Also not done: the Chapter 10, 11 and 12 problems listed above, Chapters 13–20
+and 22–30 (integrals through complex power series, and the Epilogue), and the
+few remaining problems of Chapters 3–8: Chapter 4 Problems 3, 5, 10–20; Chapter
+5 Problems 5, 28, 32; Chapter 7 Problem 20; Chapter 8 Problems 15, 16, 18, 19;
+and some lettered parts elsewhere.  Problem 6-16(e) is one Spivak explicitly
+says cannot be settled with the tools available at that point in the book.
 Chapter 29 (Construction of the Real Numbers) is formalized independently in
 the sibling `RealConstruction` project in this workspace.
 
