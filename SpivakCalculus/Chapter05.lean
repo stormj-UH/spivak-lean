@@ -642,7 +642,8 @@ theorem problem34 {f : ℝ → ℝ} {l : ℝ} (h : ApproachesAtTop f l) :
   have : max N 1 < 1 / x := by rw [lt_div_iff₀ hx0]; linarith
   linarith [le_max_left N 1]
 
-theorem problem33_i : ApproachesAtTop (fun x => 1 / x) 0 := by
+/-- `1/x → 0` at `∞` (the one easy limit Spivak's hint to Problem 32 refers to). -/
+theorem recip_atTop : ApproachesAtTop (fun x => 1 / x) 0 := by
   intro ε hε
   refine ⟨1 / ε, fun x hx => ?_⟩
   have hx0 : 0 < x := lt_trans (by positivity) hx

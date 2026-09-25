@@ -10,6 +10,7 @@ import SpivakCalculus.Chapter02
 import SpivakCalculus.Chapter03
 import SpivakCalculus.Chapter04
 import SpivakCalculus.Chapter05
+import SpivakCalculus.Chapter05Problems
 import SpivakCalculus.Chapter06
 import SpivakCalculus.Chapter07
 import SpivakCalculus.Chapter08
@@ -33,6 +34,17 @@ namespace Spivak
 #print axioms Chapter03.exists_even_add_odd
 #print axioms Chapter04.quadratic_min
 #print axioms Chapter05.theorem1
+#print axioms Chapter03.problem17
+#print axioms Chapter03.problem20_b
+#print axioms Chapter03.problem6_b
+#print axioms Chapter03.kpair_inj
+#print axioms Chapter04.problem9_b
+#print axioms Chapter04.polar_problem10
+#print axioms Chapter05.problem3_i
+#print axioms Chapter05.problem15_ix
+#print axioms Chapter05.problem20
+#print axioms Chapter05.problem24
+#print axioms Chapter05.problem33_iii
 #print axioms Chapter05.theorem2_mul
 #print axioms Chapter05.sin_inv_no_limit
 #print axioms Chapter05.problem13

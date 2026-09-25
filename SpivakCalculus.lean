@@ -3,6 +3,7 @@ import SpivakCalculus.Chapter02
 import SpivakCalculus.Chapter03
 import SpivakCalculus.Chapter04
 import SpivakCalculus.Chapter05
+import SpivakCalculus.Chapter05Problems
 import SpivakCalculus.Chapter06
 import SpivakCalculus.Chapter07
 import SpivakCalculus.Chapter08
