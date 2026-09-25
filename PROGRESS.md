@@ -24,10 +24,11 @@ records exactly what is formalized.
 | 12 App. | Parametric Curves | derivative rules for curves | 1 |
 | 13 | Integrals | **Lemma, Theorems 1–8**, all worked examples | **25 of 40** |
 | 13 App. | Riemann Sums | **Theorem 1** for continuous `f` | — |
+| 14 | The Fundamental Theorem | **Theorems 1, 2**, Corollary, second proof of 13-3 | 12 of 30 |
 | 21 | `e` is Transcendental | **the main theorem** | — |
 
 Everything builds with no `sorry`, and every audited result depends only on
-`propext`, `Classical.choice` and `Quot.sound`. About 16,500 lines.
+`propext`, `Classical.choice` and `Quot.sound`. About 17,400 lines.
 
 ### Chapters 1 and 2 — complete
 
@@ -318,6 +319,28 @@ continuous `f`. Not done: Problems 5–8 and 17, which need `sin`, `π` or the
 Fundamental Theorem; 18, 21, 22, 24–28, 30, 34, 35 and 40; and the Appendix
 problems.
 
+### Chapter 14 — the Fundamental Theorem of Calculus
+
+Both of Spivak's arguments in this chapter rest on one estimate
+(`deriv_of_bounds`): if `Φ(y) − Φ(x)` lies between `m(y − x)` and `M(y − x)`
+whenever `m ≤ f ≤ M` on `[x, y]`, then `Φ'(c) = f(c)` wherever `f` is continuous.
+Applied to `F(x) = ∫ₐˣ f` it is **Theorem 1** (with the one-sided versions at
+`a` and `b`, the lower-limit version `(∫ₓᵇ f)' = −f(x)`, and composition with the
+Chain Rule); applied to the lower and upper integrals `𝐋∫ₐˣ f` and `𝐔∫ₐˣ f` —
+whose additivity and bounds are proved too — it is Spivak's **second proof of
+Theorem 13-3**: the two have the same derivative, so they differ by the constant
+`0`. **Theorem 2** (`∫ₐᵇ g' = g(b) − g(a)` for integrable `g'`) is proved from
+the Mean Value Theorem on each subinterval, and the **Corollary** follows. The
+examples: `∫ₐᵇ xⁿ` for all `a < b`, `∫ₐᵇ x⁻ⁿ` away from `0`, and two areas.
+
+**Problems** (`Chapter14Problems`) begin with Spivak's conventions in full —
+`∫ₐᶜ + ∫ᶜᵇ = ∫ₐᵇ` for all orderings — and the First Fundamental Theorem on any
+open interval of continuity. Then: 1(iii–v), 3(a), 8 (`∫₀ˣ f³ ≤ (∫₀ˣ f)²`),
+11, 12 (`∫₀ˣ f(u)(x−u) du = ∫₀ˣ ∫₀ᵘ f`), 15(a, c) on periodic functions,
+19 (`∫₁ᵃ + ∫₁ᵇ = ∫₁ᵃᵇ` for `1/t`, all `a, b > 0`), 21, 22, 23(a, b) on
+separable equations, and 25(a) for `r = −n`. Most of the rest involve `sin`,
+`cos`, `log` or inverse functions and are left for after Chapters 15–18.
+
 ### `e` is transcendental
 
 `TranscendenceE.transcendental_e : Transcendental ℚ (Real.exp 1)`.
@@ -345,8 +368,8 @@ is a substantial project in its own right — Mathlib has been carrying the
 analytical half for years without it. Nothing here should be read as progress
 toward it.
 
-Also not done: the Chapter 10–13 problems listed above, Chapters 14–20
-and 22–30 (the Fundamental Theorem through complex power series, and the Epilogue), and the
+Also not done: the Chapter 10–14 problems listed above, Chapters 15–20
+and 22–30 (the trigonometric functions through complex power series, and the Epilogue), and the
 few remaining problems of Chapters 3–8: Chapter 4 Problems 3, 5, 10–20; Chapter
 5 Problems 5, 28, 32; Chapter 7 Problem 20; Chapter 8 Problems 15, 16, 18, 19;
 and some lettered parts elsewhere.  Problem 6-16(e) is one Spivak explicitly

@@ -26,7 +26,7 @@
 \newcommand{\eps}{\varepsilon}
 
 \title{A Formalization of Spivak's \emph{Calculus}\\[4pt]
-\large Chapters 1--13, and the transcendence of $e$}
+\large Chapters 1--14, and the transcendence of $e$}
 \author{Jon-Erik G.\ Storm, with Claude}
 \date{September 25, 2026}
 
@@ -36,8 +36,8 @@
 \begin{abstract}
 This document is the English counterpart of a Lean~4 formalization of Michael
 Spivak's \emph{Calculus}. It covers Chapters 1 and 2 in full (every problem),
-Chapters 3--13 (all of the theorems proved in the text, with most of the
-problems of Chapters 3 and 5--10 and many of those of Chapters 4 and 11--13),
+Chapters 3--14 (all of the theorems proved in the text, with most of the
+problems of Chapters 3 and 5--10 and many of those of Chapters 4 and 11--14),
 and a proof that $e$ is transcendental, which is the subject of Spivak's
 Chapter 21. Each result carries the name of the corresponding Lean declaration.
 The formalization compiles without \lean{sorry}, and every audited theorem
@@ -1509,6 +1509,74 @@ such that every Riemann sum $\sum f(x_i)(t_i-t_{i-1})$ over a partition with
 all $t_i-t_{i-1}<\delta$ is within $\eps$ of $\int_a^bf$.
 \end{theorem}
 
+
+\section{Chapter 14: The Fundamental Theorem of Calculus}
+
+\begin{lemma}[\lean{quotient\_estimate}, \lean{deriv\_of\_bounds}]\label{lem:ftc}
+Suppose that whenever $a\le x<y\le b$ and $m\le f\le M$ on $[x,y]$,
+\[
+m(y-x)\le\Phi(y)-\Phi(x)\le M(y-x).
+\]
+If $f$ is continuous at $c\in(a,b)$ then $\Phi'(c)=f(c)$ (and at $c=a$ or $b$
+the corresponding one-sided statement holds).
+\end{lemma}
+\begin{proof}
+Given $\eps$, choose $\delta$ with $\abs{f(t)-f(c)}<\eps/2$ for
+$\abs{t-c}<\delta$. For $0<\abs h<\delta$ apply the hypothesis on the interval
+between $c$ and $c+h$ with $m=f(c)-\eps/2$, $M=f(c)+\eps/2$; in either sign of
+$h$ this gives $\abs{\Phi(c+h)-\Phi(c)-f(c)h}\le\frac\eps2\abs h$.
+\end{proof}
+
+\begin{theorem}[Theorem 1, \lean{theorem1}]
+If $f$ is integrable on $[a,b]$ and continuous at $c\in(a,b)$, then
+$F(x)=\int_a^xf$ is differentiable at $c$ and $F'(c)=f(c)$. Likewise
+$\bigl(\int_x^bf\bigr)'(c)=-f(c)$, and at the endpoints the one-sided
+derivatives are $f(a)$ and $f(b)$.
+\end{theorem}
+\begin{proof}
+$F(y)-F(x)=\int_x^yf$ satisfies the hypothesis of Lemma~\ref{lem:ftc} by
+Theorem 13-7.
+\end{proof}
+
+\begin{theorem}[Theorem 2, \lean{theorem2}; Corollary, \lean{corollary}]
+If $f$ is integrable on $[a,b]$ and $f=g'$ there, then $\int_a^bf=g(b)-g(a)$.
+\end{theorem}
+\begin{proof}
+By the Mean Value Theorem each $g(t_i)-g(t_{i-1})=f(x_i)(t_i-t_{i-1})$ lies
+between $m_i(t_i-t_{i-1})$ and $M_i(t_i-t_{i-1})$; summing,
+$L(f,P)\le g(b)-g(a)\le U(f,P)$ for every $P$.
+\end{proof}
+
+Hence $\int_a^bx^n\,dx=\frac{b^{n+1}-a^{n+1}}{n+1}$ for all $a<b$, and
+$\int_a^bx^{-n}\,dx=\frac{b^{1-n}-a^{1-n}}{1-n}$ when $n\ne1$ and $0\notin[a,b]$.
+
+\begin{theorem}[Second proof of Theorem 13-3, \lean{theorem13\_3'}]
+Let $\mathbf L(x)$ and $\mathbf U(x)$ be the lower and upper integrals of $f$ on
+$[a,x]$. They are additive and satisfy
+$m(y-x)\le\mathbf L\!\int_x^yf\le\mathbf U\!\int_x^yf\le M(y-x)$, so both satisfy
+the hypothesis of Lemma~\ref{lem:ftc}. If $f$ is continuous, $\mathbf U-\mathbf L$
+is continuous on $[a,b]$ with derivative $0$ on $(a,b)$, hence constant, and it
+vanishes at $a$; so $\mathbf U(b)=\mathbf L(b)$ and $f$ is integrable.
+\end{theorem}
+
+\subsection{The problems of Chapter 14}
+
+The problems need Spivak's convention $\int_a^bf=-\int_b^af$ in full:
+$\int_a^cf+\int_c^bf=\int_a^bf$ for all $a,b,c$ in an interval of integrability
+(\lean{integral\_add\_general}, a case check), and then Theorem 1 holds on any
+open interval where $f$ is continuous (\lean{ftc\_open}).
+
+\begin{proposition}[Problems 8, 12, 15, 19, 21--23]
+If $f(0)=0$ and $0<f'\le1$ then $\int_0^xf^3\le\bigl(\int_0^xf\bigr)^2$ for
+$x\ge0$ (differentiate twice). $\int_0^xf(u)(x-u)\,du=\int_0^x\int_0^uf$ (both
+sides have derivative $\int_0^xf$). For continuous $f$ of period $a$,
+$\int_b^{b+a}f=\int_0^af$; if $f'$ has period $a$, $f$ does iff $f(a)=f(0)$.
+$\int_1^a\frac{dt}t+\int_1^b\frac{dt}t=\int_1^{ab}\frac{dt}t$ for all $a,b>0$.
+$\bigl(\int_{f(x)}^{g(x)}h\bigr)'=h(g(x))g'(x)-h(f(x))f'(x)$. If $f(0)=0$ then
+$\abs{f(x)}\le\bigl(\int_0^1f'^2\bigr)^{1/2}$ on $[0,1]$, by Cauchy--Schwarz.
+Finally $g(y)y'=f$ holds iff $G(y)=F+c$, where $G'=g$ and $F'=f$.
+\end{proposition}
+
 \section{The transcendence of \texorpdfstring{$e$}{e}}\label{sec:e}
 
 \begin{theorem}[\lean{transcendental\_e}]
@@ -1622,7 +1690,7 @@ a substantial project in its own right.
 The Lean development is organized one file per chapter, in the namespace
 \lean{Spivak.ChapterNN}, with Spivak's numbering preserved: Problem $n$ part
 (iii) is \lean{problemn\_iii}, and a numbered theorem of the text is
-\lean{theoremN}. Altogether it is about 16{,}500 lines.
+\lean{theoremN}. Altogether it is about 17{,}400 lines.
 
 \begin{center}
 \begin{tabular}{llr}
@@ -1653,15 +1721,17 @@ File & Content & Lines\\
 \lean{Chapter12Appendix.lean} & parametric curves & 103\\
 \lean{Chapter13.lean} & the integral: Lemma, Theorems 1--8 & 1117\\
 \lean{Chapter13Problems.lean} & 25 of the 40 problems, Riemann sums & 870\\
+\lean{Chapter14.lean} & Theorems 1, 2; lower and upper integrals & 449\\
+\lean{Chapter14Problems.lean} & 12 of the 30 problems & 450\\
 \lean{Bridge.lean} & Spivak's derivative $=$ Mathlib's & 65\\
 \lean{TranscendenceE.lean} & $e$ is transcendental & 230\\
-\lean{Verify.lean} & axiom audit & 163\\
+\lean{Verify.lean} & axiom audit & 181\\
 \hline
 \end{tabular}
 \end{center}
 
 There is no \lean{sorry} anywhere in the project. \lean{Verify.lean} prints the
-axioms of representative theorems from each chapter; all 130 depend only
+axioms of representative theorems from each chapter; all 148 depend only
 on \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}. Mathlib is
 used for background facts about $\Q$ and $\Z$, for tactics, and for the
 analytical lemma of Section~\ref{sec:e}; the definitions of limit and

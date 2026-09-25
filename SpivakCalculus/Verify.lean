@@ -24,7 +24,7 @@ import SpivakCalculus.Chapter11Appendix
 import SpivakCalculus.Chapter12
 import SpivakCalculus.Chapter12Problems
 import SpivakCalculus.Chapter12Appendix
-import SpivakCalculus.Chapter13Problems
+import SpivakCalculus.Chapter14Problems
 import SpivakCalculus.TranscendenceE
 
 namespace Spivak
@@ -158,6 +158,24 @@ namespace Spivak
 #print axioms Chapter13.problem38
 #print axioms Chapter13.problem39
 #print axioms Chapter13.riemann_sums
+#print axioms Chapter14.theorem1
+#print axioms Chapter14.theorem1_left_end
+#print axioms Chapter14.theorem1_lower
+#print axioms Chapter14.theorem2
+#print axioms Chapter14.corollary
+#print axioms Chapter14.integral_pow
+#print axioms Chapter14.integral_zpow
+#print axioms Chapter14.theorem13_3'
+#print axioms Chapter14.integral_add_general
+#print axioms Chapter14.ftc_open
+#print axioms Chapter14.problem8
+#print axioms Chapter14.problem12
+#print axioms Chapter14.problem15_a
+#print axioms Chapter14.problem19_b
+#print axioms Chapter14.problem21
+#print axioms Chapter14.problem22
+#print axioms Chapter14.problem23
+#print axioms Chapter14.problem25_a
 #print axioms TranscendenceE.transcendental_e
 
 end Spivak
