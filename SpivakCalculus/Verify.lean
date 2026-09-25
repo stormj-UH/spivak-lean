@@ -16,6 +16,11 @@ import SpivakCalculus.Chapter08
 import SpivakCalculus.Chapter09
 import SpivakCalculus.Chapter10
 import SpivakCalculus.Chapter11
+import SpivakCalculus.Chapter11Problems
+import SpivakCalculus.Chapter11Appendix
+import SpivakCalculus.Chapter12
+import SpivakCalculus.Chapter12Problems
+import SpivakCalculus.Chapter12Appendix
 import SpivakCalculus.TranscendenceE
 
 namespace Spivak
@@ -65,6 +70,26 @@ namespace Spivak
 #print axioms Chapter11.theorem7
 #print axioms Chapter11.theorem8
 #print axioms Chapter11.theorem9
+#print axioms Bridge.hasDerivAtPoint_iff
+#print axioms Chapter11.problem1_v
+#print axioms Chapter11.problem34_e
+#print axioms Chapter11.problem42
+#print axioms Chapter11.problem44
+#print axioms Chapter11.problem52
+#print axioms Chapter11.problem54_c
+#print axioms Chapter11.problem62
+#print axioms Chapter11.Appendix.theorem1
+#print axioms Chapter11.Appendix.theorem2
+#print axioms Chapter11.Appendix.theorem4
+#print axioms Chapter11.Appendix.problem9
+#print axioms Chapter11.Appendix.problem11_a
+#print axioms Chapter12.theorem2
+#print axioms Chapter12.theorem3
+#print axioms Chapter12.theorem5'
+#print axioms Chapter12.root_deriv
+#print axioms Chapter12.problem11
+#print axioms Chapter12.problem12_a
+#print axioms Chapter12.Appendix.deriv_det
 #print axioms TranscendenceE.transcendental_e
 
 end Spivak

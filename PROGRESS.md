@@ -18,12 +18,14 @@ records exactly what is formalized.
 | 8 | Least Upper Bounds | **P13** and consequences | selected |
 | 9 | Derivatives | **Theorem 1**, all worked examples | — |
 | 10 | Differentiation | **Theorems 1–9**, including the Chain Rule | — |
-| 11 | Significance of the Derivative | **Theorems 1–9**, Corollaries 1–3 | — |
+| 11 | Significance of the Derivative | **Theorems 1–9**, Corollaries 1–3 | **48 of 67** |
+| 11 App. | Convexity and Concavity | **Definitions 1–2, Lemma, Theorems 1–4**, Spivak's example | 5 of 13 |
+| 12 | Inverse Functions | **Theorems 1–5**, derivative of `x^{1/n}` | 19 of 26 |
+| 12 App. | Parametric Curves | derivative rules for curves | 1 |
 | 21 | `e` is Transcendental | **the main theorem** | — |
 
 Everything builds with no `sorry`, and every audited result depends only on
-`propext`, `Classical.choice` and `Quot.sound`. About 5,000 lines across roughly
-460 declarations.
+`propext`, `Classical.choice` and `Quot.sound`. About 8,400 lines.
 
 ### Chapters 1 and 2 — complete
 
@@ -178,6 +180,75 @@ lemmas that the result is continuous at `a` and has the same derivative
 everywhere else; then Rolle shows `g(x) ≠ 0` and Cauchy gives `f(x)/g(x) =
 f'(αₓ)/g'(αₓ)`, with the final limit argument written out.
 
+### `Bridge` — Spivak's definitions agree with Mathlib's
+
+`Bridge.hasDerivAtPoint_iff : HasDerivAtPoint f a d ↔ HasDerivAt f d a`, and the
+same for continuity.  Every theorem is still stated and proved with Spivak's
+`ε`–`δ` definitions; the bridge is used only to *compute* derivatives of
+concrete functions (polynomials, `√x`, and the `sin`/`cos` that Spivak himself
+uses as examples before Chapter 15).
+
+### Chapter 11 problems
+
+48 of the 67 problems (most in every part), including: the closed-interval maximum problems (1),
+unboundedness near a pole (1(vi)), the least-squares mean (4a) and 4(c), distance
+to a line (6d), the optimization problems 8–11, 13, 14, polynomial intersections
+(23a), the derivative bounds of 25, antiderivatives and falling bodies (28–30),
+`lim f' = 0` at `∞` (31), Sturm separation (32), Lipschitz conditions (33, 34),
+Rolle applications (35–37, 42), `x² = cos x` (38a), the acceleration bound (39a),
+the logarithm's functional equation (40), Problem 41 via Theorem 6, `√66` by the
+Mean Value Theorem (44), the one-sided MVT (45), Cauchy variants (46, 47), the
+misuse of l'Hôpital (48), `x/tan x` and `(cos²x − 1)/x²` (49), Problem 50,
+one-sided and `∞/∞` l'Hôpital (51a, 52), **Darboux's Theorem** (54), Problem 55(a),
+`|f|` differentiable (56), `xⁿ + yⁿ = (x+y)ⁿ` (57a), tangent lines meeting once
+(58, 59), 60, Bernoulli's inequality (61), `x⁴ sin²(1/x)` (62), the derivative of
+`x² sin(1/x)` near `0` (63), and "increasing at a point" (65 a, c, d, e).
+
+**Correction to Spivak:** Problem 61 claims `(1 + x)ⁿ > 1 + nx` for `n ≥ 1`; at
+`n = 1` the sides are equal, so the strict inequality needs `n ≥ 2`
+(`problem61_n_eq_one` records the equality).
+
+Not formalized: 2, 3, 19–22 (sketching), 12, 15–18 (trigonometric geometry),
+5, 53 (open-ended), and the starred 24, 26, 43, 64, 66, 67.  Parts left out of
+formalized problems: 4(b), 23(b), 31(c), 38(b), 39(b), 51(b–d), 55(b), 57(b),
+65(b, f).
+
+### Appendix to Chapter 11 — convexity
+
+Convexity is Spivak's *strict* notion.  Definitions 1 and 2 are proved
+equivalent; Theorem 1 (the graph lies above each tangent line, and `f'` is
+increasing) is proved from Definition 2 by bounding `f'(a)` between chord
+slopes; the Lemma, and Theorems 2 and 3, follow.  The Lemma is proved with two
+applications of the Mean Value Theorem, one on each side of `x`, instead of
+Spivak's argument through the maximum.  **Theorem 4** (a function meeting each
+tangent line once is convex or concave) follows Spivak's two steps: Rolle's
+Theorem rules out three collinear points, and then a continuous path between
+any two triples of points keeps the sign of the slope difference, by the
+Intermediate Value Theorem.  Spivak's example — `1/(1+x²)` is convex on
+`(1/√3, ∞)` and concave on `(−1/√3, 1/√3)` — is included.  Problems 4, 5(a, b),
+8(a), **Jensen's inequality** (9) and 11(a).
+
+### Chapter 12 — inverse functions
+
+An inverse is any `g` with `g(f(x)) = x` on the interval.  Theorem 1 (`f⁻¹`, as
+a set of reversed pairs, is a function iff `f` is one-one); Theorem 2 by
+Spivak's straight-line path argument (the same device as Appendix Theorem 4);
+Theorem 3 (the inverse is continuous); Theorem 4 (`f'(f⁻¹(b)) = 0` rules out
+differentiability, with the cube root as example); Theorem 5, first in the form
+its proof uses and then in Spivak's form; and `(x^{1/n})' = (1/n)x^{1/n−1}`.
+
+Problems: 1(iii), 1(viii), 3, 4, 5, 6, 7(i–iii), 8, 9, 11 (the function defined
+implicitly by `y⁵ + y + x = 0`), 12, 13, 14(b), 15, 18, 19, 20, 22, 23, 25.
+**Correction to Spivak:** in Problem 6, "one-one iff `ad − bc ≠ 0`" needs
+`(c, d) ≠ (0, 0)`; otherwise the domain is empty and the function is vacuously
+one-one.  Not formalized: 1(i, ii, iv–vii), 2, 10, 14(a), 16, 17, 21, 24, 26.
+
+### Appendix to Chapter 12 — parametric curves
+
+Curves as pairs of functions, with the sum, scalar-multiple, reparameterization,
+dot-product and determinant rules, the unit circle, and Problem 1 (the new
+tangent line agrees with the old one for graphs).
+
 ### `e` is transcendental
 
 `TranscendenceE.transcendental_e : Transcendental ℚ (Real.exp 1)`.
@@ -205,8 +276,8 @@ is a substantial project in its own right — Mathlib has been carrying the
 analytical half for years without it. Nothing here should be read as progress
 toward it.
 
-Also not done: the problem sets of Chapters 9, 10 and 11, the Appendix to
-Chapter 11 (convexity and concavity), Chapters 12–20
+Also not done: the problem sets of Chapters 9 and 10, the Chapter 11 and 12
+problems listed above, Chapters 13–20
 and 22–30 (derivatives through complex power
 series, and the Epilogue), and the remaining problems of Chapters 3–8 — roughly
 20 in Chapter 5, 15 in Chapter 7, 4 in Chapter 6, and most of Chapters 3, 4 and

@@ -9,5 +9,11 @@ import SpivakCalculus.Chapter08
 import SpivakCalculus.Chapter09
 import SpivakCalculus.Chapter10
 import SpivakCalculus.Chapter11
+import SpivakCalculus.Bridge
+import SpivakCalculus.Chapter11Problems
+import SpivakCalculus.Chapter11Appendix
+import SpivakCalculus.Chapter12
+import SpivakCalculus.Chapter12Problems
+import SpivakCalculus.Chapter12Appendix
 import SpivakCalculus.TranscendenceE
 import SpivakCalculus.Verify

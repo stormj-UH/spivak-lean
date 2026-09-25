@@ -1104,6 +1104,164 @@ there. In Lean $f'/g'$ is merely a quotient of two functions, so both
 assumptions are stated as hypotheses.
 \end{remark}
 
+
+\subsection{The problems of Chapter 11}
+
+Concrete derivatives in the problems are computed through a bridge
+(\lean{Bridge.hasDerivAtPoint\_iff}) showing that Spivak's $\eps$--$\delta$
+derivative coincides with Mathlib's \lean{HasDerivAt}; every theorem is still
+stated and proved with Spivak's definitions. Of the 67 problems, 48 are
+formalized, most in every part. A selection:
+
+\begin{problem}[Problem 44]
+$\frac19<\sqrt{66}-8<\frac18$.
+\end{problem}
+\begin{proof}
+The Mean Value Theorem for $\sqrt{\ }$ on $[64,66]$ gives
+$\sqrt{66}-8=1/\sqrt\xi$ with $64<\xi<66$, and $8<\sqrt\xi<9$.
+\end{proof}
+
+\begin{problem}[Problem 54, Darboux's Theorem]
+If $f$ is differentiable on $[a,b]$ and $f'(a)<c<f'(b)$, then $f'(x)=c$ for
+some $x\in(a,b)$.
+\end{problem}
+\begin{proof}
+For $c=0$: the minimum of $f$ on $[a,b]$ cannot be at $a$ (there
+$f'(a)\ge0$ would be forced) nor at $b$, so it is interior and $f'=0$ there.
+In general apply this to $f(x)-cx$.
+\end{proof}
+
+\begin{problem}[Problem 52, l'H\^opital for $\infty/\infty$]
+If $g\to\infty$ as $x\to\infty$ and $f'/g'\to l$, then $f/g\to l$.
+\end{problem}
+\begin{proof}
+Spivak's two steps: the Cauchy Mean Value Theorem on $[a,x]$ puts
+$(f(x)-f(a))/(g(x)-g(a))$ within $\eps$ of $l$; then
+\[
+\frac{f(x)}{g(x)}-l=\Big(\frac{f(x)-f(a)}{g(x)-g(a)}-l\Big)\frac{g(x)-g(a)}{g(x)}
++\frac{f(a)-l\,g(a)}{g(x)},
+\]
+and both correction terms are small once $g(x)$ is large. (The hypothesis
+$f\to\infty$ is not needed.)
+\end{proof}
+
+Also formalized: the closed-interval extremum problems (1), distance to a line
+(6), the optimization problems 8--11, 13, 14, Sturm separation (32), Lipschitz
+conditions (33, 34), iterated Rolle (42), the logarithm's functional equation
+(40), Problem 41 through Theorem 6, the one-sided Mean Value Theorem (45), the
+limits of Problems 48--50, $x^4\sin^2(1/x)$ (62), the derivative of
+$x^2\sin(1/x)$ near $0$ (63), and ``increasing at a point'' (65).
+
+\begin{remark}[A correction]
+Problem 61 asserts $(1+x)^n>1+nx$ for $n\ge1$, $x>-1$, $x\ne0$. For $n=1$ the
+two sides are equal; the strict inequality holds for $n\ge2$, which is what is
+proved.
+\end{remark}
+
+\section{Appendix to Chapter 11: Convexity}
+
+Spivak's convexity is strict: for $a<x<b$ in the interval,
+$\frac{f(x)-f(a)}{x-a}<\frac{f(b)-f(a)}{b-a}$ (Definition 2, proved equivalent
+to Definition 1, \lean{def1\_iff\_def2}).
+
+\begin{theorem}[Theorem 1, \lean{Appendix.theorem1}]
+If $f$ is convex and differentiable at $a$, the graph lies above the tangent
+line at $a$ except at $a$; and $f'(a)<f'(b)$ for $a<b$.
+\end{theorem}
+\begin{proof}
+Chord slopes from $a$ decrease as the other endpoint approaches $a$ from the
+right, so their limit $f'(a)$ lies below each of them; from the left, the
+chord slopes increase to $f'(a)$. Both halves reduce to Definition 2 and the
+inequality $\frac{f(w)-f(u)}{w-u}<\frac{f(w)-f(v)}{w-v}$ for $u<v<w$.
+\end{proof}
+
+\begin{theorem}[Lemma, Theorems 2 and 3]
+If $f'$ is increasing, the graph lies below every horizontal chord, and hence
+$f$ is convex; and a function lying above all its tangent lines is convex.
+\end{theorem}
+\begin{proof}
+For the Lemma, with $f(a)=f(b)$ and $a<x<b$, the Mean Value Theorem on $[a,x]$
+and on $[x,b]$ gives $\xi_1<\xi_2$ with $f'(\xi_1)(x-a)=f(x)-f(a)$ and
+$f'(\xi_2)(b-x)=f(a)-f(x)$; if $f(x)\ge f(a)$ then $f'(\xi_1)\ge0\ge f'(\xi_2)$,
+contradicting $f'(\xi_1)<f'(\xi_2)$. (This replaces Spivak's argument through
+the maximum.) Theorem 2 applies the Lemma to $f(x)-s(x-a)$ with $s$ the chord
+slope; Theorem 3 reads $f'(a)<f'(b)$ off the two tangent-line inequalities.
+\end{proof}
+
+\begin{theorem}[Theorem 4, \lean{Appendix.theorem4}]
+If $f$ is differentiable on an interval and meets each tangent line only at the
+point of contact, then $f$ is convex or concave there.
+\end{theorem}
+\begin{proof}
+First, no line meets the graph three times: otherwise Rolle's Theorem for
+$(f(x)-f(a))/(x-a)$ gives a tangent line through $(a,f(a))$. So
+$G(u,v,w)=\frac{f(v)-f(u)}{v-u}-\frac{f(w)-f(u)}{w-u}$ never vanishes on ordered
+triples. Moving one ordered triple to another along straight lines keeps the
+triple ordered and inside the interval, and $G$ along the path is continuous
+and nonzero, so by the Intermediate Value Theorem it keeps its sign. Negative
+sign everywhere is convexity; positive is concavity.
+\end{proof}
+
+Spivak's example $1/(1+x^2)$ is convex on $(1/\sqrt3,\infty)$ and concave on
+$(-1/\sqrt3,1/\sqrt3)$, from $f''(x)=2(3x^2-1)/(1+x^2)^3$ and Theorem 2.
+The problems formalized are 4 (the $f(tx+(1-t)y)$ form), 5(a, b), 8(a),
+11(a) (convex on an open interval implies continuous), and \emph{Jensen's
+inequality} (9), by induction on the number of points.
+
+\section{Chapter 12: Inverse Functions}
+
+An inverse of $f$ on an interval $I$ is any $g$ with $g(f(x))=x$ for $x\in I$.
+
+\begin{theorem}[Theorem 1]
+$f^{-1}$, the set of pairs $(a,b)$ with $(b,a)$ in $f$, is a function if and
+only if $f$ is one-one.
+\end{theorem}
+
+\begin{theorem}[Theorem 2, \lean{Chapter12.theorem2}]
+A continuous one-one function on an interval is increasing or decreasing.
+\end{theorem}
+\begin{proof}
+Spivak's: if $f(a_0)<f(b_0)$ and $a_1<b_1$, put $x_t=(1-t)a_0+ta_1$,
+$y_t=(1-t)b_0+tb_1$. Then $x_t<y_t$, so $g(t)=f(y_t)-f(x_t)\ne0$, and $g$ is
+continuous on $[0,1]$; by the Intermediate Value Theorem $g(1)>0$.
+\end{proof}
+
+\begin{theorem}[Theorems 3 and 5, \lean{theorem3}, \lean{theorem5'}]
+If $f$ is continuous and one-one on an interval, $f^{-1}$ is continuous; and if
+$f'(a)\ne0$ at an interior point $a$, then $(f^{-1})'(f(a))=1/f'(a)$.
+\end{theorem}
+\begin{proof}
+By Theorem 2 and the Intermediate Value Theorem, $f$ takes every value near
+$f(a)$ at a point within $\eps$ of $a$; this is continuity of $f^{-1}$. For the
+derivative write $b+h=f(a+k)$ with $k=f^{-1}(b+h)-a$; then $k\ne0$, $k\to0$ as
+$h\to0$, and the difference quotient of $f^{-1}$ equals
+$k/(f(a+k)-f(a))\to1/f'(a)$.
+\end{proof}
+
+Theorem 4 ($f'(f^{-1}(b))=0$ rules out differentiability of $f^{-1}$ at $b$)
+follows from the Chain Rule, with Spivak's example: no cube root is
+differentiable at $0$. As an application, $(x^{1/n})'=\frac1n x^{1/n-1}$ for
+$x>0$ (\lean{root\_deriv}).
+
+Problems formalized include the inverse of $x/(1-x^2)$ on $(-1,1)$ (1(viii)),
+the Möbius transformations (6), the implicitly defined function with
+$f(x)^5+f(x)+x=0$ and $f'=-1/(5f^4+1)$ (11), the two branches of
+$x^2+f(x)^2=1$ (12), implicit differentiation (13--15), $G'=f^{-1}$ for
+$G(x)=xf^{-1}(x)-F(f^{-1}(x))$ (18), the second derivative of an inverse (20),
+and Problems 22, 23 and 25.
+
+\begin{remark}[A correction]
+Problem 6: $(ax+b)/(cx+d)$ is one-one on its domain iff $ad-bc\ne0$ only when
+$(c,d)\ne(0,0)$; if $c=d=0$ the domain is empty and the function is vacuously
+one-one.
+\end{remark}
+
+\subsection{Appendix: parametric curves}
+Curves $c(t)=(u(t),v(t))$ are differentiated componentwise, and the rules
+$(c+d)'=c'+d'$, $(\alpha c)'=\alpha'c+\alpha c'$, $(c\circ p)'=p'\cdot(c'\circ p)$,
+$(c\cdot d)'=c\cdot d'+c'\cdot d$ and $\det(c,d)'=\det(c',d)+\det(c,d')$ follow
+from Chapter 10.
+
 \section{The transcendence of \texorpdfstring{$e$}{e}}\label{sec:e}
 
 \begin{theorem}[\lean{transcendental\_e}]
@@ -1217,7 +1375,7 @@ a substantial project in its own right.
 The Lean development is organized one file per chapter, in the namespace
 \lean{Spivak.ChapterNN}, with Spivak's numbering preserved: Problem $n$ part
 (iii) is \lean{problemn\_iii}, and a numbered theorem of the text is
-\lean{theoremN}. Altogether it is about 5{,}000 lines.
+\lean{theoremN}. Altogether it is about 8{,}400 lines.
 
 \begin{center}
 \begin{tabular}{llr}
@@ -1235,14 +1393,20 @@ File & Content & Lines\\
 \lean{Chapter09.lean} & derivatives: Theorem 1, the power rule & 259\\
 \lean{Chapter10.lean} & differentiation: Theorems 1--9 & 262\\
 \lean{Chapter11.lean} & Theorems 1--9: Rolle, MVT, l'H\^opital & 639\\
+\lean{Chapter11Problems.lean} & 48 of the 67 problems & 1841\\
+\lean{Chapter11Appendix.lean} & convexity: Theorems 1--4, Jensen & 605\\
+\lean{Chapter12.lean} & inverse functions: Theorems 1--5 & 244\\
+\lean{Chapter12Problems.lean} & 19 of the 26 problems & 541\\
+\lean{Chapter12Appendix.lean} & parametric curves & 103\\
+\lean{Bridge.lean} & Spivak's derivative $=$ Mathlib's & 65\\
 \lean{TranscendenceE.lean} & $e$ is transcendental & 230\\
-\lean{Verify.lean} & axiom audit & 70\\
+\lean{Verify.lean} & axiom audit & 95\\
 \hline
 \end{tabular}
 \end{center}
 
 There is no \lean{sorry} anywhere in the project. \lean{Verify.lean} prints the
-axioms of a representative theorem from each chapter; all forty-six depend only
+axioms of a representative theorem from each chapter; all sixty-six depend only
 on \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}. Mathlib is
 used for background facts about $\Q$ and $\Z$, for tactics, and for the
 analytical lemma of Section~\ref{sec:e}; the definitions of limit and
