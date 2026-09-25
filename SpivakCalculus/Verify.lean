@@ -14,6 +14,7 @@ import SpivakCalculus.Chapter05Problems
 import SpivakCalculus.Chapter06
 import SpivakCalculus.Chapter07
 import SpivakCalculus.Chapter08
+import SpivakCalculus.Chapter08Problems
 import SpivakCalculus.Chapter09
 import SpivakCalculus.Chapter10
 import SpivakCalculus.Chapter11
@@ -63,6 +64,19 @@ namespace Spivak
 #print axioms Chapter07.problem5
 #print axioms Chapter07.problem11
 #print axioms Chapter08.P13
+#print axioms Chapter06.problem16_c
+#print axioms Chapter06.problem16_d
+#print axioms Chapter06.problem6_a
+#print axioms Chapter07.theorem10
+#print axioms Chapter07.theorem11
+#print axioms Chapter07.problem7
+#print axioms Chapter07.problem13_a
+#print axioms Chapter07.problem19_a
+#print axioms Chapter07.problem15_b
+#print axioms Chapter08.problem20
+#print axioms Chapter08.appendix_theorem1
+#print axioms Chapter08.problem14_a
+#print axioms Chapter08.problem7
 #print axioms Chapter09.theorem1
 #print axioms Chapter09.hasDeriv_pow
 #print axioms Chapter09.abs_not_differentiable

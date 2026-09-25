@@ -321,6 +321,80 @@ theorem theorem9 {n : ℕ} (hn : Odd n) (a : ℕ → ℝ) :
   obtain ⟨x, _, hfx⟩ := theorem1 (f := f) (by linarith) hcont hnegR hposR
   exact ⟨x, hfx⟩
 
+/-! ## Theorems 10 and 11: even-degree equations -/
+
+/-- The key estimate: for `|x| ≥ 1`, `f(x) ≥ |x|^{n−1}(|x| − S)` when `n` is even,
+where `S` is the sum of the absolute values of the lower coefficients. -/
+theorem even_poly_lower {n : ℕ} (hn : Even n) (hn1 : 1 ≤ n) (a : ℕ → ℝ) {x : ℝ} (hx : 1 ≤ |x|)
+    (hS : ∑ k ∈ Finset.range n, |a k| ≤ |x|) :
+    |x| - ∑ k ∈ Finset.range n, |a k| ≤ x ^ n + ∑ k ∈ Finset.range n, a k * x ^ k := by
+  set S := ∑ k ∈ Finset.range n, |a k|
+  have hb := tail_bound a hn1 hx (x := x) rfl
+  have hl := neg_abs_le (∑ k ∈ Finset.range n, a k * x ^ k)
+  have hxn : x ^ n = |x| * |x| ^ (n - 1) := by
+    rw [← hn.pow_abs, ← pow_succ']; congr 1; omega
+  have hp1 : 1 ≤ |x| ^ (n - 1) := one_le_pow₀ hx
+  have hS0 : 0 ≤ S := Finset.sum_nonneg fun k _ => abs_nonneg _
+  -- `x^n − S|x|^{n−1} = |x|^{n−1}(|x| − S) ≥ |x| − S`, as `|x| − S ≥ 0`
+  nlinarith [mul_le_mul_of_nonneg_left hp1 (sub_nonneg.mpr hS)]
+
+/-- **Theorem 10**: an even-degree monic polynomial takes a minimum value. -/
+theorem theorem10 {n : ℕ} (hn : Even n) (a : ℕ → ℝ) :
+    ∃ y : ℝ, ∀ x : ℝ, y ^ n + ∑ k ∈ Finset.range n, a k * y ^ k ≤
+      x ^ n + ∑ k ∈ Finset.range n, a k * x ^ k := by
+  set f : ℝ → ℝ := fun t => t ^ n + ∑ k ∈ Finset.range n, a k * t ^ k with hf
+  rcases Nat.eq_zero_or_pos n with rfl | hn0
+  · exact ⟨0, fun x => by simp⟩
+  set S := ∑ k ∈ Finset.range n, |a k|
+  have hS0 : 0 ≤ S := Finset.sum_nonneg fun k _ => abs_nonneg _
+  set b := S + 1 + |f 0| with hb
+  have hb1 : 1 ≤ b := by rw [hb]; linarith [abs_nonneg (f 0)]
+  -- outside `[−b, b]`, `f(x) ≥ f(0)`
+  have hout : ∀ x, b ≤ |x| → f 0 ≤ f x := by
+    intro x hx
+    have := even_poly_lower hn hn0 a (le_trans hb1 hx)
+      (le_trans (by rw [hb]; linarith [abs_nonneg (f 0)]) hx)
+    have : f 0 ≤ |f 0| := le_abs_self _
+    simp only [hf] at *
+    linarith
+  have hcont : ContinuousOnIcc f (-b) b := fun y _ => by
+    have h := theorem1_add (pow_continuous y n) (poly_continuous a n y)
+    simpa [hf] using h
+  obtain ⟨y, hy, hmin⟩ := theorem7 (by linarith) hcont
+  refine ⟨y, fun x => ?_⟩
+  show f y ≤ f x
+  by_cases hx : |x| ≤ b
+  · exact hmin x (abs_le.mp hx)
+  · exact le_trans (hmin 0 ⟨by linarith, by linarith⟩) (hout x (le_of_lt (not_le.mp hx)))
+
+/-- **Theorem 11**: for even `n` there is an `m` such that `f(x) = c` is solvable
+exactly when `c ≥ m`. -/
+theorem theorem11 {n : ℕ} (hn : Even n) (hn0 : n ≠ 0) (a : ℕ → ℝ) :
+    ∃ m : ℝ, ∀ c : ℝ, (∃ x, x ^ n + ∑ k ∈ Finset.range n, a k * x ^ k = c) ↔ m ≤ c := by
+  set f : ℝ → ℝ := fun t => t ^ n + ∑ k ∈ Finset.range n, a k * t ^ k with hf
+  obtain ⟨y, hy⟩ := theorem10 hn a
+  refine ⟨f y, fun c => ⟨fun ⟨x, hx⟩ => hx ▸ hy x, fun hc => ?_⟩⟩
+  rcases eq_or_lt_of_le hc with h | h
+  · exact ⟨y, h⟩
+  set S := ∑ k ∈ Finset.range n, |a k|
+  have hS0 : 0 ≤ S := Finset.sum_nonneg fun k _ => abs_nonneg _
+  set b := max (y + 1) (S + |c| + 1) with hb
+  have hby : y < b := lt_of_lt_of_le (by linarith) (le_max_left _ _)
+  have hbig : c < f b := by
+    have hbS : S + |c| + 1 ≤ |b| := by
+      have hb0 : 0 ≤ b := by linarith [le_max_right (y + 1) (S + |c| + 1), abs_nonneg c]
+      rw [abs_of_nonneg hb0]
+      exact le_max_right _ _
+    have hb1 : 1 ≤ |b| := by linarith [abs_nonneg c]
+    have := even_poly_lower hn (Nat.one_le_iff_ne_zero.mpr hn0) a hb1 (by linarith [abs_nonneg c])
+    simp only [hf]
+    linarith [le_abs_self c]
+  have hcont : ContinuousOnIcc f y b := fun z _ => by
+    have h := theorem1_add (pow_continuous z n) (poly_continuous a n z)
+    simpa [hf] using h
+  obtain ⟨x, -, hx⟩ := theorem4 hby hcont ⟨h, hbig⟩
+  exact ⟨x, hx⟩
+
 /-! ## Problems -/
 
 /-- Problem 5: a continuous function on `[a,b]` all of whose values are

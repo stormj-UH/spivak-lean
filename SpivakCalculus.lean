@@ -7,6 +7,9 @@ import SpivakCalculus.Chapter05Problems
 import SpivakCalculus.Chapter06
 import SpivakCalculus.Chapter07
 import SpivakCalculus.Chapter08
+import SpivakCalculus.Chapter06Problems
+import SpivakCalculus.Chapter07Problems
+import SpivakCalculus.Chapter08Problems
 import SpivakCalculus.Chapter09
 import SpivakCalculus.Chapter10
 import SpivakCalculus.Chapter11
