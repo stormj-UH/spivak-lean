@@ -21,5 +21,7 @@ import SpivakCalculus.Chapter11Appendix
 import SpivakCalculus.Chapter12
 import SpivakCalculus.Chapter12Problems
 import SpivakCalculus.Chapter12Appendix
+import SpivakCalculus.Chapter13
+import SpivakCalculus.Chapter13Problems
 import SpivakCalculus.TranscendenceE
 import SpivakCalculus.Verify

@@ -22,10 +22,12 @@ records exactly what is formalized.
 | 11 App. | Convexity and Concavity | **Definitions 1–2, Lemma, Theorems 1–4**, Spivak's example | 5 of 13 |
 | 12 | Inverse Functions | **Theorems 1–5**, derivative of `x^{1/n}` | 19 of 26 |
 | 12 App. | Parametric Curves | derivative rules for curves | 1 |
+| 13 | Integrals | **Lemma, Theorems 1–8**, all worked examples | **25 of 40** |
+| 13 App. | Riemann Sums | **Theorem 1** for continuous `f` | — |
 | 21 | `e` is Transcendental | **the main theorem** | — |
 
 Everything builds with no `sorry`, and every audited result depends only on
-`propext`, `Classical.choice` and `Quot.sound`. About 14,500 lines.
+`propext`, `Classical.choice` and `Quot.sound`. About 16,500 lines.
 
 ### Chapters 1 and 2 — complete
 
@@ -284,6 +286,38 @@ Curves as pairs of functions, with the sum, scalar-multiple, reparameterization,
 dot-product and determinant rules, the unit circle, and Problem 1 (the new
 tangent line agrees with the old one for graphs).
 
+### Chapter 13 — integrals
+
+The integral is Spivak's, built from scratch rather than taken from Mathlib:
+a partition of `[a, b]` is a finite set of points of `[a, b]` containing both
+ends (`IsPartition`), `mᵢ` and `Mᵢ` are the `inf` and `sup` of `f` on
+`[tᵢ₋₁, tᵢ]`, `L(f, P)` and `U(f, P)` are the usual sums, and `f` is integrable
+when `sup L = inf U`; the common value is `integral f a b`, with Spivak's
+conventions for `b ≤ a`.
+
+Everything in the text is proved: the **Lemma** (adding points raises lower sums
+and lowers upper sums, by inserting one point at a time), **Theorem 1**
+(`L(f, P₁) ≤ U(f, P₂)`), **Theorem 2** (the `ε` criterion), **Theorem 3**
+(continuous functions are integrable, via the uniform continuity of the
+Appendix to Chapter 8 and the partition into `n` equal pieces), **Theorem 4**
+(additivity over `[a, c] ∪ [c, b]`, both directions), **Theorems 5 and 6**
+(linearity, with the sign cases for `c·f`), **Theorem 7** (`m(b−a) ≤ ∫ ≤
+M(b−a)`) and **Theorem 8** (`∫ₐˣ f` is continuous). The worked examples are
+there too: constants, the nonintegrable Dirichlet function, `∫ₐᵇ x dx` and
+Archimedes' `∫ₐᵇ x² dx`.
+
+**Problems** (`Chapter13Problems`): `∫ₐᵇ xᵖ dx` for all `p` (1–4); the double
+integral of `f(x)g(y)` (9); Problems 10, 12, 13; functions all of whose lower
+and upper sums agree (11a); translation and scaling of the variable, and
+`∫₁ᵃ + ∫₁ᵇ = ∫₁ᵃᵇ` for `1/t` (14–16); monotone functions (20a–c); the mean
+value theorem for integrals (23a–d); Problems 29, 31(b), 32(a) and 33; `|f|`,
+`max`, `min`, positive and negative parts (36); `|∫f| ≤ ∫|f|` (37); **the
+product of integrable functions is integrable** (38); and the **Cauchy–Schwarz
+inequality** (39). From the Appendix, Theorem 1 on Riemann sums is proved for
+continuous `f`. Not done: Problems 5–8 and 17, which need `sin`, `π` or the
+Fundamental Theorem; 18, 21, 22, 24–28, 30, 34, 35 and 40; and the Appendix
+problems.
+
 ### `e` is transcendental
 
 `TranscendenceE.transcendental_e : Transcendental ℚ (Real.exp 1)`.
@@ -311,8 +345,8 @@ is a substantial project in its own right — Mathlib has been carrying the
 analytical half for years without it. Nothing here should be read as progress
 toward it.
 
-Also not done: the Chapter 10, 11 and 12 problems listed above, Chapters 13–20
-and 22–30 (integrals through complex power series, and the Epilogue), and the
+Also not done: the Chapter 10–13 problems listed above, Chapters 14–20
+and 22–30 (the Fundamental Theorem through complex power series, and the Epilogue), and the
 few remaining problems of Chapters 3–8: Chapter 4 Problems 3, 5, 10–20; Chapter
 5 Problems 5, 28, 32; Chapter 7 Problem 20; Chapter 8 Problems 15, 16, 18, 19;
 and some lettered parts elsewhere.  Problem 6-16(e) is one Spivak explicitly

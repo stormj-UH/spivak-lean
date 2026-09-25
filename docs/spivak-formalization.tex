@@ -26,7 +26,7 @@
 \newcommand{\eps}{\varepsilon}
 
 \title{A Formalization of Spivak's \emph{Calculus}\\[4pt]
-\large Chapters 1--12, and the transcendence of $e$}
+\large Chapters 1--13, and the transcendence of $e$}
 \author{Jon-Erik G.\ Storm, with Claude}
 \date{September 25, 2026}
 
@@ -36,8 +36,8 @@
 \begin{abstract}
 This document is the English counterpart of a Lean~4 formalization of Michael
 Spivak's \emph{Calculus}. It covers Chapters 1 and 2 in full (every problem),
-Chapters 3--12 (all of the theorems proved in the text, with most of the
-problems of Chapters 3 and 5--10 and many of those of Chapters 4, 11 and 12),
+Chapters 3--13 (all of the theorems proved in the text, with most of the
+problems of Chapters 3 and 5--10 and many of those of Chapters 4 and 11--13),
 and a proof that $e$ is transcendental, which is the subject of Spivak's
 Chapter 21. Each result carries the name of the corresponding Lean declaration.
 The formalization compiles without \lean{sorry}, and every audited theorem
@@ -1392,6 +1392,123 @@ $(c+d)'=c'+d'$, $(\alpha c)'=\alpha'c+\alpha c'$, $(c\circ p)'=p'\cdot(c'\circ p
 $(c\cdot d)'=c\cdot d'+c'\cdot d$ and $\det(c,d)'=\det(c',d)+\det(c,d')$ follow
 from Chapter 10.
 
+
+\section{Chapter 13: Integrals}
+
+The integral is built from scratch, as Spivak builds it, rather than taken from
+Mathlib.
+
+\begin{definition}[\lean{IsPartition}, \lean{lowerSum}, \lean{upperSum}]
+A \emph{partition} of $[a,b]$ is a finite set $P$ of points of $[a,b]$
+containing $a$ and $b$; its points in increasing order are
+$a=t_0<\dots<t_n=b$. For $f$ bounded on $[a,b]$ let
+$m_i=\inf\{f(x):t_{i-1}\le x\le t_i\}$ and $M_i=\sup\{\cdots\}$, and
+\[
+L(f,P)=\sum_{i=1}^n m_i(t_i-t_{i-1}),\qquad U(f,P)=\sum_{i=1}^n M_i(t_i-t_{i-1}).
+\]
+$f$ is \emph{integrable} on $[a,b]$ if $\sup_P L(f,P)=\inf_P U(f,P)$, and the
+common value is $\int_a^b f$ (\lean{Integrable}, \lean{integral}).
+\end{definition}
+
+In Lean the points of $P$ are the sorted list \lean{pts P}, and a sum over
+consecutive points is \lean{chainSum}. The one delicate point of the
+formalization is the refinement lemma, where the sorted list of $P\cup\{u\}$
+must be identified with the insertion of $u$ into the sorted list of $P$.
+
+\begin{lemma}[\lean{lemma\_refine}]
+If $P\subseteq Q$ then $L(f,P)\le L(f,Q)$ and $U(f,Q)\le U(f,P)$.
+\end{lemma}
+\begin{proof}
+Adding one point $u$ with $t_{k-1}<u<t_k$ replaces
+$m_k(t_k-t_{k-1})=m_k(u-t_{k-1})+m_k(t_k-u)$ by
+$m'(u-t_{k-1})+m''(t_k-u)$, and $m_k\le m',m''$ because the infimum over a
+larger set is smaller. For general $Q$, induct on the number of points of
+$Q\setminus P$.
+\end{proof}
+
+\begin{theorem}[Theorems 1 and 2, \lean{theorem1}, \lean{theorem2}]
+$L(f,P_1)\le U(f,P_2)$ for any two partitions (compare both with
+$P_1\cup P_2$). Consequently $\sup L\le\inf U$, and a bounded $f$ is integrable
+if and only if for every $\eps>0$ some partition has $U(f,P)-L(f,P)<\eps$.
+\end{theorem}
+
+\begin{theorem}[Theorem 3, \lean{theorem3}]
+A function continuous on $[a,b]$ is integrable on $[a,b]$.
+\end{theorem}
+\begin{proof}
+By uniform continuity (Appendix to Chapter 8) choose $\delta$ with
+$\abs{f(x)-f(y)}<\eps/(2(b-a))$ when $\abs{x-y}<\delta$, and take the partition
+into $n$ equal pieces of length $(b-a)/n<\delta$. Then $M_i-m_i\le\eps/(2(b-a))$
+for every $i$, so $U-L\le\eps/2$.
+\end{proof}
+
+\begin{theorem}[Theorems 4--8]
+For $a<c<b$, $f$ is integrable on $[a,b]$ iff it is on $[a,c]$ and $[c,b]$, and
+then $\int_a^b f=\int_a^c f+\int_c^b f$. Integrals are linear:
+$\int(f+g)=\int f+\int g$ and $\int cf=c\int f$ (for $c<0$ lower and upper sums
+trade places). If $m\le f\le M$ then $m(b-a)\le\int_a^b f\le M(b-a)$. Finally,
+$F(x)=\int_a^x f$ is continuous on $[a,b]$, since
+$\abs{F(x)-F(c)}\le K\abs{x-c}$ when $\abs f\le K$.
+\end{theorem}
+
+\begin{proposition}[\lean{integral\_const}, \lean{dirichlet\_not\_integrable},
+\lean{integral\_id}, \lean{integral\_sq}]
+$\int_a^b c\,dx=c(b-a)$; the function equal to $1$ at rationals and $0$ at
+irrationals is not integrable, every lower sum being $0$ and every upper sum
+$b-a$; $\int_a^b x\,dx=\frac{b^2-a^2}2$; and $\int_a^b x^2\,dx=\frac{b^3-a^3}3$
+for $0\le a$.
+\end{proposition}
+The last two use a lemma (\lean{integral\_eq\_of\_bounds}): if
+$f(x)(y-x)\le G(y)-G(x)\le f(y)(y-x)$ whenever $a\le x<y\le b$, then every
+lower sum is at most $G(b)-G(a)$ and every upper sum at least that, by
+telescoping, so $\int_a^b f=G(b)-G(a)$.
+
+\subsection{The problems of Chapter 13}
+
+\begin{proposition}[Problems 1--4, \lean{integral\_pow}]
+$\int_a^b x^p\,dx=\frac{b^{p+1}-a^{p+1}}{p+1}$ for $0\le a<b$, because
+$b^{p+1}-a^{p+1}=(b-a)\sum_{i\le p}b^ia^{p-i}$ and each term of the sum lies
+between $a^p$ and $b^p$.
+\end{proposition}
+
+\begin{proposition}[Problems 14--16, \lean{integral\_affine}]
+For $\alpha>0$, $\int_{\alpha a+\beta}^{\alpha b+\beta}f=\alpha\int_a^b
+f(\alpha t+\beta)\,dt$, because $t\mapsto\alpha t+\beta$ carries partitions of
+$[a,b]$ bijectively to partitions of the image interval and multiplies every
+lower and upper sum by $\alpha$. Hence translation invariance (14), scaling
+(16), and $\int_1^a\frac{dt}t+\int_1^b\frac{dt}t=\int_1^{ab}\frac{dt}t$ (15).
+\end{proposition}
+
+\begin{proposition}[Problems 20, 23, 29, 31, 32]
+Nondecreasing functions are integrable, with $U-L=\delta(f(b)-f(a))$ for the
+partition into pieces of length $\delta$. The mean value theorem for integrals:
+if $f$ is continuous and $g\ge0$ is integrable, then
+$\int_a^b fg=f(\xi)\int_a^b g$ for some $\xi\in[a,b]$. There is always $x$ with
+$\int_a^xf=\int_x^bf$. If $f\ge0$ is continuous at a point where it is
+positive then $\int_a^bf>0$, and so a continuous $f$ with $\int_a^bfg=0$ for all
+continuous $g$ vanishes.
+\end{proposition}
+
+\begin{theorem}[Problems 36--39]
+If $f$ is integrable so is $\abs f$, since $M_i'-m_i'\le M_i-m_i$; hence so are
+$\max(f,g)$, $\min(f,g)$ and the positive and negative parts, and
+$\abs{\int f}\le\int\abs f$. The product of integrable functions is integrable:
+with $\abs f,\abs g\le K$,
+\[
+f(z)g(z)-f(w)g(w)=f(z)\bigl(g(z)-g(w)\bigr)+g(w)\bigl(f(z)-f(w)\bigr)
+\]
+gives $U(fg,P)-L(fg,P)\le K[U(g,P)-L(g,P)]+K[U(f,P)-L(f,P)]$. Finally the
+Cauchy--Schwarz inequality
+$\bigl(\int_a^bfg\bigr)^2\le\int_a^bf^2\int_a^bg^2$ holds, because the
+quadratic $\lambda\mapsto\int(\lambda f-g)^2$ is nonnegative.
+\end{theorem}
+
+\begin{theorem}[Appendix, Theorem 1, \lean{riemann\_sums}]
+If $f$ is continuous on $[a,b]$, then for every $\eps>0$ there is $\delta>0$
+such that every Riemann sum $\sum f(x_i)(t_i-t_{i-1})$ over a partition with
+all $t_i-t_{i-1}<\delta$ is within $\eps$ of $\int_a^bf$.
+\end{theorem}
+
 \section{The transcendence of \texorpdfstring{$e$}{e}}\label{sec:e}
 
 \begin{theorem}[\lean{transcendental\_e}]
@@ -1505,7 +1622,7 @@ a substantial project in its own right.
 The Lean development is organized one file per chapter, in the namespace
 \lean{Spivak.ChapterNN}, with Spivak's numbering preserved: Problem $n$ part
 (iii) is \lean{problemn\_iii}, and a numbered theorem of the text is
-\lean{theoremN}. Altogether it is about 14{,}500 lines.
+\lean{theoremN}. Altogether it is about 16{,}500 lines.
 
 \begin{center}
 \begin{tabular}{llr}
@@ -1534,15 +1651,17 @@ File & Content & Lines\\
 \lean{Chapter12.lean} & inverse functions: Theorems 1--5 & 244\\
 \lean{Chapter12Problems.lean} & 19 of the 26 problems & 541\\
 \lean{Chapter12Appendix.lean} & parametric curves & 103\\
+\lean{Chapter13.lean} & the integral: Lemma, Theorems 1--8 & 1117\\
+\lean{Chapter13Problems.lean} & 25 of the 40 problems, Riemann sums & 870\\
 \lean{Bridge.lean} & Spivak's derivative $=$ Mathlib's & 65\\
 \lean{TranscendenceE.lean} & $e$ is transcendental & 230\\
-\lean{Verify.lean} & axiom audit & 140\\
+\lean{Verify.lean} & axiom audit & 163\\
 \hline
 \end{tabular}
 \end{center}
 
 There is no \lean{sorry} anywhere in the project. \lean{Verify.lean} prints the
-axioms of representative theorems from each chapter; all 108 depend only
+axioms of representative theorems from each chapter; all 130 depend only
 on \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}. Mathlib is
 used for background facts about $\Q$ and $\Z$, for tactics, and for the
 analytical lemma of Section~\ref{sec:e}; the definitions of limit and
