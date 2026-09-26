@@ -433,9 +433,9 @@ of coverage.
 ## How to audit
 
 ```sh
-../lakex build +SpivakCalculus          # the 3rd edition (129 modules)
-../lakex build SpivakCalculus.Fourth    # both editions (129 + 29 modules)
-../lakex env lean SpivakCalculus/AuditAll.lean
+lake build +SpivakCalculus          # the 3rd edition (129 modules)
+lake build SpivakCalculus.Fourth    # both editions (129 + 29 modules)
+lake env lean SpivakCalculus/AuditAll.lean
 ```
 
 `AuditAll.lean` imports both editions and runs `Lean.collectAxioms` on every
