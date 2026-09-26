@@ -1,0 +1,19 @@
+This repository contains a formalization, in Lean 4, of the mathematics of
+
+    Michael Spivak, *Calculus* (Publish or Perish; 3rd edition 1994,
+    4th edition 2008).
+
+The Lean code in this repository is licensed under the Apache License 2.0
+(see LICENSE) and is Copyright 2026 Jon-Erik G. Storm.
+
+The underlying mathematics, the choice and ordering of the results, and the
+problems whose content the theorems formalize are Spivak's, and the book is
+his copyrighted work.  This repository is an independent formalization; it is
+not affiliated with, endorsed by, or published by Michael Spivak or Publish or
+Perish, Inc.  It is not a substitute for the book: it reproduces neither the
+book's exposition nor its text, and the problems are identified by number
+rather than reproduced.  Readers need a copy of the book to follow it.
+
+Where a docstring describes what a theorem formalizes, or records that a
+statement in the book is false as printed, it does so in the brief terms
+needed to make the Lean statement intelligible.
