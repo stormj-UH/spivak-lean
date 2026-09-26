@@ -326,8 +326,8 @@ of coverage.
 ## How to audit
 
 ```sh
-../lakex build +SpivakCalculus          # the 3rd edition (129 modules)
-../lakex env lean SpivakCalculus/AuditAll.lean
+lake build +SpivakCalculus          # the 3rd edition (129 modules)
+lake env lean SpivakCalculus/AuditAll.lean
 ```
 
 `AuditAll.lean` runs `Lean.collectAxioms` on every declaration whose name

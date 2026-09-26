@@ -61,19 +61,19 @@ cd docs && tectonic spivak-formalization.tex
 ## Building
 
 ```sh
-../lakex build +SpivakCalculus        # the 3rd edition (129 modules)
+lake build +SpivakCalculus        # the 3rd edition (129 modules)
 ```
 
-`SpivakCalculus.lean` imports the 129 modules of the development. `lakex` is the
-workspace's `lake` wrapper for the macOS 27 toolchain problem; see the workspace
-README. On other systems, `lake exe cache get && lake build`.
+`SpivakCalculus.lean` imports the 129 modules of the development.  Fetch
+Mathlib's prebuilt artifacts first with `lake exe cache get`; a full build from
+scratch takes a few hours, most of it Mathlib.
 
 There is no `sorry`, no `axiom` and no `native_decide` anywhere in the project.
 The full axiom audit is `SpivakCalculus/AuditAll.lean` (not imported by the root
 module):
 
 ```sh
-../lakex env lean SpivakCalculus/AuditAll.lean
+lake env lean SpivakCalculus/AuditAll.lean
 ```
 
 It runs `Lean.collectAxioms` over every declaration in the `Spivak` namespace
