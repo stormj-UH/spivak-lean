@@ -1458,7 +1458,10 @@ theorem pE_localMin_of_strict {f : ℝ → ℝ} {a δ : ℝ} (hδ : 0 < δ)
     · exact (h y (abs_pos.mpr (sub_ne_zero.mpr hya)) (abs_sub_lt_of_mem_Ioo hy.2)).le⟩
 
 /-- **Problem 19** (Figure 30, the graph of `f'`, is not reproduced here; we
-formalize the principle the problem exercises — the *first-derivative test*).
+formalize the principle the problem exercises — the *first-derivative test*).  This and
+`problem19_min`, `problem19_not`, `problem19_not'` are general lemmas; Problem 19 itself,
+read off Figure 30, is `Chapter11.problem19_fig` in `ChapterFiguresB`, which supersedes
+them.
 If `f` is continuous at `a`, differentiable near `a` (except possibly at `a`),
 `f' > 0` on `(a − δ, a)` and `f' < 0` on `(a, a + δ)`, then `a` is a strict local
 maximum point of `f`. -/
@@ -1729,7 +1732,10 @@ theorem problem15 {a : ℝ} (ha : 0 < a) :
 /-! ## Problem 16: a right angle moved along a diameter -/
 
 /-- Problem 16 (Figure 27 is not reproduced here, so both natural readings are
-treated).  First reading: the right angle has its vertex at `(x, 0)` on the diameter
+treated).  **Superseded** by `Chapter11.problem16_fig` in `ChapterFiguresB`, which follows
+Figure 27 (one side of the right angle vertical, the other along the diameter).  This
+first, 45° reading does *not* match the figure; it is kept only as a general lemma.
+First reading: the right angle has its vertex at `(x, 0)` on the diameter
 of the circle `X² + Y² = a²` and its sides go up at `45°` on either side.  The
 intercepted lengths `A`, `B` are the distances along the two sides to the circle,
 i.e. the positive solutions of the displayed equations.  Then always `A² + B² = 2a²`,
@@ -1765,7 +1771,8 @@ theorem problem16 {a x A B : ℝ} (ha : 0 < a) (hA : 0 < A) (hB : 0 < B)
     have : B = a := by nlinarith
     rw [this]; ring
 
-/-- Problem 16, second reading: one side of the right angle lies along the
+/-- Problem 16, second reading (the one matching Figure 27; see also the authoritative
+`Chapter11.problem16_fig` in `ChapterFiguresB`): one side of the right angle lies along the
 diameter (towards `(a, 0)`) and the other is perpendicular to it.  With the vertex at
 `(x, 0)`, `−a ≤ x ≤ a`, the intercepts are `A = a − x` and `B = √(a² − x²)`, and the
 greatest value of `A + B` is `(1 + √2)a`, attained at `x = −a/√2`. -/

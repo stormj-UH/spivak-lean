@@ -1514,7 +1514,10 @@ theorem p19_dirG_cont : ContinuousOn (fun t => 2 / t - 1 / sin (t / 2)) (Icc 0 �
     · simpa using hε
 
 /-- Problem 42(c): `lim_{λ→∞} ∫₀^π sin((λ + ½)t) (2/t - 1/sin(t/2)) dt = 0` (the Riemann–Lebesgue
-lemma; the bracket is continuous, hence bounded, by Problem 15-2(vi)). -/
+lemma; the bracket is continuous, hence bounded, by Problem 15-2(vi)).
+
+**Correction to Spivak:** the book (p. 392) prints the limit as `λ → π`; the hint (the
+Riemann–Lebesgue Lemma) and part (d) show that `λ → ∞` is meant. -/
 theorem problem42_c :
     ApproachesAtTop (fun l => integral (fun t => sin ((l + 1 / 2) * t) * (2 / t - 1 / sin (t / 2))) 0 π) 0 := by
   rw [p19_atTop_iff]
@@ -2430,7 +2433,11 @@ noncomputable def simpson (f : ℝ → ℝ) (a b : ℝ) (n : ℕ) : ℝ :=
 
 /-- Problem 48(d), Simpson's rule: dividing `[a, b]` into `2n` equal intervals,
 `∫ₐᵇ f = Sₙ - (b - a)⁵ f⁽⁴⁾(c̄)/(2880 n⁴)` for some `c̄ ∈ [a, b]`, where `Sₙ` is Simpson's sum
-(with the factor `(b - a)/(6n)`). -/
+(with the factor `(b - a)/(6n)`).
+
+**Correction to Spivak:** the book (p. 396) prints the factor in front of Simpson's sum as
+`(b - a)/n`; it must be `(b - a)/(6n)` (`= h/3`), as in Problem 48(c) — with `(b - a)/n` the
+rule already fails for `f = 1` on `[0, 1]`, `n = 1` (`problem48_d_printed_wrong`). -/
 theorem problem48_d {f f₁ f₂ f₃ f₄ : ℝ → ℝ} (hd₀ : ∀ x, HasDerivAtPoint f x (f₁ x))
     (hd₁ : ∀ x, HasDerivAtPoint f₁ x (f₂ x)) (hd₂ : ∀ x, HasDerivAtPoint f₂ x (f₃ x))
     (hd₃ : ∀ x, HasDerivAtPoint f₃ x (f₄ x)) (hc : Cont f₄) {a b : ℝ} (hab : a < b) {n : ℕ}
@@ -2509,6 +2516,16 @@ theorem problem48_d {f f₁ f₂ f₃ f₄ : ℝ → ℝ} (hd₀ : ∀ x, HasDer
     rw [(hC i (Finset.mem_range.mp hi)).2]; ring
   rw [htot, hcv, hμ, hh]
   field_simp
+
+/-- Problem 48(d) with the factor `(b - a)/n` exactly as printed is false: for `f = 1` on
+`[0, 1]` and `n = 1` (so `f⁽⁴⁾ = 0`), `∫₀¹ 1 = 1`, but the printed right side is
+`(1/1)(1 + 4 + 1) - 0 = 6`. -/
+theorem problem48_d_printed_wrong :
+    integral (fun _ => (1:ℝ)) 0 1 ≠
+      (1 - 0) / ((1:ℕ):ℝ) * (1 + 4 * ∑ _i ∈ Finset.range 1, (1:ℝ) +
+        2 * ∑ _i ∈ Finset.range (1 - 1), (1:ℝ) + 1) - (1 - 0) ^ 5 * 0 / (2880 * ((1:ℕ):ℝ) ^ 4) := by
+  rw [(integral_const (show (0:ℝ) < 1 by norm_num) 1).2]
+  norm_num
 
 end Chapter19
 end Spivak

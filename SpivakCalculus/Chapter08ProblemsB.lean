@@ -26,27 +26,21 @@ open Set Chapter05 Chapter06 Chapter07 Real
 
 /-! ## Problem 1(iii), (vii) -/
 
-/-- Problem 1(iii): `{x : x = 0 or √x = 1/n}` has greatest element `1` and least
-element `0`. -/
+/-- Problem 1(iii): `{x : x = 0 or x = 1/n for some n ∈ ℕ}` has greatest element `1`
+and least element `0`. -/
 theorem problem1_iii :
-    IsGreatest {x : ℝ | x = 0 ∨ ∃ n : ℕ, 0 < n ∧ √x = 1 / n} 1 ∧
-      IsLeast {x : ℝ | x = 0 ∨ ∃ n : ℕ, 0 < n ∧ √x = 1 / n} 0 := by
-  have key : ∀ x : ℝ, ∀ n : ℕ, 0 < n → √x = 1 / n → 0 < x ∧ x ≤ 1 := by
-    intro x n hn h
-    have hs : 0 < √x := by rw [h]; positivity
-    have hx : 0 < x := Real.sqrt_pos.mp hs
-    have h1 : √x ≤ 1 := by
-      rw [h, div_le_one (by positivity)]; exact_mod_cast hn
-    refine ⟨hx, ?_⟩
-    have := Real.sq_sqrt hx.le
-    nlinarith [Real.sqrt_nonneg x]
+    IsGreatest {x : ℝ | x = 0 ∨ ∃ n : ℕ, 0 < n ∧ x = 1 / n} 1 ∧
+      IsLeast {x : ℝ | x = 0 ∨ ∃ n : ℕ, 0 < n ∧ x = 1 / n} 0 := by
+  have key : ∀ n : ℕ, 0 < n → 0 < (1:ℝ) / n ∧ (1:ℝ) / n ≤ 1 := fun n hn =>
+    ⟨one_div_pos.mpr (by exact_mod_cast hn),
+      by rw [div_le_one (by exact_mod_cast hn)]; exact_mod_cast hn⟩
   refine ⟨⟨Or.inr ⟨1, one_pos, by simp⟩, ?_⟩, ⟨Or.inl rfl, ?_⟩⟩
-  · rintro x (rfl | ⟨n, hn, h⟩)
+  · rintro x (rfl | ⟨n, hn, rfl⟩)
     · norm_num
-    · exact (key x n hn h).2
-  · rintro x (rfl | ⟨n, hn, h⟩)
+    · exact (key n hn).2
+  · rintro x (rfl | ⟨n, hn, rfl⟩)
     · exact le_rfl
-    · exact (key x n hn h).1.le
+    · exact (key n hn).1.le
 
 /-- Problem 1(vii): `{x : x < 0 and x² + x − 1 < 0}` is the interval
 `((−1 − √5)/2, 0)`: its supremum `0` and infimum `(−1 − √5)/2` are not attained. -/
@@ -456,87 +450,79 @@ theorem problem18_a_ii :
     exact (hfin (-x) (by linarith)).subset fun y hy => ⟨hy.1, by
       rw [abs_of_neg (hy.2.trans_lt hx)]; linarith [hy.2]⟩
 
-/-- Problem 18(a), set (iii) `{0} ∪ {1/n²}`: almost upper bounds `(0, ∞)`,
-almost lower bounds `(−∞, 0]`. -/
-theorem problem18_a_iii :
-    {x | AlmostUpperBound {x : ℝ | x = 0 ∨ ∃ n : ℕ, 0 < n ∧ √x = 1 / n} x} = Ioi 0 ∧
-      {x | AlmostLowerBound {x : ℝ | x = 0 ∨ ∃ n : ℕ, 0 < n ∧ √x = 1 / n} x} = Iic 0 := by
-  set A := {x : ℝ | x = 0 ∨ ∃ n : ℕ, 0 < n ∧ √x = 1 / n}
-  -- the elements are `0` and `1/n²`
-  have hel : ∀ y ∈ A, y = 0 ∨ ∃ n : ℕ, 0 < n ∧ y = 1 / (n:ℝ) ^ 2 := by
-    rintro y (rfl | ⟨n, hn, h⟩)
-    · exact Or.inl rfl
-    · right; refine ⟨n, hn, ?_⟩
-      have hs : 0 < √y := by rw [h]; exact one_div_pos.mpr (by exact_mod_cast hn)
-      rw [← Real.sq_sqrt (Real.sqrt_pos.mp hs).le, h]; ring
-  have hnn : ∀ y ∈ A, 0 ≤ y := fun y hy => by
-    rcases hel y hy with rfl | ⟨n, _, rfl⟩
-    · exact le_rfl
-    · positivity
-  have hmem : ∀ n : ℕ, 1 / ((n:ℝ) + 1) ^ 2 ∈ A := fun n => Or.inr ⟨n + 1, by omega, by
-    push_cast; rw [Real.sqrt_div' _ (by positivity), Real.sqrt_one, Real.sqrt_sq (by positivity)]⟩
-  have hinj : Function.Injective (fun n : ℕ => 1 / ((n:ℝ) + 1) ^ 2) := by
-    intro m n h
-    simp only [one_div, inv_inj] at h
-    have := (pow_left_inj₀ (by positivity) (by positivity) two_ne_zero).mp h
-    simpa using this
-  have hfin : ∀ x, 0 < x → AlmostUpperBound A x := by
-    intro x hx
-    obtain ⟨N, hN⟩ := exists_nat_gt (1 / x)
-    refine finite_of_seq (fun n => 1 / (n:ℝ) ^ 2) N (fun y ⟨hy, hxy⟩ => ?_)
-    rcases hel y hy with rfl | ⟨n, hn, rfl⟩
-    · linarith
-    · refine ⟨n, ?_, rfl⟩
-      have hn' : (1:ℝ) ≤ n := by exact_mod_cast hn
-      rw [le_div_iff₀ (by positivity)] at hxy
-      have : (n:ℝ) ≤ 1 / x := by rw [le_div_iff₀ hx]; nlinarith
-      exact_mod_cast this.trans_lt hN
-  constructor <;> ext x <;> simp only [mem_setOf_eq, mem_Ioi, mem_Iic] <;> constructor
-  · intro h; by_contra hx; push_neg at hx
-    exact infinite_of_seq h _ hinj (fun n => ⟨hmem n, hx.trans (by positivity)⟩)
-  · exact hfin x
-  · intro h; by_contra hx; push_neg at hx
-    have hA : ¬ A.Finite := fun hA => infinite_of_seq hA _ hinj hmem
-    exact hA (((hfin x hx).union h).subset fun y hy => by
-      rcases le_total x y with h1 | h1
-      · exact Or.inl ⟨hy, h1⟩
-      · exact Or.inr ⟨hy, h1⟩)
-  · intro hx
-    exact (Set.finite_singleton (0:ℝ)).subset fun y hy =>
-      le_antisymm (hy.2.trans hx) (hnn y hy.1)
+/-- Adding one point to a set does not change its almost upper bounds. -/
+theorem aub_insert (c : ℝ) (A : Set ℝ) (x : ℝ) :
+    AlmostUpperBound (insert c A) x ↔ AlmostUpperBound A x := by
+  constructor
+  · intro h; exact h.subset fun y hy => ⟨Or.inr hy.1, hy.2⟩
+  · intro h
+    exact (h.insert c).subset fun y hy => by
+      rcases hy.1 with rfl | h1
+      · exact Or.inl rfl
+      · exact Or.inr ⟨h1, hy.2⟩
 
-/-- Problem 18(a), set (iv) `ℚ ∩ [0, 2]`: almost upper bounds `[2, ∞)`, almost
+/-- Adding one point to a set does not change its almost lower bounds. -/
+theorem alb_insert (c : ℝ) (A : Set ℝ) (x : ℝ) :
+    AlmostLowerBound (insert c A) x ↔ AlmostLowerBound A x := by
+  constructor
+  · intro h; exact h.subset fun y hy => ⟨Or.inr hy.1, hy.2⟩
+  · intro h
+    exact (h.insert c).subset fun y hy => by
+      rcases hy.1 with rfl | h1
+      · exact Or.inl rfl
+      · exact Or.inr ⟨h1, hy.2⟩
+
+/-- Problem 18(a), set (iii) `{0} ∪ {1/n}`: almost upper bounds `(0, ∞)`,
+almost lower bounds `(−∞, 0]` (the same as for set (i), one point more changes
+nothing). -/
+theorem problem18_a_iii :
+    {x | AlmostUpperBound {x : ℝ | x = 0 ∨ ∃ n : ℕ, 0 < n ∧ x = 1 / n} x} = Ioi 0 ∧
+      {x | AlmostLowerBound {x : ℝ | x = 0 ∨ ∃ n : ℕ, 0 < n ∧ x = 1 / n} x} = Iic 0 := by
+  have hA : {x : ℝ | x = 0 ∨ ∃ n : ℕ, 0 < n ∧ x = 1 / n} =
+      insert 0 {x : ℝ | ∃ n : ℕ, 0 < n ∧ x = 1 / n} := rfl
+  rw [hA, ← problem18_a_i.1, ← problem18_a_i.2]
+  exact ⟨Set.ext fun x => aub_insert 0 _ x, Set.ext fun x => alb_insert 0 _ x⟩
+
+/-- Problem 18(a), set (iv) `ℚ ∩ [0, √2]`: almost upper bounds `[√2, ∞)`, almost
 lower bounds `(−∞, 0]`. -/
 theorem problem18_a_iv :
-    {x | AlmostUpperBound {x : ℝ | 0 ≤ x ∧ x ≤ 2 ∧ ∃ q : ℚ, x = q} x} = Ici 2 ∧
-      {x | AlmostLowerBound {x : ℝ | 0 ≤ x ∧ x ≤ 2 ∧ ∃ q : ℚ, x = q} x} = Iic 0 := by
-  set A := {x : ℝ | 0 ≤ x ∧ x ≤ 2 ∧ ∃ q : ℚ, x = q}
+    {x | AlmostUpperBound {x : ℝ | 0 ≤ x ∧ x ≤ √2 ∧ ∃ q : ℚ, x = q} x} = Ici (√2) ∧
+      {x | AlmostLowerBound {x : ℝ | 0 ≤ x ∧ x ≤ √2 ∧ ∃ q : ℚ, x = q} x} = Iic 0 := by
+  set A := {x : ℝ | 0 ≤ x ∧ x ≤ √2 ∧ ∃ q : ℚ, x = q}
+  have hs : (0:ℝ) < √2 := by positivity
   constructor <;> ext x <;> simp only [mem_setOf_eq, mem_Ici, mem_Iic] <;> constructor
   · intro h; by_contra hx; push_neg at hx
-    obtain ⟨q, hq1, hq2⟩ := exists_rat_btwn (max_lt hx (show (0:ℝ) < 2 by norm_num))
+    obtain ⟨q, hq1, hq2⟩ := exists_rat_btwn (max_lt hx hs)
+    obtain ⟨r, hr1, hr2⟩ := exists_rat_btwn hq2
     have hq0 : (0:ℝ) ≤ q := (le_max_right _ _).trans hq1.le
-    refine infinite_of_seq h (fun n => 1 / ((n:ℝ) + 1) * ((2 - q) / 2) + q)
+    refine infinite_of_seq h (fun n => 1 / ((n:ℝ) + 1) * (r - q) + q)
       (fun m n h => inj_recip 0 (by
         have h' := add_right_cancel h
-        have hne : (2 - (q:ℝ)) / 2 ≠ 0 := by linarith
+        have hne : ((r:ℝ) - q) ≠ 0 := by linarith
         simpa using mul_right_cancel₀ hne h')) (fun n => ?_)
-    have h1 : 1 / ((n:ℝ) + 1) ≤ 1 := by rw [div_le_one (by positivity)]; linarith [n.cast_nonneg (α := ℝ)]
+    have h1 : 1 / ((n:ℝ) + 1) ≤ 1 := by
+      rw [div_le_one (by positivity)]; linarith [n.cast_nonneg (α := ℝ)]
     have h0 : 0 ≤ 1 / ((n:ℝ) + 1) := by positivity
-    refine ⟨⟨by nlinarith, by nlinarith, (1 / ((n:ℚ) + 1) * ((2 - q) / 2) + q : ℚ), by push_cast; ring⟩,
+    have hrq : (0:ℝ) < r - q := by linarith
+    refine ⟨⟨by nlinarith, by nlinarith, (1 / ((n:ℚ) + 1) * (r - q) + q : ℚ), by push_cast; ring⟩,
       by nlinarith [le_max_left x 0]⟩
   · intro hx
-    exact (Set.finite_singleton (2:ℝ)).subset fun y hy => le_antisymm hy.1.2.1 (hx.trans hy.2)
+    exact aub_empty fun y hy => by
+      obtain ⟨_, hy2, q, rfl⟩ := hy
+      refine lt_of_le_of_ne (hy2.trans hx) (fun h => irrational_sqrt_two ⟨q, ?_⟩)
+      exact le_antisymm hy2 (hx.trans h.ge)
   · intro h; by_contra hx; push_neg at hx
-    obtain ⟨q, hq1, hq2⟩ := exists_rat_btwn (lt_min hx (show (0:ℝ) < 2 by norm_num))
+    obtain ⟨q, hq1, hq2⟩ := exists_rat_btwn (lt_min hx hs)
     refine infinite_of_seq h (fun n => 1 / ((n:ℝ) + 1) * q + 0)
       (fun m n h => inj_recip 0 (by
         have h' := add_right_cancel h
         have hne : (q:ℝ) ≠ 0 := hq1.ne'
         simpa using mul_right_cancel₀ hne h')) (fun n => ?_)
-    have h1 : 1 / ((n:ℝ) + 1) ≤ 1 := by rw [div_le_one (by positivity)]; linarith [n.cast_nonneg (α := ℝ)]
+    have h1 : 1 / ((n:ℝ) + 1) ≤ 1 := by
+      rw [div_le_one (by positivity)]; linarith [n.cast_nonneg (α := ℝ)]
     have h0 : 0 ≤ 1 / ((n:ℝ) + 1) := by positivity
-    refine ⟨⟨by nlinarith, by nlinarith [min_le_right x 2], (1 / ((n:ℚ) + 1) * q + 0 : ℚ),
-      by push_cast; ring⟩, by nlinarith [min_le_left x 2]⟩
+    refine ⟨⟨by nlinarith, by nlinarith [min_le_right x √2], (1 / ((n:ℚ) + 1) * q + 0 : ℚ),
+      by push_cast; ring⟩, by nlinarith [min_le_left x √2]⟩
   · intro hx
     exact (Set.finite_singleton (0:ℝ)).subset fun y hy => le_antisymm (hy.2.trans hx) hy.1.1
 
@@ -637,8 +623,8 @@ and has no almost upper bounds). -/
 theorem problem18_c :
     limSupSet {x : ℝ | ∃ n : ℕ, 0 < n ∧ x = 1 / n} = 0 ∧
       limSupSet {x : ℝ | ∃ n : ℤ, n ≠ 0 ∧ x = 1 / n} = 0 ∧
-      limSupSet {x : ℝ | x = 0 ∨ ∃ n : ℕ, 0 < n ∧ √x = 1 / n} = 0 ∧
-      limSupSet {x : ℝ | 0 ≤ x ∧ x ≤ 2 ∧ ∃ q : ℚ, x = q} = 2 ∧
+      limSupSet {x : ℝ | x = 0 ∨ ∃ n : ℕ, 0 < n ∧ x = 1 / n} = 0 ∧
+      limSupSet {x : ℝ | 0 ≤ x ∧ x ≤ √2 ∧ ∃ q : ℚ, x = q} = √2 ∧
       limSupSet {x : ℝ | x ^ 2 + x - 1 < 0} = (-1 + √5) / 2 ∧
       limSupSet {x : ℝ | x < 0 ∧ x ^ 2 + x - 1 < 0} = 0 ∧
       limSupSet {x : ℝ | ∃ n : ℕ, 0 < n ∧ x = 1 / n + (-1) ^ n} = 1 := by
@@ -651,8 +637,8 @@ theorem problem18_c :
 theorem problem18_d :
     limInfSet {x : ℝ | ∃ n : ℕ, 0 < n ∧ x = 1 / n} = 0 ∧
       limInfSet {x : ℝ | ∃ n : ℤ, n ≠ 0 ∧ x = 1 / n} = 0 ∧
-      limInfSet {x : ℝ | x = 0 ∨ ∃ n : ℕ, 0 < n ∧ √x = 1 / n} = 0 ∧
-      limInfSet {x : ℝ | 0 ≤ x ∧ x ≤ 2 ∧ ∃ q : ℚ, x = q} = 0 ∧
+      limInfSet {x : ℝ | x = 0 ∨ ∃ n : ℕ, 0 < n ∧ x = 1 / n} = 0 ∧
+      limInfSet {x : ℝ | 0 ≤ x ∧ x ≤ √2 ∧ ∃ q : ℚ, x = q} = 0 ∧
       limInfSet {x : ℝ | x ^ 2 + x - 1 < 0} = (-1 - √5) / 2 ∧
       limInfSet {x : ℝ | x < 0 ∧ x ^ 2 + x - 1 < 0} = (-1 - √5) / 2 ∧
       limInfSet {x : ℝ | ∃ n : ℕ, 0 < n ∧ x = 1 / n + (-1) ^ n} = -1 := by

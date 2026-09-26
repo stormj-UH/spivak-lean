@@ -52,11 +52,21 @@ theorem problem1_ii :
   · rintro x ⟨n, hn, rfl⟩; exact le_of_abs_le (hb n hn)
   · rintro x ⟨n, hn, rfl⟩; exact neg_le_of_abs_le (hb n hn)
 
+/-- (iv): `{x : 0 ≤ x ≤ √2, x rational}` has least element `0` and least upper
+bound `√2`, which (being irrational) is not in the set, so there is no greatest
+element. -/
 theorem problem1_iv :
-    IsGreatest {x : ℝ | 0 ≤ x ∧ x ≤ 2 ∧ ∃ q : ℚ, x = q} 2 ∧
-      IsLeast {x : ℝ | 0 ≤ x ∧ x ≤ 2 ∧ ∃ q : ℚ, x = q} 0 :=
-  ⟨⟨⟨by norm_num, le_rfl, 2, by norm_num⟩, fun x hx => hx.2.1⟩,
-    ⟨⟨le_rfl, by norm_num, 0, by norm_num⟩, fun x hx => hx.1⟩⟩
+    IsLUB {x : ℝ | 0 ≤ x ∧ x ≤ √2 ∧ ∃ q : ℚ, x = q} (√2) ∧
+      √2 ∉ {x : ℝ | 0 ≤ x ∧ x ≤ √2 ∧ ∃ q : ℚ, x = q} ∧
+      IsLeast {x : ℝ | 0 ≤ x ∧ x ≤ √2 ∧ ∃ q : ℚ, x = q} 0 := by
+  refine ⟨⟨fun x hx => hx.2.1, fun b hb => ?_⟩, ?_,
+    ⟨⟨le_rfl, Real.sqrt_nonneg _, 0, by norm_num⟩, fun x hx => hx.1⟩⟩
+  · by_contra hlt; push_neg at hlt
+    obtain ⟨q, hq1, hq2⟩ := exists_rat_btwn (max_lt hlt (show (0:ℝ) < √2 by positivity))
+    have := hb ⟨(le_max_right _ _).trans hq1.le, hq2.le, q, rfl⟩
+    linarith [le_max_left b 0]
+  · rintro ⟨-, -, q, hq⟩
+    exact irrational_sqrt_two ⟨q, hq.symm⟩
 
 /-- (v): `x² + x + 1 ≥ 0` for every `x`, so the set is `ℝ`, with no bounds. -/
 theorem problem1_v : {x : ℝ | 0 ≤ x ^ 2 + x + 1} = univ := by

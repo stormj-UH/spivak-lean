@@ -1670,7 +1670,9 @@ theorem exists_odeN (n : ℕ) (a : ℕ → ℝ) : ∃ N : ℝ, 1 ≤ N ∧ ∀ j
   linarith
 
 /-- Problem 19(c): with `N ≥ 1`, `|aⱼ| ≤ N`: `|a_{j-1} + a_{n-1}aⱼ| ≤ 2N²`, and in general
-`|b_{j,k}| ≤ 2ᵏNᵏ⁺¹` (so `|b_{j,1}| ≤ 2N²`, `|b_{j,2}| ≤ 4N³`). -/
+`|b_{j,k}| ≤ 2ᵏNᵏ⁺¹` (so `|b_{j,1}| ≤ 2N²`, `|b_{j,2}| ≤ 4N³`).
+**Correction to Spivak:** the book prints the general bound as `2Nᵏ⁺¹`, a misprint for `2ᵏNᵏ⁺¹`
+(it contradicts `4N³` for `k = 2` and is false: `Chapter20Audit.problem19_c_printed_false`). -/
 theorem problem19_c {n : ℕ} {a : ℕ → ℝ} {N : ℝ} (hn : 0 < n) (hN : 1 ≤ N)
     (ha : ∀ j < n, |a j| ≤ N) : ∀ k, ∀ j < n, |odeB n a k j| ≤ 2 ^ k * N ^ (k + 1) := by
   intro k

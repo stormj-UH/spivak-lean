@@ -531,14 +531,23 @@ theorem problem10_i (a b : F) :
   · rw [abs_of_neg (not_le.mp hab), abs_of_nonneg hb]; ring
   · rw [abs_of_neg (not_le.mp hab), abs_of_neg (not_le.mp hb)]; ring
 
+/-- Part (ii), with *no* absolute value signs left: four cases according to the
+position of `x` relative to `-1, 0, 1`. -/
 theorem problem10_ii (x : F) :
-    |(|x| - 1)| = if 1 ≤ |x| then |x| - 1 else 1 - |x| := by
-  split_ifs with h
-  · rw [abs_of_nonneg (by linarith)]
-  · rw [abs_of_nonpos (by linarith [not_le.mp h])]; ring
+    |(|x| - 1)| = if 1 ≤ x then x - 1 else if 0 ≤ x then 1 - x
+      else if -1 < x then 1 + x else -x - 1 := by
+  split_ifs with h1 h2 h3
+  · rw [abs_of_nonneg (by linarith : (0:F) ≤ x), abs_of_nonneg (by linarith)]
+  · rw [abs_of_nonneg h2, abs_of_nonpos (by linarith [not_le.mp h1])]; ring
+  · rw [abs_of_neg (not_le.mp h2), abs_of_nonpos (by linarith)]; ring
+  · rw [abs_of_neg (not_le.mp h2), abs_of_nonneg (by linarith [not_lt.mp h3])]
 
-theorem problem10_iii (x : F) : |x| - |x ^ 2| = |x| - x ^ 2 := by
+/-- Part (iii), with no absolute value signs left. -/
+theorem problem10_iii (x : F) : |x| - |x ^ 2| = if 0 ≤ x then x - x ^ 2 else -x - x ^ 2 := by
   rw [abs_of_nonneg (sq_nonneg x)]
+  split_ifs with h
+  · rw [abs_of_nonneg h]
+  · rw [abs_of_neg (not_le.mp h)]
 
 theorem problem10_iv (a : F) : a - |(a - |a|)| = if 0 ≤ a then a else 3 * a := by
   split_ifs with h
@@ -658,6 +667,35 @@ theorem problem12_vii_eq_of_same_sign {x y z : F}
   · exact ⟨mul_nonneg hx hy, mul_nonneg (by linarith) hz⟩
   · exact ⟨mul_nonneg_of_nonpos_of_nonpos hx hy,
       mul_nonneg_of_nonpos_of_nonpos (by linarith) hz⟩
+
+/-- Equality in (vii), in Spivak's form: `|x + y + z| = |x| + |y| + |z|` exactly
+when `x, y, z` are all `≥ 0` or all `≤ 0`. -/
+theorem problem12_vii_eq_iff (x y z : F) :
+    |x + y + z| = |x| + |y| + |z| ↔ (0 ≤ x ∧ 0 ≤ y ∧ 0 ≤ z) ∨ (x ≤ 0 ∧ y ≤ 0 ∧ z ≤ 0) := by
+  refine ⟨fun h => ?_, problem12_vii_eq_of_same_sign⟩
+  by_contra hc
+  push Not at hc
+  obtain ⟨h1, h2⟩ := hc
+  rcases le_total 0 (x + y + z) with hs | hs
+  · rw [abs_of_nonneg hs] at h
+    have := neg_abs_le x; have := neg_abs_le y; have := neg_abs_le z
+    have := le_abs_self x; have := le_abs_self y; have := le_abs_self z
+    -- some variable is negative, so the sum is strictly smaller than `|x|+|y|+|z|`
+    by_cases hx : 0 ≤ x
+    · by_cases hy : 0 ≤ y
+      · have hz : z < 0 := h1 hx hy
+        rw [abs_of_neg hz] at h; linarith
+      · rw [abs_of_neg (not_le.mp hy)] at h; linarith [not_le.mp hy]
+    · rw [abs_of_neg (not_le.mp hx)] at h; linarith [not_le.mp hx]
+  · rw [abs_of_nonpos hs] at h
+    have := neg_abs_le x; have := neg_abs_le y; have := neg_abs_le z
+    have := le_abs_self x; have := le_abs_self y; have := le_abs_self z
+    by_cases hx : x ≤ 0
+    · by_cases hy : y ≤ 0
+      · have hz : 0 < z := h2 hx hy
+        rw [abs_of_pos hz] at h; linarith
+      · rw [abs_of_pos (not_le.mp hy)] at h; linarith [not_le.mp hy]
+    · rw [abs_of_pos (not_le.mp hx)] at h; linarith [not_le.mp hx]
 
 /-! ## Problem 13 -/
 
@@ -881,6 +919,10 @@ theorem problem19_a (lam y₁ y₂ : ℝ) :
       Real.sqrt ((lam * y₁) ^ 2 + (lam * y₂) ^ 2) * Real.sqrt (y₁ ^ 2 + y₂ ^ 2) :=
   problem19 _ _ _ _
 
+/-- Part (a): equality when `x = λ y` with `λ ≥ 0`.
+
+**Correction to Spivak:** Spivak says equality holds whenever `x₁ = λy₁`,
+`x₂ = λy₂`; this needs `λ ≥ 0` (or `y = 0`) — see `problem19_a_neg`. -/
 theorem problem19_a_eq {lam y₁ y₂ : ℝ} (hlam : 0 ≤ lam) :
     (lam * y₁) * y₁ + (lam * y₂) * y₂ =
       Real.sqrt ((lam * y₁) ^ 2 + (lam * y₂) ^ 2) * Real.sqrt (y₁ ^ 2 + y₂ ^ 2) := by
@@ -888,6 +930,53 @@ theorem problem19_a_eq {lam y₁ y₂ : ℝ} (hlam : 0 ≤ lam) :
   rw [show (lam * y₁) ^ 2 + (lam * y₂) ^ 2 = lam ^ 2 * (y₁ ^ 2 + y₂ ^ 2) by ring,
     Real.sqrt_mul (sq_nonneg lam), Real.sqrt_sq hlam]
   nlinarith [hss]
+
+/-- For negative `λ` equality fails: `λ = -1`, `y = (1, 0)` gives `-1` on the left
+and `1` on the right. -/
+theorem problem19_a_neg :
+    ¬ ∀ lam y₁ y₂ : ℝ, (lam * y₁) * y₁ + (lam * y₂) * y₂ =
+      Real.sqrt ((lam * y₁) ^ 2 + (lam * y₂) ^ 2) * Real.sqrt (y₁ ^ 2 + y₂ ^ 2) := by
+  intro h
+  have := h (-1) 1 0
+  norm_num at this
+
+/-- Part (a): equality also holds when `y₁ = y₂ = 0`. -/
+theorem problem19_a_zero (x₁ x₂ : ℝ) :
+    x₁ * 0 + x₂ * 0 = Real.sqrt (x₁ ^ 2 + x₂ ^ 2) * Real.sqrt (0 ^ 2 + 0 ^ 2) := by
+  simp
+
+/-- Part (a), the remaining case: if `y ≠ 0` and `x` is not a multiple of `y`,
+the inequality is strict. -/
+theorem problem19_a_strict {x₁ x₂ y₁ y₂ : ℝ} (hy : ¬ (y₁ = 0 ∧ y₂ = 0))
+    (hx : ¬ ∃ lam : ℝ, x₁ = lam * y₁ ∧ x₂ = lam * y₂) :
+    x₁ * y₁ + x₂ * y₂ < Real.sqrt (x₁ ^ 2 + x₂ ^ 2) * Real.sqrt (y₁ ^ 2 + y₂ ^ 2) := by
+  have hY : 0 < y₁ ^ 2 + y₂ ^ 2 := by
+    by_contra hc
+    exact hy ⟨by nlinarith [sq_nonneg y₁, sq_nonneg y₂], by nlinarith [sq_nonneg y₁, sq_nonneg y₂]⟩
+  have hD : x₁ * y₂ - x₂ * y₁ ≠ 0 := by
+    intro hD
+    refine hx ⟨(x₁ * y₁ + x₂ * y₂) / (y₁ ^ 2 + y₂ ^ 2), ?_, ?_⟩
+    · field_simp; linear_combination y₂ * hD
+    · field_simp; linear_combination (-y₁) * hD
+  have hsq : (x₁ * y₁ + x₂ * y₂) ^ 2 < (x₁ ^ 2 + x₂ ^ 2) * (y₁ ^ 2 + y₂ ^ 2) := by
+    rw [problem19_c]; have := pow_pos (abs_pos.mpr hD) 2; rw [sq_abs] at this; linarith
+  rw [← Real.sqrt_mul (by positivity)]
+  rcases le_or_gt (x₁ * y₁ + x₂ * y₂) 0 with h | h
+  · exact lt_of_le_of_lt h (Real.sqrt_pos.mpr (by nlinarith [sq_nonneg (x₁ * y₁ + x₂ * y₂)]))
+  · calc x₁ * y₁ + x₂ * y₂ = Real.sqrt ((x₁ * y₁ + x₂ * y₂) ^ 2) := (Real.sqrt_sq h.le).symm
+      _ < _ := Real.sqrt_lt_sqrt (sq_nonneg _) hsq
+
+/-- Part (d), in Spivak's form: equality in the Schwarz inequality holds only when
+`y₁ = y₂ = 0` or `x = λ y` for some `λ`. -/
+theorem problem19_d' {x₁ x₂ y₁ y₂ : ℝ}
+    (h : x₁ * y₁ + x₂ * y₂ = Real.sqrt (x₁ ^ 2 + x₂ ^ 2) * Real.sqrt (y₁ ^ 2 + y₂ ^ 2)) :
+    (y₁ = 0 ∧ y₂ = 0) ∨ ∃ lam : ℝ, x₁ = lam * y₁ ∧ x₂ = lam * y₂ := by
+  by_contra hc
+  push Not at hc
+  obtain ⟨h1, h2⟩ := hc
+  have := problem19_a_strict (x₁ := x₁) (x₂ := x₂) (fun h' => by
+    rcases h' with ⟨a, b⟩; exact absurd b (h1 a)) (fun ⟨lam, hl1, hl2⟩ => h2 lam hl1 hl2)
+  linarith
 
 /-- Part (b), the key step `2xy ≤ x² + y²`. -/
 theorem problem19_b (x y : F) : 2 * (x * y) ≤ x ^ 2 + y ^ 2 := by nlinarith [sq_nonneg (x - y)]

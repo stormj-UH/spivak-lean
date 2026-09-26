@@ -868,7 +868,12 @@ theorem problem5 {a : ℝ} (ha : 0 < a) :
 /-! ## Problem 6 -/
 
 /-- Problem 6 (Figure 14, which the text extraction does not reproduce, is taken to be the
-region under `y = sin x`, `0 ≤ x ≤ π`, revolved around the vertical axis).  (a) By the shell method the volume is `2π ∫₀^π x sin x dx = 2π²`. -/
+region under `y = sin x`, `0 ≤ x ≤ π`, revolved around the vertical axis).  (a) By the shell method the volume is `2π ∫₀^π x sin x dx = 2π²`.
+
+**Superseded:** this was a wrong reading of the figure. Figure 14 is the region under `cos x`
+on `[0, π/2]` revolved around the vertical axis; the problem is done correctly as
+`problem6_a_fig` / `problem6_b_fig` in `ChapterFiguresB.lean`. This theorem is kept only as a
+(true) computation. -/
 theorem problem6_a : 2 * π * integral (fun x => x * Real.sin x) 0 π = 2 * π ^ 2 := by
   have := ftc_Ioo (F := fun x => Real.sin x - x * Real.cos x) (f := fun x => x * Real.sin x)
     pi_pos (by fun_prop) (fun x _ => by
@@ -876,7 +881,9 @@ theorem problem6_a : 2 * π * integral (fun x => x * Real.sin x) 0 π = 2 * π ^
       refine this.congr_deriv ?_; simp) (fun x _ => by fun_prop)
   rw [this.2]; simp; ring
 
-/-- Problem 6(b): the horizontal slice at height `y ∈ [0, 1]` is the set of `x ∈ [0, π]` with
+/-- (Superseded wrong reading of Figure 14 — see `problem6_a_fig` / `problem6_b_fig` in
+`ChapterFiguresB.lean`, where the region is under `cos x` on `[0, π/2]`.)
+Problem 6(b): the horizontal slice at height `y ∈ [0, 1]` is the set of `x ∈ [0, π]` with
 `y ≤ sin x`, i.e. `arcsin y ≤ x ≤ π - arcsin y` — a washer with radii `π - arcsin y` and
 `arcsin y`. -/
 theorem problem6_b_slice {x y : ℝ} (hy : y ∈ Icc (0:ℝ) 1) (hx : x ∈ Icc 0 π) :
@@ -895,7 +902,12 @@ theorem problem6_b_slice {x y : ℝ} (hy : y ∈ Icc (0:ℝ) 1) (hx : x ∈ Icc 
     · intro h1; linarith [h1.2]
 
 /-- Problem 6(b): so the disc (washer) method gives the more complicated integral
-`π ∫₀¹ [(π - arcsin y)² - (arcsin y)²] dy`, which is again `2π²`. -/
+`π ∫₀¹ [(π - arcsin y)² - (arcsin y)²] dy`, which is again `2π²`.
+
+**Superseded:** this was a wrong reading of the figure. Figure 14 is the region under `cos x`
+on `[0, π/2]` revolved around the vertical axis; the problem is done correctly as
+`problem6_a_fig` / `problem6_b_fig` in `ChapterFiguresB.lean`. This theorem is kept only as a
+(true) computation. -/
 theorem problem6_b :
     π * integral (fun y => (π - arcsin y) ^ 2 - arcsin y ^ 2) 0 1 = 2 * π ^ 2 := by
   have := ftc_Ioo (F := fun y => π ^ 2 * y - 2 * π * (y * arcsin y + √(1 - y ^ 2)))

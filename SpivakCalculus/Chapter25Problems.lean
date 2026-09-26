@@ -589,7 +589,9 @@ theorem rpolyP_map (n : ℕ) (a : ℕ → ℝ) : (rpolyP n a).map ofRealHom = cp
   simp [rpolyP, cpolyP, Polynomial.map_sum]
 
 /-- Problem 7(b): if `a + bi` (`b ≠ 0`) is a root, then `zⁿ + ⋯ + a₀` is divisible, in `ℝ[X]`,
-by the real quadratic `z² − 2az + (a² + b²)`. -/
+by the real quadratic `z² − 2az + (a² + b²)`.  (The book leaves `b ≠ 0` implicit, from the
+context of part (a) about nonreal roots; for a real root `a` the square `(z − a)²` need not
+divide, e.g. `z` is not divisible by `z²`.) -/
 theorem problem7_b (n : ℕ) (a : ℕ → ℝ) {x y : ℝ} (hy : y ≠ 0) (h : rpoly n a ⟨x, y⟩ = 0) :
     (Polynomial.X ^ 2 - Polynomial.C (2 * x) * Polynomial.X + Polynomial.C (x ^ 2 + y ^ 2)) ∣
       rpolyP n a := by

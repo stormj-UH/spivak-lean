@@ -74,8 +74,8 @@ theorem quadratic_min {a b c : ℝ} (ha : 0 < a) (x : ℝ) :
 
 /-! ## Appendix 2: the conic sections -/
 
-/-- The ellipse `x²/A² + y²/B² = 1` is the set of points the sum of whose
-distances to the two foci is constant. -/
+/-- The circle of radius `r ≥ 0` about the origin, the set of points at
+distance `r` from `O`, is `x² + y² = r²`. -/
 theorem circle_eq (r : ℝ) (p : ℝ × ℝ) :
     dist2 p (0, 0) = r ↔ (0 ≤ r ∧ p.1 ^ 2 + p.2 ^ 2 = r ^ 2) := by
   simp only [dist2]

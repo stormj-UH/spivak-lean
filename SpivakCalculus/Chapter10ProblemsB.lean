@@ -168,7 +168,8 @@ theorem problem2_xviii {x : ℝ} (h1 : x - sin x ≠ 0) (h2 : x - sin (x / (x - 
 /-- Problem 9: `A = (a(t), 0)` on the positive horizontal axis; `B` on the graph of
 `y = −√3 x` (`x ≤ 0`) at distance `b(t)` from the origin, i.e. `B = (−b/2, √3 b/2)`.
 With `a = 5`, `a' = 3`, `b = 3`, `b' = 4`, the distance `|AB|` is `7` and changes at
-the rate `83/14`. -/
+the rate `83/14`.  (The book prints `f(x) = −√(3x)` with the radical over `3x`, which is
+undefined for `x < 0`; the intended curve is the line `y = −√3·x`, `x ≤ 0`.) -/
 theorem problem9 {a b : ℝ → ℝ} {t : ℝ} (ha : HasDerivAtPoint a t 3) (hb : HasDerivAtPoint b t 4)
     (ha5 : a t = 5) (hb3 : b t = 3) :
     (∀ s, b s * √3 / 2 = -√3 * (-b s / 2)) ∧

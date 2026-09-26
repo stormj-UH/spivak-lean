@@ -5,7 +5,7 @@ Derivatives are Spivak's `HasDerivAtPoint` (the `ε`–`δ` limit of the differe
 quotient).  The general facts — shifting, scaling, the local property, the
 squeeze, symmetric derivatives, even and odd functions — are proved from the
 definition; a few concrete derivatives (`1/x`, `√x`) come through the Bridge.
-Problem 30 (reading Leibniz notation) has no formal content.
+Problem 30 (reading Leibniz notation) is in `Chapter09ProblemsB`; the odd case of Problem 25 is in `Chapter09Audit`.
 -/
 import SpivakCalculus.Chapter10
 import SpivakCalculus.Bridge

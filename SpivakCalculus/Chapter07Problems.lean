@@ -137,13 +137,13 @@ theorem problem1_ix :
       have := irrational_sqrt_two.div_natCast (m := 2) (by norm_num); simpa using this
     simp [g1ix, this]
 
-/-- (xi): `sin²(cos x + a + a²)` is continuous, so it has a maximum and a minimum
+/-- (xi): `sin²(cos x + √(a + a²))` is continuous, so it has a maximum and a minimum
 on `[0, a³]`. -/
 theorem problem1_xi {a : ℝ} (ha : 0 ≤ a ^ 3) :
     (∃ y ∈ Icc (0:ℝ) (a ^ 3), ∀ x ∈ Icc (0:ℝ) (a ^ 3),
-        Real.sin (Real.cos x + a + a ^ 2) ^ 2 ≤ Real.sin (Real.cos y + a + a ^ 2) ^ 2) ∧
+        Real.sin (Real.cos x + √(a + a ^ 2)) ^ 2 ≤ Real.sin (Real.cos y + √(a + a ^ 2)) ^ 2) ∧
       ∃ y ∈ Icc (0:ℝ) (a ^ 3), ∀ x ∈ Icc (0:ℝ) (a ^ 3),
-        Real.sin (Real.cos y + a + a ^ 2) ^ 2 ≤ Real.sin (Real.cos x + a + a ^ 2) ^ 2 :=
+        Real.sin (Real.cos y + √(a + a ^ 2)) ^ 2 ≤ Real.sin (Real.cos x + √(a + a ^ 2)) ^ 2 :=
   ⟨theorem3 ha (contOn_of_cont (by fun_prop) _ _), theorem7 ha (contOn_of_cont (by fun_prop) _ _)⟩
 
 /-- (xii): `[x]` on `[0, a]` has maximum `[a]` and minimum `0`. -/

@@ -639,7 +639,9 @@ open Chapter05 Chapter06 Chapter07 Chapter09 Chapter10 Set
 /-! ## Problem 2 -/
 
 /-- **Problem 2** (Figure 30 of Chapter 11, the graph of `f'`, is not reproduced
-here). Reading the graph of `f` off the graph of `f'` uses Theorem 2 — where `f'`
+here).  This and `problem2_dual` are general lemmas; the problem itself, read off
+Figure 30, is `Chapter11.Appendix.problem2_fig` in `ChapterFiguresB`, which supersedes
+them. Reading the graph of `f` off the graph of `f'` uses Theorem 2 — where `f'`
 increases `f` is convex, where `f'` decreases `f` is concave — together with the
 *inflection-point* principle formalized here: if `f'` is increasing on
 `(a − δ, a]` and decreasing on `[a, a + δ)`, then the tangent line at `a` crosses

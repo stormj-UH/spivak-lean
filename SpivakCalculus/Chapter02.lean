@@ -114,6 +114,13 @@ theorem problem3_b' {n k : ℕ} (h : k ≤ n) :
     n.choose k = Nat.factorial n / (Nat.factorial k * Nat.factorial (n - k)) :=
   Nat.choose_eq_factorial_div_factorial h
 
+/-- Part (b), with Spivak's definition taken literally: the rational number
+`n!/(k!(n-k)!)` equals the natural number `C(n,k)` (which is built by Pascal's
+recursion, part (a)). -/
+theorem problem3_b_rat {n k : ℕ} (h : k ≤ n) :
+    (Nat.factorial n : ℚ) / (Nat.factorial k * Nat.factorial (n - k)) = n.choose k :=
+  (Nat.cast_choose ℚ h).symm
+
 /-- Part (c): `C(n,k)` is the number of `k`-element subsets of an `n`-element set. -/
 theorem problem3_c (n k : ℕ) : ((range n).powersetCard k).card = n.choose k := by
   rw [card_powersetCard, card_range]
@@ -240,6 +247,55 @@ theorem problem6_iv (n : ℕ) :
     push_cast
     field_simp
     ring
+
+/-- Problem 7, as Spivak states it: for every `p`, `∑_{k=1}^n kᵖ` can be written as
+`n^{p+1}/(p+1) + Anᵖ + Bn^{p-1} + ⋯`, i.e. `n^{p+1}/(p+1)` plus a polynomial in
+`n` of degree at most `p` whose coefficients do not depend on `n`. -/
+theorem problem7 (p : ℕ) : ∃ c : ℕ → ℚ, ∀ n : ℕ,
+    ∑ k ∈ Icc 1 n, (k : ℚ) ^ p =
+      (n : ℚ) ^ (p + 1) / (p + 1) + ∑ i ∈ range (p + 1), c i * (n : ℚ) ^ i := by
+  refine ⟨fun m => match m with
+    | 0 => 0
+    | j + 1 => bernoulli' (p - j) * ((p + 1).choose (p - j)) / (p + 1), fun n => ?_⟩
+  have hIcc : Icc 1 n = Ico 1 (n + 1) := rfl
+  rw [hIcc, sum_Ico_pow, ← sum_range_reflect, sum_range_succ, sum_range_succ']
+  simp only [add_tsub_cancel_right, tsub_self, bernoulli'_zero, Nat.choose_zero_right,
+    Nat.cast_one, one_mul, tsub_zero, pow_zero, mul_one, add_zero]
+  rw [add_comm]
+  congr 1
+  refine sum_congr rfl fun j hj => ?_
+  have hj' := mem_range.mp hj
+  rw [show p + 1 - (p - j) = j + 1 by omega]
+  ring
+
+/-- Problem 7, Spivak's remark on the table: the second coefficient `A` is always
+`1/2` (for `p ≥ 1`). -/
+theorem problem7_second (p : ℕ) (hp : 1 ≤ p) : ∃ c : ℕ → ℚ, ∀ n : ℕ,
+    ∑ k ∈ Icc 1 n, (k : ℚ) ^ p =
+      (n : ℚ) ^ (p + 1) / (p + 1) + (n : ℚ) ^ p / 2 + ∑ i ∈ range p, c i * (n : ℚ) ^ i := by
+  obtain ⟨q, rfl⟩ : ∃ q, p = q + 1 := ⟨p - 1, by omega⟩
+  refine ⟨fun m => match m with
+    | 0 => 0
+    | j + 1 => bernoulli' (q + 1 - j) * ((q + 2).choose (q + 1 - j)) / (q + 2), fun n => ?_⟩
+  have hIcc : Icc 1 n = Ico 1 (n + 1) := rfl
+  rw [hIcc, sum_Ico_pow, ← sum_range_reflect, sum_range_succ, sum_range_succ, sum_range_succ']
+  simp only [add_tsub_cancel_right, tsub_self, bernoulli'_zero, Nat.choose_zero_right,
+    Nat.cast_one, one_mul, tsub_zero, pow_zero, mul_one, add_zero,
+    show q + 1 - q = 1 by omega, bernoulli'_one,
+    Nat.choose_one_right]
+  have e : ∑ x ∈ range q, bernoulli' (q + 1 - x) * ((q + 1 + 1).choose (q + 1 - x) : ℚ) *
+      (n : ℚ) ^ (q + 1 + 1 - (q + 1 - x)) / (((q + 1 : ℕ) : ℚ) + 1) =
+      ∑ x ∈ range q, bernoulli' (q + 1 - x) * ((q + 2).choose (q + 1 - x) : ℚ) / ((q : ℚ) + 2) *
+        (n : ℚ) ^ (x + 1) := by
+    refine sum_congr rfl fun j hj => ?_
+    have hj' := mem_range.mp hj
+    rw [show q + 1 + 1 - (q + 1 - j) = j + 1 by omega]
+    push_cast; ring
+  rw [e]
+  have hq : ((q + 1 : ℕ) : ℚ) + 1 ≠ 0 := by positivity
+  field_simp
+  push_cast
+  ring
 
 /-! ## Problems 8–11: forms of induction -/
 
@@ -455,6 +511,20 @@ theorem problem15 (p : ℚ) (q : ℕ) (m : ℕ) :
     · rw [pow_succ, h1]; push_cast; linear_combination (b : ℝ) * hq
     · rw [pow_succ, h2]; push_cast; linear_combination (b : ℝ) * hq
 
+/-- Problem 15 with `q` an arbitrary (nonnegative) rational, as Spivak states it
+("`p` and `q` are rational"); `problem15` above is the special case `q ∈ ℕ`. -/
+theorem problem15' (p q : ℚ) (hq0 : 0 ≤ q) (m : ℕ) :
+    ∃ a b : ℚ, ((p : ℝ) + Real.sqrt q) ^ m = (a : ℝ) + (b : ℝ) * Real.sqrt q ∧
+      ((p : ℝ) - Real.sqrt q) ^ m = (a : ℝ) - (b : ℝ) * Real.sqrt q := by
+  have hq : Real.sqrt q ^ 2 = (q : ℝ) := Real.sq_sqrt (by exact_mod_cast hq0)
+  induction m with
+  | zero => exact ⟨1, 0, by norm_num, by norm_num⟩
+  | succ k ih =>
+    obtain ⟨a, b, h1, h2⟩ := ih
+    refine ⟨a * p + b * q, a + b * p, ?_, ?_⟩
+    · rw [pow_succ, h1]; push_cast; linear_combination (b : ℝ) * hq
+    · rw [pow_succ, h2]; push_cast; linear_combination (b : ℝ) * hq
+
 /-! ## Problem 16: rational approximations to `√2` -/
 
 theorem problem16_a {m n : ℕ} (hn : 0 < n) (h : (m : ℚ) ^ 2 / (n : ℚ) ^ 2 < 2) :
@@ -488,6 +558,24 @@ theorem problem16_b {m n : ℕ} (hn : 0 < n) (h : 2 < (m : ℚ) ^ 2 / (n : ℚ) 
   rw [div_lt_iff₀ (by positivity)]
   rw [lt_div_iff₀ (by positivity)] at h
   nlinarith
+
+/-- Part (b), second half: with the inequalities reversed, the new approximation is
+again closer to `2`: `2 - (m+2n)²/(m+n)² < m²/n² - 2`. -/
+theorem problem16_b' {m n : ℕ} (hn : 0 < n)
+    (h : 2 < (m : ℚ) ^ 2 / (n : ℚ) ^ 2) :
+    2 - ((m : ℚ) + 2 * n) ^ 2 / ((m : ℚ) + n) ^ 2 < (m : ℚ) ^ 2 / (n : ℚ) ^ 2 - 2 := by
+  have hn0 : (0:ℚ) < (n : ℚ) := by exact_mod_cast hn
+  have hm0 : (0:ℚ) ≤ (m : ℚ) := by positivity
+  have hsq : 2 * (n : ℚ) ^ 2 < (m : ℚ) ^ 2 := by
+    rw [lt_div_iff₀ (by positivity)] at h; linarith
+  have hm0' : (0:ℚ) < (m : ℚ) := by nlinarith
+  have hmn : (0:ℚ) < (m : ℚ) + n := by linarith
+  have key : 4 < ((m : ℚ) + 2 * n) ^ 2 / ((m : ℚ) + n) ^ 2 + (m : ℚ) ^ 2 / (n : ℚ) ^ 2 := by
+    rw [div_add_div _ _ (by positivity) (by positivity), lt_div_iff₀ (by positivity)]
+    have : 0 < (m : ℚ) * ((m : ℚ) + 2 * n) * ((m : ℚ) ^ 2 - 2 * (n : ℚ) ^ 2) * (n : ℚ) :=
+      mul_pos (mul_pos (mul_pos hm0' (by linarith)) (by linarith)) hn0
+    nlinarith [this]
+  linarith
 
 /-- Part (c): between any rational below `√2` and `√2` there is another
 rational.  Spivak's map `m/n ↦ (m+2n)/(m+n)` jumps *over* `√2` by part (a), so
@@ -627,6 +715,106 @@ theorem problem22 {n : ℕ} (hn : 0 < n) (a : Fin n → ℝ) (ha : ∀ i, 0 ≤ 
     _ ≤ ∑ i, (1/(n:ℝ)) * a i := h
     _ = (∑ i, a i) / n := by rw [← Finset.mul_sum]; ring
 
+/-- Problem 22(a): replacing `a₁ < Aₙ < a₂` by `ā₁ = Aₙ`, `ā₂ = a₁ + a₂ - ā₁` keeps
+the sum and does not decrease the product: `ā₁ā₂ ≥ a₁a₂`. -/
+theorem problem22_a {a₁ a₂ A : ℝ} (h1 : a₁ < A) (h2 : A < a₂) :
+    A * (a₁ + a₂ - A) ≥ a₁ * a₂ := by nlinarith
+
+/-- Problem 22(a), the equality question: `Gₙ = Aₙ` exactly when all the `aᵢ`
+are equal. -/
+theorem problem22_eq {n : ℕ} (hn : 0 < n) (a : Fin n → ℝ) (ha : ∀ i, 0 ≤ a i) :
+    (∏ i, a i) ^ ((1 : ℝ) / n) = (∑ i, a i) / n ↔ ∀ i j, a i = a j := by
+  have hn0 : (0:ℝ) < (n : ℝ) := by exact_mod_cast hn
+  have hw : ∑ _i : Fin n, (1 : ℝ) / n = 1 := by
+    rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+    field_simp
+  have h := Real.geom_mean_eq_arith_mean_weighted_iff_of_pos Finset.univ (fun _ => (1:ℝ)/n) a
+    (fun i _ => by positivity) hw (fun i _ => ha i)
+  have e1 : (∏ i, a i) ^ ((1:ℝ)/n) = ∏ i, a i ^ ((1:ℝ)/n) := by
+    rw [← Real.finsetProd_rpow _ _ (fun i _ => ha i)]
+  have e2 : ∑ i, (1/(n:ℝ)) * a i = (∑ i, a i) / n := by rw [← Finset.mul_sum]; ring
+  rw [e1, ← e2, h]
+  simp
+
+/-- AM–GM for two numbers in product form. -/
+theorem amgm_two' {x y : ℝ} : x * y ≤ ((x + y) / 2) ^ 2 := by nlinarith [sq_nonneg (x - y)]
+
+/-- Problem 22(b), in product form (`Gₙ ≤ Aₙ ⇔ a₁⋯aₙ ≤ Aₙⁿ`): `Gₙ ≤ Aₙ` for
+`n = 2ᵏ`, by induction on `k` from the case `n = 2`. -/
+theorem problem22_b (k : ℕ) : ∀ a : Fin (2 ^ k) → ℝ, (∀ i, 0 ≤ a i) →
+    ∏ i, a i ≤ ((∑ i, a i) / 2 ^ k) ^ (2 ^ k) := by
+  induction k with
+  | zero => intro a ha; simp
+  | succ k ih =>
+    intro a ha
+    set N := 2 ^ k with hN
+    have h : N + N = 2 ^ (k + 1) := by rw [pow_succ]; omega
+    have hP : ∏ i, a i = ∏ i : Fin (N + N), a (Fin.cast h i) := (Fin.prod_congr' a h).symm
+    have hS : ∑ i, a i = ∑ i : Fin (N + N), a (Fin.cast h i) := (Fin.sum_congr' a h).symm
+    rw [hP, hS, Fin.prod_univ_add, Fin.sum_univ_add]
+    set f := fun i : Fin N => a (Fin.cast h (Fin.castAdd N i))
+    set g := fun i : Fin N => a (Fin.cast h (Fin.natAdd N i))
+    have hf : ∀ i, 0 ≤ f i := fun i => ha _
+    have hg : ∀ i, 0 ≤ g i := fun i => ha _
+    have h1 := ih f hf
+    have h2 := ih g hg
+    have hN0 : (0:ℝ) < 2 ^ k := by positivity
+    set X := (∑ i, f i) / 2 ^ k with hX
+    set Y := (∑ i, g i) / 2 ^ k with hY
+    have A1 : 0 ≤ X := div_nonneg (sum_nonneg fun i _ => hf i) hN0.le
+    have A2 : 0 ≤ Y := div_nonneg (sum_nonneg fun i _ => hg i) hN0.le
+    have P2 : 0 ≤ ∏ i, g i := prod_nonneg fun i _ => hg i
+    have hmean : ((∑ i, f i) + (∑ i, g i)) / 2 ^ (k + 1) = (X + Y) / 2 := by
+      rw [hX, hY, pow_succ]; field_simp
+    rw [hmean]
+    calc (∏ i, f i) * (∏ i, g i)
+        ≤ X ^ N * Y ^ N := mul_le_mul h1 h2 P2 (pow_nonneg A1 _)
+      _ = (X * Y) ^ N := (mul_pow _ _ _).symm
+      _ ≤ (((X + Y) / 2) ^ 2) ^ N := pow_le_pow_left₀ (mul_nonneg A1 A2) amgm_two' _
+      _ = ((X + Y) / 2) ^ 2 ^ (k + 1) := by
+          rw [← pow_mul, pow_succ 2 k, mul_comm N 2]
+
+/-- Problem 22(c): from (b), by padding `a₁, …, aₙ` with `2ᵐ - n` copies of `Aₙ`. -/
+theorem problem22_c {n : ℕ} (hn : 0 < n) (a : Fin n → ℝ) (ha : ∀ i, 0 ≤ a i) :
+    ∏ i, a i ≤ ((∑ i, a i) / n) ^ n := by
+  set A := (∑ i, a i) / n with hA
+  have hn0 : (0:ℝ) < n := by exact_mod_cast hn
+  have hA0 : 0 ≤ A := div_nonneg (sum_nonneg fun i _ => ha i) hn0.le
+  obtain ⟨m, hm⟩ : ∃ m, n < 2 ^ m := ⟨n, Nat.lt_two_pow_self⟩
+  have h : n + (2 ^ m - n) = 2 ^ m := by omega
+  let b : Fin (n + (2 ^ m - n)) → ℝ := Fin.append a (fun _ => A)
+  have hb : ∀ i, 0 ≤ b (Fin.cast h.symm i) := by
+    intro i
+    simp only [b]
+    refine Fin.addCases (fun j => ?_) (fun j => ?_) (Fin.cast h.symm i) <;> simp [ha, hA0]
+  have key := problem22_b m (fun i => b (Fin.cast h.symm i)) hb
+  have hP : ∏ i : Fin (2 ^ m), b (Fin.cast h.symm i) = ∏ i, b i := Fin.prod_congr' b h.symm
+  have hS : ∑ i : Fin (2 ^ m), b (Fin.cast h.symm i) = ∑ i, b i := Fin.sum_congr' b h.symm
+  rw [hP, hS] at key
+  simp only [b, Fin.prod_univ_add, Fin.sum_univ_add, Fin.append_left, Fin.append_right,
+    prod_const, sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul] at key
+  have hsum : ∑ i, a i = n * A := by rw [hA]; field_simp
+  rw [hsum] at key
+  have hmean : ((n : ℝ) * A + ((2 ^ m - n : ℕ) : ℝ) * A) / 2 ^ m = A := by
+    rw [← add_mul, ← Nat.cast_add, h]; push_cast; field_simp
+  rw [hmean] at key
+  rcases hA0.eq_or_lt with hA0' | hApos
+  · -- `A = 0`: all `aᵢ = 0`
+    have hall : ∀ i, a i = 0 := by
+      intro i
+      have hs : ∑ j, a j = 0 := by rw [hsum, ← hA0']; ring
+      exact (sum_eq_zero_iff_of_nonneg (fun j _ => ha j)).mp hs i (mem_univ _)
+    rw [← hA0']
+    have : ∏ i, a i = 0 := by
+      obtain ⟨k, hk⟩ : ∃ k, n = k + 1 := ⟨n - 1, by omega⟩
+      subst hk
+      exact prod_eq_zero (mem_univ 0) (hall 0)
+    rw [this]; simp
+  · have e : A ^ (2 ^ m) = A ^ n * A ^ (2 ^ m - n) := by rw [← pow_add, h]
+    rw [e] at key
+    have hpos : 0 < A ^ (2 ^ m - n) := by positivity
+    exact le_of_mul_le_mul_right key hpos
+
 /-! ## Problem 23: the recursive definition of `aⁿ` -/
 
 theorem problem23_add {M : Type*} [Monoid M] (a : M) (n m : ℕ) : a ^ (n + m) = a ^ n * a ^ m :=
@@ -644,6 +832,41 @@ theorem problem24_rec (a b : ℕ) : (a + 1) * b = a * b + b := by ring
 theorem problem24_distrib (a b c : ℕ) : a * (b + c) = a * b + a * c := Nat.mul_add a b c
 theorem problem24_one (a : ℕ) : a * 1 = a := Nat.mul_one a
 theorem problem24_comm (a b : ℕ) : a * b = b * a := Nat.mul_comm a b
+
+/-- Problem 24 done honestly: multiplication *defined* by the recursion `0 · b = 0`
+(so `1 · b = b`), `(a + 1) · b = a · b + b`, and the three laws proved by
+induction from properties of addition only. -/
+def rmul : ℕ → ℕ → ℕ
+  | 0, _ => 0
+  | a + 1, b => rmul a b + b
+
+theorem rmul_one_left (b : ℕ) : rmul 1 b = b := by simp [rmul]
+theorem rmul_succ (a b : ℕ) : rmul (a + 1) b = rmul a b + b := rfl
+
+theorem problem24_a (a b c : ℕ) : rmul a (b + c) = rmul a b + rmul a c := by
+  induction a with
+  | zero => rfl
+  | succ a ih => rw [rmul_succ, rmul_succ, rmul_succ, ih]; omega
+
+theorem problem24_b (a : ℕ) : rmul a 1 = a := by
+  induction a with
+  | zero => rfl
+  | succ a ih => rw [rmul_succ, ih]
+
+theorem rmul_zero (a : ℕ) : rmul a 0 = 0 := by
+  induction a with
+  | zero => rfl
+  | succ a ih => rw [rmul_succ, ih]
+
+theorem problem24_c (a b : ℕ) : rmul a b = rmul b a := by
+  induction a with
+  | zero => rw [rmul_zero]; rfl
+  | succ a ih => rw [rmul_succ, ih, problem24_a, problem24_b]
+
+theorem rmul_eq_mul (a b : ℕ) : rmul a b = a * b := by
+  induction a with
+  | zero => simp [rmul]
+  | succ a ih => rw [rmul_succ, ih]; ring
 
 /-! ## Problem 25: inductive sets -/
 
@@ -695,9 +918,9 @@ theorem problem26 (n : ℕ) : hanoi n = 2 ^ n - 1 := by
     rw [hanoi, ih, pow_succ]
     omega
 
-/-- The recursion is also a lower bound for any strategy that must move the
-largest ring: before it can move, all `n-1` smaller rings sit on one spindle,
-and afterwards they must all be moved again. -/
+/-- The recursion satisfied by `hanoi`.  (The actual statement of Problem 26 —
+that `2ⁿ - 1` legal moves suffice and that fewer never do — is
+`Hanoi.problem26_upper` / `Hanoi.problem26_lower` in `Chapter02ProblemsB`.) -/
 theorem problem26_lower (n : ℕ) : 2 * hanoi n + 1 = hanoi (n + 1) := rfl
 
 

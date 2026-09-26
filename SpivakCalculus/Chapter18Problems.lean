@@ -267,8 +267,24 @@ theorem problem1_iv (x : ℝ) :
   simp only [Function.comp_def] at h
   convert h using 1
 
-/-- Problem 1(v): the derivative of `sin(x^{sin(x^{sin x})})` for `x > 0`. -/
-theorem problem1_v {x : ℝ} (hx : 0 < x) :
+/-- Problem 1(v): `f(x) = sin x^{sin x^{sin x}}`, which (by Spivak's convention `a^{b^c} = a^{(b^c)}`
+and his answer on p. 636) means `(sin x)^{((sin x)^{sin x})}`; wherever `sin x > 0`,
+`f'(x) = f(x) [(sin x)^{sin x} (cos x log(sin x) + sin x cos x / sin x) log(sin x) +
+(sin x)^{sin x} cos x / sin x]`. -/
+theorem problem1_v {x : ℝ} (hx : 0 < Real.sin x) :
+    HasDerivAtPoint (fun x => Real.sin x ^ (Real.sin x ^ Real.sin x)) x
+      (Real.sin x ^ (Real.sin x ^ Real.sin x) *
+        (Real.sin x ^ Real.sin x * (Real.cos x * Real.log (Real.sin x) +
+            Real.sin x * Real.cos x / Real.sin x) * Real.log (Real.sin x) +
+          Real.sin x ^ Real.sin x * Real.cos x / Real.sin x)) := by
+  apply Bridge.of_hasDerivAt
+  have hu := p1_rpow (Real.hasDerivAt_sin x) (Real.hasDerivAt_sin x) hx
+  exact p1_rpow (Real.hasDerivAt_sin x) hu hx
+
+/-- Problem 1(v), an alternative (not Spivak's) reading `sin(x^{sin(x^{sin x})})`, for `x > 0`.
+(Kept from an earlier OCR-based reading; Spivak's answer shows the intended function is
+`(sin x)^{(sin x)^{sin x}}`, `problem1_v`.) -/
+theorem problem1_v_sin_reading {x : ℝ} (hx : 0 < x) :
     HasDerivAtPoint (fun x => Real.sin (x ^ Real.sin (x ^ Real.sin x))) x
       (Real.cos (x ^ Real.sin (x ^ Real.sin x)) *
         (x ^ Real.sin (x ^ Real.sin x) *
@@ -301,16 +317,16 @@ theorem problem1_vii (x : ℝ) (hx : Real.sin x ≠ 0) : 1 < |x / Real.sin x| :=
   rw [abs_div, one_lt_div (abs_pos.mpr hx)]
   exact this
 
-/-- Problem 1(viii): the derivative of `(log(3 + e⁴))^{e^{4x}} + (arcsin x)^{log 3}` on `(0, 1)`. -/
+/-- Problem 1(viii): `f(x) = (log(3 + e⁴)) e^{4x} + (arcsin x)^{log 3}` — the first term is the
+constant `log(3 + e⁴)` *times* `e^{4x}` (as printed; not a power). On `(0, 1)`,
+`f'(x) = 4 log(3 + e⁴) e^{4x} + log 3 · (arcsin x)^{log 3 - 1}/√(1 - x²)`. -/
 theorem problem1_viii {x : ℝ} (hx0 : 0 < x) (hx1 : x < 1) :
-    HasDerivAtPoint (fun x => Real.log (3 + Real.exp 4) ^ Real.exp (4 * x) +
+    HasDerivAtPoint (fun x => Real.log (3 + Real.exp 4) * Real.exp (4 * x) +
         Real.arcsin x ^ Real.log 3) x
-      (Real.log (3 + Real.exp 4) ^ Real.exp (4 * x) * (4 * Real.exp (4 * x)) *
-          Real.log (Real.log (3 + Real.exp 4)) +
+      (Real.log (3 + Real.exp 4) * (4 * Real.exp (4 * x)) +
         Real.log 3 * Real.arcsin x ^ (Real.log 3 - 1) / Real.sqrt (1 - x ^ 2)) := by
   apply Bridge.of_hasDerivAt
-  have hL : 0 < Real.log (3 + Real.exp 4) := Real.log_pos (by linarith [Real.exp_pos 4])
-  have h1 := ((hasDerivAt_id' x).const_mul 4).exp.const_rpow hL
+  have h1 := ((hasDerivAt_id' x).const_mul 4).exp.const_mul (Real.log (3 + Real.exp 4))
   have ha : 0 < Real.arcsin x := Real.arcsin_pos.mpr hx0
   have h2 := (Real.hasDerivAt_arcsin (by linarith) hx1.ne).rpow_const (p := Real.log 3)
     (Or.inl ha.ne')
@@ -334,7 +350,7 @@ theorem problem1_x {x : ℝ} (hx : 0 < x) :
   refine (p1_rpow (hasDerivAt_id' x) (hasDerivAt_id' x) hx).congr_deriv ?_
   field_simp
 
-/-- Problem 1(x), read as `x^{(xˣ)}` (the OCR is ambiguous):
+/-- Problem 1(x) is printed as `f(x) = xˣ` (`problem1_x`); this is the extra variant `x^{(xˣ)}`:
 `(x^{xˣ})' = x^{xˣ} (xˣ (log x + 1) log x + xˣ / x)` for `x > 0`. -/
 theorem problem1_x' {x : ℝ} (hx : 0 < x) :
     HasDerivAtPoint (fun x => x ^ (x ^ x)) x
@@ -2040,10 +2056,9 @@ theorem problem24_ii {f : ℝ → ℝ} (hf : Chapter14.Cont f) :
     rw [p24_ftc2 (by fun_prop) hG]
     simp
 
-/-- **Problem 25** (reading: given a differentiable `f`, find all continuous `g` with
-`∫₀^{f(x)} g = g(f(x)) - 1`). The OCR shows the integrand as "fg", but with the upper limit
-`f(x)` and right side `g(f(x)) - 1` the only dimensionally sensible reading is `∫₀^{f(x)} g`
-(an alternative reading, `∫₀ˣ f g = g(x) - 1`, is `problem25_alt`).
+/-- **Problem 25**, variant with integrand `g` (the book prints the integrand as the product
+`f g`, which is `problem25_printed`): given a differentiable `f`, find all continuous `g` with
+`∫₀^{f(x)} g = g(f(x)) - 1` (another variant, `∫₀ˣ f g = g(x) - 1`, is `problem25_alt`).
 Answer: if `f` takes the value `0` somewhere, the condition holds iff `g(y) = e^y` for every `y`
 in the range of `f` (values of `g` off the range are arbitrary).
 Proof: `h(y) = 1 + ∫₀ʸ g` has `h' = g`; on the range, `g = h`, so `x ↦ h(f(x)) e^{-f(x)}`
@@ -2143,6 +2158,64 @@ theorem problem25_alt {f g : ℝ → ℝ} (hf : Chapter14.Cont f) (hg : Chapter1
     have := Chapter11.const_of_deriv_zero hL x 0
     simp only [integral_self, Real.exp_zero] at this
     rw [h x]; linarith
+
+/-- **Problem 25, as printed** (p. 353): given a differentiable `f`, find all continuous `g`
+with `∫₀^{f(x)} f g = g(f(x)) - 1` (the integrand really is the product `f·g`).
+Answer: if `f` takes the value `0` somewhere, the condition holds iff
+`g(y) = e^{∫₀ʸ f}` for every `y` in the range of `f` (values of `g` off the range are
+arbitrary). Proof: `H(y) = 1 + ∫₀ʸ f g` has `H' = f g`; on the range `g = H`, so
+`x ↦ H(f(x)) e^{-∫₀^{f(x)} f}` has derivative `0`, hence is `H(0) = 1`. -/
+theorem problem25_printed {f f' g : ℝ → ℝ} (hf : ∀ x, HasDerivAtPoint f x (f' x))
+    (hg : Chapter14.Cont g) (hz : ∃ x0, f x0 = 0) :
+    (∀ x, integral (fun t => f t * g t) 0 (f x) = g (f x) - 1) ↔
+      ∀ x, g (f x) = Real.exp (integral f 0 (f x)) := by
+  obtain ⟨x0, hx0⟩ := hz
+  have hfd : ∀ x, HasDerivAt f (f' x) x := fun x => Bridge.to_hasDerivAt (hf x)
+  have hfc : Continuous f := continuous_iff_continuousAt.mpr fun x => (hfd x).continuousAt
+  have hfC : Chapter14.Cont f := fun x => Bridge.of_continuousAt hfc.continuousAt
+  have hfg : Chapter14.Cont (fun t => f t * g t) := fun x =>
+    Bridge.of_continuousAt (hfc.continuousAt.mul (Bridge.to_continuousAt (hg x)))
+  have hF : ∀ y, HasDerivAt (fun y => integral f 0 y) (f y) y := fun y =>
+    Bridge.to_hasDerivAt (ftc_global hfC 0 y)
+  have hH : ∀ y, HasDerivAt (fun y => 1 + integral (fun t => f t * g t) 0 y) (f y * g y) y :=
+    fun y => (Bridge.to_hasDerivAt (ftc_global hfg 0 y)).const_add 1
+  constructor
+  · intro h
+    have hK : ∀ x, HasDerivAtPoint (fun x => (1 + integral (fun t => f t * g t) 0 (f x)) *
+        Real.exp (-integral f 0 (f x))) x 0 := by
+      intro x
+      have h1 := (hH (f x)).comp x (hfd x)
+      have h2 := ((hF (f x)).comp x (hfd x)).neg.exp
+      have h3 := h1.mul h2
+      apply Bridge.of_hasDerivAt
+      refine h3.congr_deriv ?_
+      simp only [Function.comp, Pi.neg_apply]
+      rw [h x]; ring
+    intro x
+    have hk := Chapter11.const_of_deriv_zero hK x x0
+    simp only [hx0, integral_self, add_zero, neg_zero, Real.exp_zero, mul_one] at hk
+    have he : 1 + integral (fun t => f t * g t) 0 (f x) = Real.exp (integral f 0 (f x)) := by
+      calc 1 + integral (fun t => f t * g t) 0 (f x)
+          = ((1 + integral (fun t => f t * g t) 0 (f x)) * Real.exp (-integral f 0 (f x))) *
+              Real.exp (integral f 0 (f x)) := by
+            rw [mul_assoc, ← Real.exp_add, neg_add_cancel, Real.exp_zero, mul_one]
+        _ = Real.exp (integral f 0 (f x)) := by rw [hk, one_mul]
+    linarith [h x]
+  · intro h x
+    have hon : ∀ y ∈ uIcc 0 (f x), f y * g y = f y * Real.exp (integral f 0 y) := by
+      intro y hy
+      rw [← hx0] at hy
+      obtain ⟨z, _, rfl⟩ := intermediate_value_uIcc hfc.continuousOn hy
+      rw [h z]
+    have hFc : Continuous (fun y => integral f 0 y) :=
+      continuous_iff_continuousAt.mpr fun y => (hF y).continuousAt
+    rw [integral_congr_uIcc hon,
+      p24_ftc2 (f := fun y => f y * Real.exp (integral f 0 y))
+        (F := fun y => Real.exp (integral f 0 y))
+        (show Continuous (fun y => f y * Real.exp (integral f 0 y)) from
+          hfc.mul (Real.continuous_exp.comp hFc))
+        (fun y => ((hF y).exp).congr_deriv (by ring)),
+      integral_self, Real.exp_zero, h x]
 
 /-- **Problem 26.** The functions with `f'(t) = f(t) + ∫₀¹ f` for all `t` are exactly
 `f(t) = C (eᵗ - (e - 1)/2)`. -/
@@ -3171,6 +3244,24 @@ theorem problem32_d_sandwich (n : ℕ) (hn : 1 ≤ n) (x : ℝ) (hx1 : (n : ℝ)
           apply pow_le_pow_left₀ (by positivity)
           have := one_div_le_one_div_of_le (by linarith) hx1
           linarith
+
+/-- **Problem 32 (d), the sandwich exactly as printed** (p. 354): if `n ≥ 1` and
+`n ≤ x ≤ n + 1`, then `(1 + 1/(n+1))^n ≤ (1 + 1/x)^x ≤ (1 + 1/(n+1))^{n+1}`. The printed upper
+bound is sharper than the classical `(1 + 1/n)^{n+1}` of `problem32_d_sandwich`; it holds
+because `(1 + 1/x)^x` is increasing (Problem 17, `problem17_mono`). -/
+theorem problem32_d_sandwich_printed (n : ℕ) (hn : 1 ≤ n) (x : ℝ) (hx1 : (n : ℝ) ≤ x)
+    (hx2 : x ≤ n + 1) :
+    (1 + 1 / ((n : ℝ) + 1)) ^ n ≤ (1 + 1 / x) ^ x ∧
+      (1 + 1 / x) ^ x ≤ (1 + 1 / ((n : ℝ) + 1)) ^ (n + 1) := by
+  refine ⟨(problem32_d_sandwich n hn x hx1 hx2).1, ?_⟩
+  have hn' : (1 : ℝ) ≤ n := by exact_mod_cast hn
+  have hx0 : 0 < x := by linarith
+  have hmono : (1 + 1 / x) ^ x ≤ (1 + 1 / ((n : ℝ) + 1)) ^ ((n : ℝ) + 1) :=
+    problem17_mono.monotoneOn (show x ∈ Ioi (0:ℝ) from hx0)
+      (show (n : ℝ) + 1 ∈ Ioi (0:ℝ) from by simp only [mem_Ioi]; positivity) hx2
+  calc (1 + 1 / x) ^ x ≤ (1 + 1 / ((n : ℝ) + 1)) ^ ((n : ℝ) + 1) := hmono
+    _ = (1 + 1 / ((n : ℝ) + 1)) ^ (((n + 1 : ℕ)) : ℝ) := by push_cast; ring_nf
+    _ = (1 + 1 / ((n : ℝ) + 1)) ^ (n + 1) := Real.rpow_natCast _ _
 
 /-- **Problem 32 (d).** `lim_{x→∞} (1 + 1/x)^x = e`. -/
 theorem problem32_d_atTop : ApproachesAtTop (fun x : ℝ => (1 + 1 / x) ^ x) p32_e := by
@@ -4525,7 +4616,7 @@ theorem p46_printed_g {f : ℝ → ℝ} (hf : ∀ x, HasDerivAtPoint f x (f x)) 
 
 /-- **Problem 46 (a).** If `f' = f` and `f(x₀) ≠ 0`, then `f(x) ≠ 0` for every `x`: the function
 `g(x) = f(x₀ + x) f(x₀ − x)` has `g' = 0`, so `g(x) = g(0) = f(x₀)² ≠ 0`.
-**Correction to Spivak:** the text (as printed/extracted) has `g(x) = f(x₀ + x) f(x − x₀)`;
+**Correction to Spivak:** the book prints the hint `g(x) = f(x₀ + x) f(x − x₀)` (checked on p. 357);
 that function satisfies `g' = 2g` (`p46_printed_g`), so the intended function is
 `g(x) = f(x₀ + x) f(x₀ − x)`. -/
 theorem problem46_a {f : ℝ → ℝ} (hf : ∀ x, HasDerivAtPoint f x (f x)) {x0 : ℝ}
@@ -5002,6 +5093,27 @@ theorem p47_e_i_1 :
   push_cast
   linarith
 
+/-- (e)(i), step 1 as printed: `x + e^{-5x} ≻ log 4x` (the book's `log 4x` is `log(4x)`). -/
+theorem p47_e_i_1_printed :
+    p47_GrowsFaster (fun x => x + Real.exp (-5 * x)) (fun x => Real.log (4 * x)) := by
+  refine p47_of_logDiff (h := fun x => (Real.log x - 1 * Real.log (Real.log x)) + -Real.log 2)
+    (tendsto_atTop_add_const_right _ _ ((p47_sub_log 1).comp Real.tendsto_log_atTop)) ?_
+  filter_upwards [eventually_gt_atTop 4] with x hx
+  have hl4 : Real.log 4 < Real.log x := Real.log_lt_log (by norm_num) hx
+  have hl4pos : 0 < Real.log 4 := Real.log_pos (by norm_num)
+  have hl : 0 < Real.log x := by linarith
+  have he := Real.exp_pos (-5 * x)
+  have h4x : Real.log (4 * x) = Real.log 4 + Real.log x :=
+    Real.log_mul (by norm_num) (by linarith)
+  have hpos : 0 < Real.log (4 * x) := by rw [h4x]; linarith
+  refine ⟨by linarith, hpos, ?_⟩
+  have h1 : Real.log x ≤ Real.log (x + Real.exp (-5 * x)) :=
+    Real.log_le_log (by linarith) (by linarith)
+  have h2 : Real.log (Real.log (4 * x)) ≤ Real.log (2 * Real.log x) :=
+    Real.log_le_log hpos (by rw [h4x]; linarith)
+  rw [Real.log_mul (by norm_num) hl.ne'] at h2
+  linarith
+
 /-- (e)(i), step 2: `x³ ≻ x + e^{-5x}`. -/
 theorem p47_e_i_2 :
     p47_GrowsFaster (fun x => x ^ 3) (fun x => x + Real.exp (-5 * x)) := by
@@ -5094,19 +5206,20 @@ theorem p47_e_i_7 :
   rw [Real.log_rpow hl, Real.log_rpow hx0]
   refine le_of_eq ?_; beta_reduce; (try simp only [Function.comp_apply, id_eq]); ring
 
-/-- **Problem 47(e)(i).** The functions `x³, eˣ, x³ + log(x³), (log x)⁴, (log x)ˣ, xˣ,
-x + e^{-5x}, x³ log x` in increasing order of growth:
-`(log x)⁴ ≺ x + e^{-5x} ≺ x³ ∼ x³ + log(x³) ≺ x³ log x ≺ eˣ ≺ (log x)ˣ ≺ xˣ`.
-(Reading of the OCR: `log⁴x` is `(log x)⁴`.) Each `a ≺ b` is stated as `b ≻ a`. -/
+/-- **Problem 47(e)(i).** The functions `x³, eˣ, x³ + log(x³), log 4x, (log x)ˣ, xˣ,
+x + e^{-5x}, x³ log x` (as printed, p. 358; `log 4x` is `log(4x)`) in increasing order of growth:
+`log 4x ≺ x + e^{-5x} ≺ x³ ∼ x³ + log(x³) ≺ x³ log x ≺ eˣ ≺ (log x)ˣ ≺ xˣ`.
+Each `a ≺ b` is stated as `b ≻ a`. (An earlier OCR-based reading had `(log x)⁴` in place of
+`log 4x`; that comparison is `p47_e_i_1`.) -/
 theorem problem47_e_i :
-    p47_GrowsFaster (fun x => x + Real.exp (-5 * x)) (fun x => Real.log x ^ 4) ∧
+    p47_GrowsFaster (fun x => x + Real.exp (-5 * x)) (fun x => Real.log (4 * x)) ∧
     p47_GrowsFaster (fun x => x ^ 3) (fun x => x + Real.exp (-5 * x)) ∧
     p47_SameRate (fun x => x ^ 3 + Real.log (x ^ 3)) (fun x => x ^ 3) ∧
     p47_GrowsFaster (fun x => x ^ 3 * Real.log x) (fun x => x ^ 3 + Real.log (x ^ 3)) ∧
     p47_GrowsFaster (fun x => Real.exp x) (fun x => x ^ 3 * Real.log x) ∧
     p47_GrowsFaster (fun x => Real.log x ^ x) (fun x => Real.exp x) ∧
     p47_GrowsFaster (fun x => x ^ x) (fun x => Real.log x ^ x) :=
-  ⟨p47_e_i_1, p47_e_i_2, p47_e_i_3, p47_e_i_4, p47_e_i_5, p47_e_i_6, p47_e_i_7⟩
+  ⟨p47_e_i_1_printed, p47_e_i_2, p47_e_i_3, p47_e_i_4, p47_e_i_5, p47_e_i_6, p47_e_i_7⟩
 
 /-- (e)(ii), step 1: `log(xˣ) ∼ x log x` (they are equal for `x > 0`). -/
 theorem p47_e_ii_1 :
@@ -5175,10 +5288,9 @@ theorem p47_e_ii_7 :
   rw [Real.log_rpow hx0, Real.log_exp]
   refine le_of_eq ?_; beta_reduce; (try simp only [Function.comp_apply, id_eq]); ring
 
-/-- **Problem 47(e)(ii).** The functions `x (log x)², e^{5x}, log(xˣ), e^{x²}, xˣ,
-x^{log x}, (log x)ˣ` (the OCR is garbled: we read the two items printed as `x log² x` and
-`x log x` as `x (log x)²` and `x^{log x}`; we also include `x log x`, which equals
-`log(xˣ)`), in increasing order of growth:
+/-- **Problem 47(e)(ii).** The functions `x log² x = x (log x)², e^{5x}, log(xˣ), e^{x²}, xˣ,
+x^{log x}, (log x)ˣ` (as printed, p. 358; we also include `x log x`, which equals `log(xˣ)`),
+in increasing order of growth:
 `x log x ∼ log(xˣ) ≺ x (log x)² ≺ x^{log x} ≺ e^{5x} ≺ (log x)ˣ ≺ xˣ ≺ e^{x²}`. -/
 theorem problem47_e_ii :
     p47_SameRate (fun x => Real.log (x ^ x)) (fun x => x * Real.log x) ∧

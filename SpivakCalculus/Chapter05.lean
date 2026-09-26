@@ -688,10 +688,11 @@ theorem problem38_b : ApproachesInfinityAbove (fun x => 1 / x) 0 := by
 
 Spivak's "simpler proof" that `x² → a²` takes
 `δ = min(√(a²+ε) − a, a − √(a²−ε))`, and then claims `|x−a| < δ` implies
-`√(a²−ε) < x < √(a²+ε)`.  That implication is exactly what fails: the two
-endpoints are at *different* distances from `a`, and the `min` only controls
-one side at a time when `a` is not the midpoint.  The correct statement is the
-one-sided bound below, which is all that the `min` gives. -/
+`√(a²−ε) < x < √(a²+ε)`, hence `|x² − a²| < ε`.  These implications are all
+valid (below, and `problem41_steps_valid` in `Chapter05Audit.lean`).  The fallacy is that
+the argument uses the existence of the square roots `√(a² ± ε)`, which is proved
+only in Chapter 7 (Theorem 7-8), from the Intermediate Value Theorem applied to the
+continuous function `x²` — that is, from the very limit being proved. -/
 theorem problem41 {a ε : ℝ} (ha : 0 < a) (hε : 0 < ε) (hεa : ε < a ^ 2) {x : ℝ}
     (hx : |x - a| < min (Real.sqrt (a ^ 2 + ε) - a) (a - Real.sqrt (a ^ 2 - ε))) :
     Real.sqrt (a ^ 2 - ε) < x ∧ x < Real.sqrt (a ^ 2 + ε) := by

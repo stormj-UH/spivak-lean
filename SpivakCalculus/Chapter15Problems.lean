@@ -2378,7 +2378,12 @@ theorem cosA_eq : cosA = cos := by
     field_simp
 
 /-- Problem 29(c): `cos'(x) = -tan x cos x` (for `x` not of the form `kπ + π/2`) and
-`cos'' = -cos` everywhere. -/
+`cos'' = -cos` everywhere.
+
+**Correction to Spivak:** the book (3rd ed., p. 318) defines `cos x = 1/√(1 + tan² x)` for
+all `x` not of the form `kπ ± π/2`; taken literally that is `|cos x|`, which is not
+differentiable at the points `kπ + π/2`, so `cos'' = -cos` would fail there. We use the
+intended definition `cosA x = (-1)ᵏ/√(1 + tan² x)` on `(kπ - π/2, kπ + π/2)` (see `cosA`). -/
 theorem problem29_c :
     (∀ x, (¬ ∃ k : ℤ, x = k * π + π / 2) → HasDerivAtPoint cosA x (-tanA x * cosA x)) ∧
     ∃ cosA' : ℝ → ℝ, (∀ x, HasDerivAtPoint cosA x (cosA' x)) ∧ ∀ x, HasDerivAtPoint cosA' x (-cosA x) := by
@@ -2611,7 +2616,11 @@ theorem cont_of_all' {f f' : ℝ → ℝ} (h : ∀ x, HasDerivAtPoint f x (f' x)
 
 /-- Problem 32(b): if moreover `g₁ < g₂` (on `(a, b)`; `≤` on `[a, b]`) and `φ₁, φ₂ > 0`
 on `(a, b)`, then `∫ₐᵇ (φ₁''φ₂ - φ₂''φ₁) > 0`, and so
-`[φ₁'(b)φ₂(b) - φ₁'(a)φ₂(a)] - [φ₁(b)φ₂'(b) - φ₁(a)φ₂'(a)] > 0`. -/
+`[φ₁'(b)φ₂(b) - φ₁'(a)φ₂(a)] - [φ₁(b)φ₂'(b) - φ₁(a)φ₂'(a)] > 0`.
+
+**Correction to Spivak:** the book (3rd ed., p. 319) prints a `+` between the two brackets;
+since `(φ₁'φ₂ - φ₁φ₂')' = φ₁''φ₂ - φ₂''φ₁`, the correct sign is `-` (checked against the page
+image, not an OCR artifact). -/
 theorem problem32_b (hg₁ : Continuous g₁) (hg₂ : Continuous g₂) {a b : ℝ} (hab : a < b)
     (hle : ∀ x ∈ Icc a b, g₁ x ≤ g₂ x) (hlt : ∀ x ∈ Ioo a b, g₁ x < g₂ x)
     (hp₁ : ∀ x ∈ Ioo a b, 0 < φ₁ x) (hp₂ : ∀ x ∈ Ioo a b, 0 < φ₂ x) :

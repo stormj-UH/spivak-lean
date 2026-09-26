@@ -136,8 +136,9 @@ theorem problem2_ii :
     linear_combination 16 * h3
   exact ⟨e, algebraic_of_quartic (-16) 16 (by push_cast; linarith)⟩
 
-/-- Problem 2 (the other possible reading of the garbled second number,
-`√2 · √(1 + √3) = √(2(1 + √3))`): it satisfies `x⁴ - 4x² - 8 = 0`. -/
+/-- An extra: `√2 · √(1 + √3) = √(2(1 + √3))` satisfies `x⁴ - 4x² - 8 = 0`.  (The printed
+Problem 2 is `√2(1 + √3)`, which is `problem2_ii`; this variant was added when the OCR text was
+ambiguous.) -/
 theorem problem2_ii' :
     (√2 * √(1 + √3)) ^ 4 - 4 * (√2 * √(1 + √3)) ^ 2 - 8 = 0 ∧ Algebraic (√2 * √(1 + √3)) := by
   have h2 : √2 ^ 2 = 2 := Real.sq_sqrt (by norm_num)

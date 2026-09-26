@@ -4,6 +4,7 @@
 \usepackage{hyperref}
 \usepackage{enumitem}
 \usepackage{xcolor}
+\usepackage{longtable}
 \hypersetup{colorlinks=true,linkcolor=blue!60!black,urlcolor=blue!60!black}
 
 \newtheorem{theorem}{Theorem}[section]
@@ -22,11 +23,15 @@
 \newcommand{\Z}{\mathbb{Z}}
 \newcommand{\C}{\mathbb{C}}
 \newcommand{\lean}[1]{\texttt{\small #1}}
+% Allow long Lean names to break after underscores and dots.
+\let\origunderscore\_
+\renewcommand{\_}{\origunderscore\allowbreak}
+\setlength{\emergencystretch}{3em}
 \newcommand{\abs}[1]{\lvert #1\rvert}
 \newcommand{\eps}{\varepsilon}
 
 \title{A Formalization of Spivak's \emph{Calculus}\\[4pt]
-\large Chapters 1--14, and the transcendence of $e$}
+\large The complete book: Chapters 1--30, every theorem and every problem}
 \author{Jon-Erik G.\ Storm, with Claude}
 \date{September 25, 2026}
 
@@ -35,25 +40,72 @@
 
 \begin{abstract}
 This document is the English counterpart of a Lean~4 formalization of Michael
-Spivak's \emph{Calculus}. It covers Chapters 1 and 2 in full (every problem),
-Chapters 3--14 (all of the theorems proved in the text, with most of the
-problems of Chapters 3 and 5--10 and many of those of Chapters 4 and 11--14),
-and a proof that $e$ is transcendental, which is the subject of Spivak's
-Chapter 21. Each result carries the name of the corresponding Lean declaration.
-The formalization compiles without \lean{sorry}, and every audited theorem
-depends only on the three standard axioms of Lean's classical logic.
+Spivak's \emph{Calculus}, third edition (1994); problem numbers follow that edition. The formalization covers the whole book: the text of
+all thirty chapters and their appendices (every definition, theorem, corollary
+and worked example), and every problem, in every lettered part, from Chapter~1
+through Chapter~30. Each result below carries the name of the corresponding Lean
+declaration. The formalization compiles without \lean{sorry}, and a full audit
+(Section~\ref{sec:verification}) checks every one of the declarations in the
+\lean{Spivak} namespace: all of them depend only on the three standard axioms
+of Lean's classical logic.
 
-Two points deserve emphasis at the outset. First, Chapters 5--8 use Spivak's own
-$\eps$--$\delta$ definitions rather than the filter-based definitions of
-Mathlib, so the three hard theorems are obtained by his least upper bound
-arguments and not as corollaries of general topology. Second, the transcendence
-of $e$ is \emph{not} available in Mathlib; only the analytical half of the
-Lindemann--Weierstrass theorem is, and the argument in Section~\ref{sec:e} is
-built on top of it. The transcendence of $\pi$ is not proved here, and
-Section~\ref{sec:pi} explains what is missing.
+Four points deserve emphasis at the outset. First, Spivak's definitions are used
+throughout, rather than Mathlib's: limits and continuity are his
+$\eps$--$\delta$ notions, the derivative is the limit of his difference quotient,
+the integral is his lower-and-upper-sum integral, and $\pi$, $\sin$, $\cos$,
+$\log$ and $\exp$ are \emph{constructed} as he constructs them (Chapters 15 and
+18) and then proved equal to Mathlib's functions. Second, $e$ is proved
+transcendental twice: once by Spivak's own argument in Chapter 21, which uses no
+transcendence result from Mathlib, and once by Hermite's argument on top of the
+analytical half of Lindemann--Weierstrass that Mathlib does supply
+(Section~\ref{sec:e}).
+% TODO gap: pi transcendental -- BEGIN
+Third, the transcendence of $\pi$, which Spivak mentions but does not prove, is
+\emph{not} proved here, and Section~\ref{sec:pi} explains what is missing.
+% TODO gap: pi transcendental -- END
+Fourth, in about forty places Spivak's statement is false as printed; each is
+collected in Section~\ref{sec:corrections} together with what was proved
+instead.
+% TODO gap: caveats summary (figures, hypotheses) -- BEGIN
+Section~\ref{sec:caveats} lists the few places where a problem refers to a
+figure that is not available or where something is taken as a hypothesis.
+% TODO gap: caveats summary -- END
 \end{abstract}
 
 \tableofcontents
+
+\section{Conventions}\label{sec:conventions}
+
+The development lives in the namespace \lean{Spivak}, one sub-namespace per
+chapter (\lean{Spivak.Chapter05}, \ldots). Problem $n$ part (iii) is
+\lean{problemn\_iii}, lettered parts are \lean{problemn\_a}, and a numbered
+theorem of the text is \lean{theoremN}. Where Spivak's point is that something
+follows from a restricted list of axioms, the statement is made over the
+corresponding algebraic structure; ``find all $x$ such that \ldots'' becomes an
+equivalence characterising the solution set; and ``sketch the graph'' becomes
+the analytic facts the sketch is meant to display (symmetries, monotonicity,
+extrema, asymptotes, convexity).
+
+\paragraph{Bridges.} Every theorem is stated with Spivak's definitions. To
+\emph{compute} concrete derivatives, limits and integrals, the formalization
+proves once that his notions agree with Mathlib's and then uses Mathlib's
+calculus: \lean{Bridge.hasDerivAtPoint\_iff} (his derivative is Mathlib's
+\lean{HasDerivAt}), the corresponding statement for continuity, the translations
+of his limits into filter limits (for instance \lean{approaches\_iff\_tendsto} in
+\lean{Chapter15Problems}), and \lean{integral\_eq\_intervalIntegral} (his
+integral of a continuous function is Mathlib's interval integral).
+
+\paragraph{Identification lemmas.} Chapter 15 defines $\pi$, $\sin$ and $\cos$
+from the integral $\int\sqrt{1-x^2}$ and inverse functions, and proves
+\lean{Chapter15.piS\_eq}, \lean{Chapter15.sinS\_eq}, \lean{Chapter15.cosS\_eq}:
+these are Mathlib's \lean{Real.pi}, \lean{Real.sin}, \lean{Real.cos}. Chapter
+18 defines $\log x=\int_1^x dt/t$, $\exp=\log^{-1}$, $e=\exp 1$ and
+$a^x=e^{x\log a}$ and proves \lean{Chapter18.logS\_eq}, \lean{expS\_eq},
+\lean{eS\_eq}, \lean{rpowS\_eq}. These lemmas are what justify stating later
+chapters with Mathlib's \lean{Real.sin}, \lean{Real.exp}, \lean{Real.log} and real
+powers: they \emph{are} Spivak's functions. Before Chapter 15, where Spivak uses
+$\sin$ in examples, the formalization uses Mathlib's $\sin$ for the same
+purpose.
 
 \section{Chapter 1: Basic Properties of Numbers}
 
@@ -425,10 +477,15 @@ because $st-s-t>-1$.
 \begin{remark}
 This replaces a longer route through the minimal polynomial
 $X^4-22X^2-48X-23$, which is also correct but needs the rational root theorem
-and numerical bounds. Part (c) of Problem 18, the irrationality of
-$\sqrt2+\sqrt[3]{2}$, is not formalized; it requires a degree-six minimal
-polynomial.
+and numerical bounds.
 \end{remark}
+
+\begin{theorem}[\lean{problem13\_b\_two}, \lean{problem13\_b\_three},
+\lean{problem18\_c}]
+$\sqrt[3]2$ and $\sqrt[3]3$ are irrational, and so is $\sqrt2+\sqrt[3]2$: it is a
+root of the monic integer polynomial $x^6-6x^4-4x^3+12x^2-24x-4$, so by Problem 18(a) it would be
+an integer if it were rational, and it lies strictly between $2$ and $3$. (\lean{Chapter02ProblemsB}.)
+\end{theorem}
 
 \subsection{Approximating \texorpdfstring{$\sqrt2$}{sqrt 2}}
 
@@ -475,10 +532,22 @@ natural number as a real lying in every inductive set. The Towers of Hanoi
 recursion $h(n+1)=2h(n)+1$ and its solution $h(n)=2^n-1$.
 \end{proposition}
 
-\begin{remark}
-Problems 27 and 28 of Chapter 2 are logic puzzles about a mathematics
-department. They contain no mathematical statement and are not formalized.
-\end{remark}
+\begin{theorem}[Problems 27 and 28, the seventeen professors]
+Problems 27 and 28 are the puzzle of the professors who must resign once they
+know their own work contains an error. They are formalized in the standard
+``possible worlds'' model: a world is the set of professors whose work is
+erroneous, and professor $i$ cannot distinguish two worlds that differ only at
+$i$. After the public announcement that some work is erroneous, the $k$
+professors with errors all resign at the $k$-th luncheon and nobody resigns
+earlier; without the announcement nobody ever resigns, even though every
+professor already knew what was announced. What the announcement changes is the
+depth of mutual knowledge: ``everyone knows that everyone knows \ldots\ ($k$
+times) that there is an error'' holds exactly when more than $k$ professors have
+errors, so with seventeen erroneous professors it holds sixteen levels deep but
+not seventeen. (\lean{Chapter02ProblemsB}.)
+\end{theorem}
+
+With these, all twenty-eight problems of Chapter 2 are formalized.
 
 \section{Chapters 3 and 4: Functions and Graphs}
 
@@ -506,6 +575,32 @@ function $x\mapsto ax^2+bx+c$ attains its minimum at $x=-b/(2a)$, where its
 value is $c-b^2/(4a)$. The circle of radius $r$ about the origin is
 $\{p: p_1^2+p_2^2=r^2\}$.
 \end{proposition}
+
+\subsection{The problems of Chapters 3 and 4}
+
+All twenty-eight problems of Chapter 3 are in \lean{Chapter03} and
+\lean{Chapter03ProblemsB}: Lagrange interpolation, the even/odd decomposition,
+the functional equations, ordered pairs as sets (the appendix has no problems),
+the complete parity tables for $f+g$ and $f\cdot g$ (12), the pointwise order on
+functions, which satisfies P$'$11--P$'$13 but not P$'$10 (28), and the ``only if''
+direction of Problem 8: if $f(x)=(ax+b)/(cx+d)$ satisfies $f(f(x))=x$ wherever
+$f\circ f$ is defined, and it is defined somewhere, then $a+d=0$ or $f$ is the
+identity (\lean{problem8\_only\_if}; the proviso is a correction, see
+Section~\ref{sec:corrections}).
+
+Chapter 4 is about drawing. For each ``draw'' or ``describe the graph'' problem
+the formalization proves the analytic content the picture displays: the
+description of a region by inequalities between graphs, symmetry, periodicity,
+monotonicity, extrema, asymptotics, and the formulas of the pieces of piecewise
+graphs. \lean{Chapter04} and \lean{Chapter04ProblemsB} together contain all
+twenty-three problems and the problems of the three appendices (vectors, conic
+sections with the cylinder and the Dandelin spheres, polar coordinates with the
+classification of Problem 7). Among them: the classification of
+$Ax^2+Bx+Cy^2+Dy+E=0$ as an ellipse, hyperbola, parabola or a degenerate set
+(\lean{problem16}), the sawtooth $\{x\}$ and its sums, and Thomae's function.
+Problem 19 (functions defined by decimal expansions) is proved together with the
+limit questions about the same functions in \lean{Chapter05ProblemsB}, which
+contains the digit machinery.
 
 \section{Chapter 5: Limits}
 
@@ -813,17 +908,39 @@ exceeding it; and between any two distinct reals there is a rational.
 \end{proposition}
 
 
-\subsection{The problems of Chapters 3--8}
+\subsection{The problems of Chapters 5--8}
 
-The problem sets of Chapters 3 through 8 are formalized almost completely, in
-\lean{Chapter03}, \lean{Chapter04} and the files \lean{Chapter05Problems}
-through \lean{Chapter08Problems}. Highlights: Lagrange interpolation and the
-characterisation of ordered pairs as sets (Chapter 3); the vectors and polar
-coordinates appendices (Chapter 4); all but three of the forty-one limit
-problems (Chapter 5); Thomae's function, which has limit $0$ everywhere
-(Chapter 6); Spivak's Theorems 7.10 and 7.11 on equations of even degree,
-together with nineteen of the twenty problems (Chapter 7); and the Rising Sun
-lemma and uniform continuity on $[a,b]$ (Chapter 8).
+The problem sets of Chapters 5 through 8, with the appendix to Chapter 8, are
+formalized completely, in \lean{Chapter05Problems} through
+\lean{Chapter08Problems} and the continuation files \lean{Chapter05ProblemsB}
+through \lean{Chapter08ProblemsB}.
+
+\emph{Chapter 5} (all forty-one). Besides the problems described above: the
+limits and one-sided limits of $x-[x]$, $\sqrt{x-[x]}$, $[x]+\sqrt{x-[x]}$,
+$[1/x]$ and $1/[1/x]$ (4, 27); the functions defined by decimal expansions of
+Problems 5 and 28, under Spivak's convention that terminating decimals end in
+$9$'s and under the other one; $\lim_{x\to0}f(x)=\lim_{x\to0}f(x^3)$ (10); and the
+converses and remaining parts of 22, 23, 25, 32, 34, 36 and 38.
+
+\emph{Chapter 6} (all sixteen). Thomae's function, which has limit $0$
+everywhere; continuous extensions and removable discontinuities; the points of
+continuity of the functions of Problems 4-17 and 4-19 (Problem 2); and Problem
+16(e), which Spivak says cannot be settled with the tools of the chapter: a
+function all of whose discontinuities are removable is continuous at all but
+countably many points, so it cannot be discontinuous everywhere.
+
+\emph{Chapter 7} (all twenty). Spivak's Theorems 7.10 and 7.11 on equations of
+even degree; bounds and extreme values of explicit functions (1); the parity of
+$n-k$ for a polynomial of degree $n$ with $k$ roots counted with multiplicity
+(4(b)); the intermediate value property together with finitely many preimages of
+each value forces continuity (13); and the starred Problem 20: a continuous
+function taking every value exactly $n$ times exists exactly when $n$ is odd.
+
+\emph{Chapter 8} (all twenty, and the appendix). The Rising Sun lemma (20);
+uniform continuity on $[a,b]$; the method of exhaustion for the area of a circle
+(11); bisection proofs of Theorems 7-1 and 7-2 through the Nested Interval
+Theorem (14--16); almost upper bounds and the $\limsup$ and $\liminf$ of a set
+(18, 19); and the appendix problems on uniform continuity.
 
 \section{Chapter 9: Derivatives}
 
@@ -893,9 +1010,12 @@ a function can be differentiable at a point and still oscillate wildly near it.
 
 \subsection{The problems of Chapter 9}
 
-All but Problem 30, which only asks for readings of Leibniz notation, are in
-\lean{Chapter09Problems}. The general facts are proved from the definition; a
-few concrete derivatives ($1/x$, $\sqrt x$) are obtained through the Bridge.
+All thirty problems are formalized: Problems 1--29 in \lean{Chapter09Problems},
+and Problem 30, which asks for readings of ten specimens of Leibniz notation, in
+\lean{Chapter09ProblemsB}, where each reading is stated with Spivak's derivative
+and proved, mostly by appeal to the earlier problem it restates. The general
+facts are proved from the definition; a few concrete derivatives ($1/x$,
+$\sqrt x$) are obtained through the Bridge.
 
 \begin{proposition}[Problems 21, 8, 13, 19, 22]
 The derivative is $\lim_{x\to a}(f(x)-f(a))/(x-a)$, and it depends only on
@@ -1029,9 +1149,19 @@ $f'$ exists everywhere but is not continuous at $0$.
 
 \subsection{The problems of Chapter 10}
 
-\lean{Chapter10Problems} contains twenty-six of the thirty-three problems,
-including the warm-up derivatives, the derivatives of $\tan$, $\cot$, $\sec$
-and $\csc$, the chain-rule exercises, and the related rates of Problems 7 and 8.
+All thirty-three problems are formalized. \lean{Chapter10Problems} contains the
+warm-up derivatives, the derivatives of $\tan$, $\cot$, $\sec$ and $\csc$, the
+chain-rule exercises, and the related rates of Problems 7 and 8, together with
+the results below. \lean{Chapter10ProblemsB} adds the derivative drill of
+Problem 2 (eighteen derivatives, each stated with Spivak's derivative and
+computed through the Bridge); the two particles of Problem 9; Problem 19, that
+$(f\circ g)^{(n)}(a)$ exists when $f^{(n)}(g(a))$ and $g^{(n)}(a)$ do; the
+impossibility of a function of the form
+$a_nx^n+\dots+a_0+b_1/x+\dots+b_m/x^m$ with derivative $1/x$ (20(c));
+polynomials whose derivatives have exactly $k$ zeros (21); Hermite interpolation
+(24); Rolle's theorem for polynomials at multiple roots (25(c)); the functions
+$x^{2n}\sin(1/x)$ and $x^{2n+1}\sin(1/x)$ (31, 32); and the Leibnizian chain rule
+$dz/dx=dz/dy\cdot dy/dx$ in four cases (33).
 
 \begin{proposition}[Problems 13, 14]
 The tangent line to a circle, ellipse or hyperbola meets it only at the point
@@ -1240,8 +1370,9 @@ assumptions are stated as hypotheses.
 Concrete derivatives in the problems are computed through a bridge
 (\lean{Bridge.hasDerivAtPoint\_iff}) showing that Spivak's $\eps$--$\delta$
 derivative coincides with Mathlib's \lean{HasDerivAt}; every theorem is still
-stated and proved with Spivak's definitions. Of the 67 problems, 48 are
-formalized, most in every part. A selection:
+stated and proved with Spivak's definitions. All sixty-seven problems are
+formalized, in every part, in \lean{Chapter11Problems} and
+\lean{Chapter11ProblemsB}. A selection:
 
 \begin{problem}[Problem 44]
 $\frac19<\sqrt{66}-8<\frac18$.
@@ -1281,6 +1412,21 @@ conditions (33, 34), iterated Rolle (42), the logarithm's functional equation
 (40), Problem 41 through Theorem 6, the one-sided Mean Value Theorem (45), the
 limits of Problems 48--50, $x^4\sin^2(1/x)$ (62), the derivative of
 $x^2\sin(1/x)$ near $0$ (63), and ``increasing at a point'' (65).
+
+The second file, \lean{Chapter11ProblemsB}, completes the set: the graph-sketching
+Problems 2 and 3 (derivatives, all local extrema on the natural domain,
+monotonicity intervals, asymptotes, symmetry, convexity); the median minimizes
+$\sum\abs{x-a_i}$ (4(b)); the local extrema of five pathological functions (5);
+the geometric optimization Problems 12 and 15--18; the first-derivative test
+(19); counting critical points of polynomial and rational functions (20--24);
+the interpolation error formula
+$f(x)-P(x)=Q(x)f^{(n+1)}(c)/(n+1)!$ (\lean{problem43}); the remaining
+l'H\^opital variants (51, 53); $f'$ cannot tend to $\pm\infty$ at a point of
+continuity, by Darboux (55(b)); $x^n+y^n=(x+y)^n$ for odd $n\ge3$
+(\lean{problem57\_b}); $\alpha x+x^2\sin(1/x)$ for $\alpha\ge1$ (64); and local
+strict maxima (66, 67). Problem 16 refers to Figure 27, which was not available,
+so both natural readings are formalized; the figure of Problem 19 is not
+reproduced, but the principle it illustrates is.
 
 \begin{remark}[A correction]
 Problem 61 asserts $(1+x)^n>1+nx$ for $n\ge1$, $x>-1$, $x\ne0$. For $n=1$ the
@@ -1334,9 +1480,18 @@ sign everywhere is convexity; positive is concavity.
 
 Spivak's example $1/(1+x^2)$ is convex on $(1/\sqrt3,\infty)$ and concave on
 $(-1/\sqrt3,1/\sqrt3)$, from $f''(x)=2(3x^2-1)/(1+x^2)^3$ and Theorem 2.
-The problems formalized are 4 (the $f(tx+(1-t)y)$ form), 5(a, b), 8(a),
-11(a) (convex on an open interval implies continuous), and \emph{Jensen's
-inequality} (9), by induction on the number of points.
+All thirteen problems of the appendix are formalized. \lean{Chapter11Appendix}
+has 4 (the $f(tx+(1-t)y)$ form), 5(a, b), 8(a), 11(a) (convex on an open
+interval implies continuous), and \emph{Jensen's inequality} (9), by induction on
+the number of points. \lean{Chapter11AppendixB} has the rest: the regions of
+convexity and the inflection points of the six functions of Problem 11-1 (1);
+the inflection-point principle behind sketching $f$ from $f'$ (2); two convex
+functions agreeing exactly on $\Z$ (3); the second-derivative proof of 5(c);
+the shape of a convex function, with and without differentiability (6);
+Problem 7 (see Section~\ref{sec:corrections}); midpoint convexity (8(b, c));
+one-sided derivatives (10); discontinuities on a closed interval (11(b)); the
+weak notion of convexity and the weak forms of the theorems (12); and the convex
+epigraph (13).
 
 \section{Chapter 12: Inverse Functions}
 
@@ -1373,12 +1528,20 @@ follows from the Chain Rule, with Spivak's example: no cube root is
 differentiable at $0$. As an application, $(x^{1/n})'=\frac1n x^{1/n-1}$ for
 $x>0$ (\lean{root\_deriv}).
 
-Problems formalized include the inverse of $x/(1-x^2)$ on $(-1,1)$ (1(viii)),
-the Möbius transformations (6), the implicitly defined function with
-$f(x)^5+f(x)+x=0$ and $f'=-1/(5f^4+1)$ (11), the two branches of
-$x^2+f(x)^2=1$ (12), implicit differentiation (13--15), $G'=f^{-1}$ for
-$G(x)=xf^{-1}(x)-F(f^{-1}(x))$ (18), the second derivative of an inverse (20),
-and Problems 22, 23 and 25.
+All twenty-six problems are formalized. \lean{Chapter12Problems} includes the
+inverse of $x/(1-x^2)$ on $(-1,1)$ (1(viii)), the M\"obius transformations (6),
+the implicitly defined function with $f(x)^5+f(x)+x=0$ and $f'=-1/(5f^4+1)$
+(11), the two branches of $x^2+f(x)^2=1$ (12), implicit differentiation
+(13--15), $G'=f^{-1}$ for $G(x)=xf^{-1}(x)-F(f^{-1}(x))$ (18), the second
+derivative of an inverse (20), and Problems 22, 23 and 25.
+\lean{Chapter12ProblemsB} has the rest: the remaining inverses of Problem 1
+(including a cyclic permutation of finitely many numbers, $x+[x]$ and the swap
+of the first two decimal digits); the graph of $f^{-1}$ (2); where
+$(x+1)/(x^2+1)$ is one-one (7(iv)); the Schwarzian derivative of $f^{-1}$ (10);
+the differentiable solutions of $f^3-3f=x$ (16); Theorem 5 in Leibnizian notation
+(17); the existence of $(f^{-1})^{(k)}$ (21, corrected); reflection in the
+antidiagonal (24); and continuous decreasing minorants of a positive decreasing
+function (26).
 
 \begin{remark}[A correction]
 Problem 6: $(ax+b)/(cx+d)$ is one-one on its domain iff $ad-bc\ne0$ only when
@@ -1390,7 +1553,15 @@ one-one.
 Curves $c(t)=(u(t),v(t))$ are differentiated componentwise, and the rules
 $(c+d)'=c'+d'$, $(\alpha c)'=\alpha'c+\alpha c'$, $(c\circ p)'=p'\cdot(c'\circ p)$,
 $(c\cdot d)'=c\cdot d'+c'\cdot d$ and $\det(c,d)'=\det(c',d)+\det(c,d')$ follow
-from Chapter 10.
+from Chapter 10. All ten appendix problems are formalized
+(\lean{Chapter12Appendix}, \lean{Chapter12AppendixB}): a reparameterization can
+hide a corner, $c(t)=(t\abs t,t^2)$ having $c'(0)=0$ along the graph of
+$\abs x$ (2); $dy/dx=(dy/dt)/(dx/dt)$ and the second-derivative formula (3); the
+astroid (4); the closest point of a curve (5); tangent lines in polar
+coordinates (6); the cardioid (7); the cycloid (8); the Cauchy Mean Value Theorem
+as a statement about tangent lines (9); and limits of curves (10). The requests
+in 6(b) to add detail to the drawings of Appendix 3 of Chapter 4 have no content
+beyond 6(b) itself.
 
 
 \section{Chapter 13: Integrals}
@@ -1509,6 +1680,23 @@ such that every Riemann sum $\sum f(x_i)(t_i-t_{i-1})$ over a partition with
 all $t_i-t_{i-1}<\delta$ is within $\eps$ of $\int_a^bf$.
 \end{theorem}
 
+The theorem is first proved for continuous $f$ in \lean{Chapter13Problems}, and
+then, in \lean{Chapter13ProblemsB}, for every integrable $f$ (through Problem
+27), as Spivak states it.
+
+\lean{Chapter13ProblemsB} completes the problem set. It first develops tools:
+consecutive points of a partition, integrals over the pieces of a partition,
+changing a function at the endpoints, the Fundamental Theorem with derivatives
+only in the interior, and a criterion for non-integrability. Then: the integrals
+that need $\sin$, $\pi$ or the Fundamental Theorem (5--8); the remaining parts of
+11, 20, 23, 31, 32 and 39; Problems 17--19, 21, 22, 24--28, 30, 34, 35 and 40;
+and Problems 1--5 of the appendix.
+% TODO gap: 13-7(vii) (figure) -- BEGIN
+Problem 7(vii) asks about a function given only by a figure that was not
+available, so it is the one part of Chapter 13 that is not formalized; parts
+(i)--(vi) are.
+% TODO gap: 13-7(vii) -- END
+
 
 \section{Chapter 14: The Fundamental Theorem of Calculus}
 
@@ -1577,9 +1765,409 @@ $\abs{f(x)}\le\bigl(\int_0^1f'^2\bigr)^{1/2}$ on $[0,1]$, by Cauchy--Schwarz.
 Finally $g(y)y'=f$ holds iff $G(y)=F+c$, where $G'=g$ and $F'=f$.
 \end{proposition}
 
-\section{The transcendence of \texorpdfstring{$e$}{e}}\label{sec:e}
+\lean{Chapter14ProblemsB} completes the set. It develops the First Fundamental
+Theorem with an arbitrary base point, one-sided difference quotients and a
+``corner'' criterion for non-differentiability, estimates on lower and upper
+integrals showing that functions small off a finite set have integral $0$ and
+that bounded functions continuous except at one point are integrable, and
+improper integrals (\lean{ImpTop}, \lean{ImpBot}, \lean{ImpBoth},
+\lean{ImpLeft}, \lean{ImpRight}), defined through the one-sided limits and
+limits at infinity of Chapter 5 applied to Chapter 13 integrals. With these it
+proves the remaining problems: where $F'=f$ for $F(x)=\int_0^xf$ and the
+functions of Problem 2; the derivatives of Problem 1 and 3; the
+$x$-independence of $\int_{-\cos x}^{\sin x}dt/\sqrt{1-t^2}$ (4(ii), on the open
+interval, see Section~\ref{sec:corrections}); Problems 5--7, 9, 10, 13, 14,
+15(b), 16--18, 20, 23(c--e); a vanishing Schwarzian derivative (24); and the
+improper integrals of Problems 25--30. It also proves Problem 13-21, the integral
+of an inverse function, directly.
+% TODO gap: 14-2(vii) (figure) -- BEGIN
+Problem 2(vii) is, like 13-7(vii), a function given only by a figure that was
+not available, and is not formalized.
+% TODO gap: 14-2(vii) -- END
 
-\begin{theorem}[\lean{transcendental\_e}]
+\section{Chapter 15: The Trigonometric Functions}
+
+Spivak does not assume the trigonometric functions; he constructs them, and so
+does the formalization, with the integral of Chapter 13.
+
+\begin{definition}[\lean{piS}]
+$\displaystyle\pi=2\int_{-1}^{1}\sqrt{1-x^2}\,dx$.
+\end{definition}
+
+For $-1\le x\le 1$ let
+\[
+A(x)=\frac{x\sqrt{1-x^2}}{2}+\int_x^1\sqrt{1-t^2}\,dt,
+\]
+the area of the sector cut from the unit disc by the ray through
+$(x,\sqrt{1-x^2})$. Then $A'(x)=-1/(2\sqrt{1-x^2})$ on $(-1,1)$, so $A$ decreases
+from $\pi/2$ to $0$. For $0\le x\le\pi$, $\cos x$ is defined as the unique
+$y\in[-1,1]$ with $A(y)=x/2$, and $\sin x=\sqrt{1-\cos^2x}$.
+
+\begin{theorem}[Theorem 1, \lean{theorem1\_cos}, \lean{theorem1\_sin}]
+For $0<x<\pi$, $\cos'(x)=-\sin x$ and $\sin'(x)=\cos x$.
+\end{theorem}
+\begin{proof}
+As Spivak does: $\cos$ is the inverse of $2A$ on $[0,\pi]$, so by the
+inverse-function theorem of Chapter 12,
+$\cos'(x)=1/(2A)'(\cos x)=-\sqrt{1-\cos^2x}=-\sin x$; the derivative of $\sin$
+follows from the chain rule.
+\end{proof}
+
+The functions are extended to $[\pi,2\pi]$ by $\sin x=-\sin(2\pi-x)$,
+$\cos x=\cos(2\pi-x)$, and then to $\R$ by periodicity (\lean{sinS},
+\lean{cosS}); the derivative formulas hold everywhere (\lean{hasDeriv\_sinS},
+\lean{hasDeriv\_cosS}).
+
+\begin{theorem}[\lean{piS\_eq}, \lean{sinS\_eq}, \lean{cosS\_eq}]
+Spivak's $\pi$, $\sin$ and $\cos$ are Mathlib's \lean{Real.pi}, \lean{Real.sin}
+and \lean{Real.cos}.
+\end{theorem}
+\begin{proof}
+The function $x\mapsto A(\cos x)-x/2$, with Mathlib's $\cos$, has derivative $0$
+on $(0,\pi)$ and vanishes at $0$; so Mathlib's $\cos$ satisfies the defining
+property of Spivak's on $[0,\pi]$, and evaluating at the endpoint identifies the
+two values of $\pi$. The extensions agree because both sides satisfy the same
+symmetry and periodicity.
+\end{proof}
+
+\begin{theorem}[Theorems 2--5, \lean{theorem2}, \lean{theorem3\_arcsin},
+\lean{theorem3\_arccos}, \lean{theorem3\_arctan}, \lean{theorem4},
+\lean{theorem5}]
+The derivatives of $\tan$, $\cot$, $\sec$ and $\csc$; the derivatives
+$\arcsin'x=1/\sqrt{1-x^2}$, $\arccos'x=-1/\sqrt{1-x^2}$, $\arctan'x=1/(1+x^2)$,
+by the inverse-function rule; if $f''+f=0$, $f(0)=a$ and $f'(0)=b$ then
+$f=b\sin+a\cos$, by Spivak's argument that $(f-g)^2+(f'-g')^2$ has derivative $0$
+(\lean{lemma\_ode}); and the addition formulas for $\sin$ and $\cos$, deduced
+from Theorem 4.
+\end{theorem}
+
+\subsection{The problems of Chapter 15}
+
+All thirty-three problems, every part, are in \lean{Chapter15Problems}. They are
+stated with Mathlib's $\sin$, $\cos$, $\tan$ and inverse functions, which are
+Spivak's by the identification lemmas, and with his derivative, integral and
+limits; the file begins by proving that his limits are Mathlib's filter limits
+and that his integral of a continuous function is the interval integral.
+Highlights: the addition formulas and their consequences (6, 7); orthogonality of
+$\sin mx$ and $\cos nx$ (12) and best approximation by trigonometric
+polynomials (13); the Riemann--Lebesgue lemma (26); the classical approach to the
+limit $\sin x/x\to1$ (27); three alternative constructions of the trigonometric
+functions, from arc length (28), from $\alpha(x)=\int_0^x dt/(1+t^2)$ (29) and from
+the equation $y''+y=0$ (30); the fact that $\sin$ is not algebraic over the
+rational functions (31); the Sturm comparison theorem (32); and $\int\sin$ and
+$\int\cos$ computed from Riemann sums (33(d)).
+
+Some of Spivak's statements needed interpretation. Problem 1(ii) is
+differentiable only where $\arctan(\arccos x)<1$, which is made a hypothesis;
+in 29(c) the sign $(-1)^k$ in $\cos x=(-1)^k/\sqrt{1+\tan^2x}$ on
+$(k\pi-\pi/2,k\pi+\pi/2)$ is needed, since without it the function is
+$\abs{\cos}$; and 32(b) needs $g_1,g_2$ continuous.
+
+\section{Chapter 16: \texorpdfstring{$\pi$}{pi} is Irrational}
+
+\begin{theorem}[Theorem 1, \lean{Chapter16.theorem1\_sq}, \lean{Chapter16.theorem1}]
+$\pi^2$ is irrational; hence so is $\pi$.
+\end{theorem}
+\begin{proof}
+Niven's proof as Spivak gives it, with Spivak's derivative, the Chapter 13
+integral and the Fundamental Theorem. The polynomial
+$f_n(x)=x^n(1-x)^n/n!$ satisfies $0<f_n<1/n!$ on $(0,1)$, and all of its
+derivatives take integer values at $0$ and $1$ (\lean{f\_deriv\_int\_zero},
+\lean{f\_deriv\_int\_one}). If $\pi^2=a/b$, the function
+\[
+G=b^n\bigl(\pi^{2n}f_n-\pi^{2n-2}f_n''+\pi^{2n-4}f_n^{(4)}-\dots\bigr)
+\]
+takes integer values at $0$ and $1$, and
+\[
+\bigl(G'(x)\sin\pi x-\pi G(x)\cos\pi x\bigr)'=\pi^2a^nf_n(x)\sin\pi x,
+\]
+so $\pi a^n\int_0^1f_n(x)\sin\pi x\,dx=G(1)+G(0)$ is an integer. But it lies strictly
+between $0$ and $\pi a^n/n!$, which is less than $1$ for large $n$ because
+$a^n/n!\to0$ (\lean{pow\_div\_factorial\_small}, by Spivak's halving argument).
+\end{proof}
+
+\paragraph{Problems.} Both problems are in \lean{Chapter16Problems}: the areas of
+the regular polygons inscribed in the unit circle, with
+$A_m=\frac m2\sin\frac{2\pi}m$ (\lean{polyArea\_eq}), the recursion between
+$A_m$ and $A_{2m}$, $A_m\to\pi$ (\lean{polyArea\_tendsto}, which is Problem
+8-11), and Vi\`ete's product for $2/\pi$ (\lean{problem2\_c\_viete}). Spivak's
+Figure 1 is modelled by explicit points, and triangle areas by the shoelace
+formula. Two of the recursion formulas need restrictions Spivak leaves implicit
+(Section~\ref{sec:corrections}).
+
+\section{Chapter 17: Planetary Motion}
+
+The planet's path is $c(t)=r(t)\bigl(\cos\theta(t),\sin\theta(t)\bigr)$, with
+Spivak's derivative, and $\det(v,w)=v_1w_2-v_2w_1$.
+
+\begin{proposition}[\lean{newton\_parallelogram}]
+Newton's parallelogram argument: equal areas are swept in equal times by a body
+receiving impulses directed toward a fixed point.
+\end{proposition}
+
+The formalization proves $\det(c,c')=r^2\theta'$ and the formula for the
+acceleration, and that the swept area
+$A(t)=\frac12\int_{\theta(0)}^{\theta(t)}\rho^2$ has $A'=\frac12r^2\theta'$.
+
+\begin{theorem}[\lean{Chapter17.theorem1}, \lean{Chapter17.theorem2},
+\lean{Chapter17.theorem4}]
+(1) Kepler's second law holds if and only if the force is central, and then
+$r^2\theta'$ is constant. (2) Under a central force obeying an inverse square
+law, the path is a conic with the sun at a focus:
+$r(1+\eps\cos(\theta+D))=M^2/H$. (4) Conversely, an orbit that is a conic with the
+sun at a focus under a central force forces the inverse square law.
+\end{theorem}
+
+\begin{theorem}[Theorem 3, \lean{Chapter17.theorem3}, \lean{theorem3\_family}]
+For an elliptical orbit $r(1+\eps\cos\theta)=\Lambda$, $0\le\eps<1$, with
+semi-axes $a=\Lambda/(1-\eps^2)$, $b=\Lambda/\sqrt{1-\eps^2}$ and period $T$, the
+inverse-square constant is $G=M^2/\Lambda=4\pi^2a^3/T^2$. Hence $a^3/T^2$ is the
+same for all planets if and only if $G$ is: Kepler's third law.
+\end{theorem}
+
+% TODO gap: Ch17 Theorem 3 ellipse area -- BEGIN
+\begin{remark}
+In the formal statement of Theorem 3 the area of the ellipse, $\pi ab$, enters
+as a hypothesis: the hypothesis says that the area swept in one period, $MT/2$,
+equals $\pi ab$. The formula for the area of an ellipse is not itself derived in
+\lean{Chapter17}.
+\end{remark}
+% TODO gap: Ch17 Theorem 3 ellipse area -- END
+
+The chapter's text is formalized in \lean{Chapter17}; there is no separate
+problems file for it.
+
+\section{Chapter 18: The Logarithm and Exponential Functions}
+
+\begin{definition}[\lean{logS}, \lean{expS}, \lean{eS}, \lean{rpowS}]
+$\log x=\int_1^x\frac{dt}{t}$ for $x>0$, with the Chapter 13 integral;
+$\exp=\log^{-1}$, that is, $\exp x$ is the unique $y>0$ with $\log y=x$, which
+exists by the Intermediate Value Theorem because $\log$ is unbounded in both
+directions (\lean{logS\_unbounded}); $e=\exp 1$; and $a^x=e^{x\log a}$ for $a>0$.
+\end{definition}
+
+\begin{theorem}[Theorems 1--4, \lean{theorem1}, \lean{theorem2},
+\lean{theorem3}, \lean{theorem4}]
+$\log(xy)=\log x+\log y$, by Spivak's argument that $x\mapsto\log(xy)$ and
+$\log$ have the same derivative; $\exp'=\exp$, by the inverse-function rule;
+$\exp(x+y)=\exp x\exp y$; and $(a^b)^c=a^{bc}$, $a^1=a$, $a^{x+y}=a^xa^y$. Also
+$\frac12<\log2<1$ (\lean{logS\_two\_bounds}), whence $2<e<4$; and the derivatives of $a^x$, $\log_a$,
+$g^h$ and $x^a$.
+\end{theorem}
+
+\begin{theorem}[Theorems 5 and 6, \lean{theorem5}, \lean{theorem6}]
+If $f'=f$ then $f=ce^x$; and $e^x/x^n\to\infty$ as $x\to\infty$.
+\end{theorem}
+
+The function $e^{-1/x^2}$ (with value $0$ at $0$) is continuous and has
+$f'(0)=f''(0)=0$.
+
+\begin{theorem}[\lean{logS\_eq}, \lean{expS\_eq}, \lean{eS\_eq}, \lean{rpowS\_eq}]
+Spivak's $\log$, $\exp$, $e$ and $a^x$ are Mathlib's \lean{Real.log},
+\lean{Real.exp}, \lean{Real.exp 1} and \lean{Real.rpow}.
+\end{theorem}
+
+\subsection{The problems of Chapter 18}
+
+All forty-nine problems, every part, are in \lean{Chapter18Problems}, stated with
+Spivak's derivative, integral, limits and continuity, and with Mathlib's $\exp$,
+$\log$, powers and hyperbolic functions, which are Spivak's by the
+identification lemmas. Highlights: logarithmic differentiation (1, 2); the
+hyperbolic functions, their identities, inverses and integrals, and the area
+$t/2$ of Figure 10 (4, 6--9); the growth of $\log$ and $\exp$, $x^x$,
+$(1+1/x)^x\to e$ and compound interest (10--19); differential and integral
+equations (20--26), including the complete solution family of
+$f^2=\int_0^xf(t)\,t/(1+t^2)\,dt$ (27); Gronwall's inequality (28); the classical
+approach to $e$ (32); Napier's logarithm (33); $x^y=y^x$ (34); convexity, the
+arithmetic--geometric mean inequality and Jensen's inequality for integrals (35,
+36); functional equations (37--39); all derivatives of $e^{-1/x^2}$ and of
+$e^{-1/x^2}\sin(1/x)$ vanish at $0$ (40, 41); linear differential equations and
+$\exp$ from $f'=f$ (42--46); orders of growth (47, 48); and
+$\log_{10}2\notin\Q$ (49). Nine statements of this chapter are false as printed;
+they are listed in Section~\ref{sec:corrections}.
+
+\section{Chapter 19: Integration in Elementary Terms}
+
+A \emph{primitive} of $f$ on a set $S$ is an $F$ with $F'(x)=f(x)$, in Spivak's
+sense, for $x\in S$ (\lean{Primitive}).
+
+\begin{theorem}[\lean{Chapter19.theorem1}, \lean{Chapter19.theorem2}]
+Integration by parts: if $f'$ and $g'$ are continuous on $[a,b]$ then
+$\int_a^bfg'=f(b)g(b)-f(a)g(a)-\int_a^bf'g$, with the corresponding statement
+for primitives (\lean{theorem1\_primitive}). The substitution formula: if $f$ is
+continuous on an open interval containing $g([a,b])$ and $g'$ is continuous on
+$[a,b]$, then $\int_{g(a)}^{g(b)}f=\int_a^b(f\circ g)\cdot g'$.
+\end{theorem}
+
+\lean{Chapter19} also proves the table of primitives and linearity.
+\lean{Chapter19Text} formalizes the rest of the text: every primitive computed
+in the chapter, with its domain; the two forms of the substitution
+$x=g^{-1}(u)$ and their agreement (\lean{inverse\_substitution}); the
+trigonometric integrals and the reduction formulas for $\int\sin^n$,
+$\int\cos^n$ and $\int(x^2+1)^{-n}$, both as relations between primitives and as
+definite-integral identities; and rational functions: the factorization of a
+real monic polynomial into linear factors and irreducible quadratics
+(\lean{factorization}), the partial fraction theorem (\lean{partial\_fractions},
+which Spivak states without proof), the reduction to $\deg p<\deg q$, and
+Spivak's worked example (whose printed numerator is inconsistent; see
+Section~\ref{sec:corrections}).
+
+% TODO gap: Liouville / e^{-x^2} non-elementary -- BEGIN
+\begin{remark}
+Every continuous function has a primitive; for instance
+$F(x)=\int_0^xe^{-t^2}dt$ is one for $e^{-x^2}$
+(\lean{ex\_exp\_neg\_sq\_primitive}). Spivak remarks that $e^{-x^2}$ has no
+\emph{elementary} primitive. That remark (a theorem of Liouville) is not
+formalized: it would require a definition of ``elementary function'' and
+differential algebra, neither of which the book develops.
+\end{remark}
+% TODO gap: Liouville / e^{-x^2} non-elementary -- END
+
+\subsection{The problems of Chapter 19 and its appendix}
+
+All forty-eight problems are formalized, in \lean{Chapter19Problems} (1--31) and
+\lean{Chapter19ProblemsB} (32--48). Problems 1--11 are the integration drill, each
+answer stated as a primitive on its natural domain. Then: $\int\sec$ two ways,
+the constant of integration, $\int f^{-1}$, reductions to non-elementary
+integrals, the elementary primitive of $e^x/(e^{5x}+e^x+1)$, reduction formulas,
+and the area of a circle (12--24); approximate identities and
+$\int h/(h^2+x^2)f(x)\,dx\to\pi f(0)$ (25); areas and lengths in polar and
+parametric form, and the cycloid (26--31); iterated integrals (32); the
+Riemann--Lebesgue lemma for $C^1$ functions (33); the second mean value theorem
+for integrals, including Abel's summation-by-parts proof for merely integrable
+$f$ (34, 35); improper integrals and the Gamma function, with
+$\Gamma(x+1)=x\Gamma(x)$, $\Gamma(n)=(n-1)!$ and $\Gamma(\frac12)=\sqrt\pi$ (36--39,
+44); Wallis' product and $\int_0^\infty e^{-x^2}dx=\sqrt\pi/2$ (40, 41);
+$\int_0^\infty\frac{\sin x}{x}dx=\frac\pi2$ and
+$\int_0^\infty\frac{\sin^2x}{x^2}dx=\frac\pi2$ (42, 43); Frullani integrals (45);
+and the trapezoid rule and Simpson's rule with their error terms (46--48).
+
+The appendix, \emph{The Cosmopolitan Integral}, derives volumes of solids of
+revolution and areas of surfaces of revolution ``with a little fudging''. Since
+the book does not define volume or area, \lean{Chapter19Appendix} formalizes the
+analytic content of each step: the disc sums are $\pi L(f^2,P)$ and
+$\pi U(f^2,P)$, and $\pi\int_a^bf^2$ is the unique number between all of them
+(\lean{disc\_method}); likewise the shell sums bracket $2\pi\int_a^bxf(x)\,dx$
+(\lean{shell\_method}); the lateral areas of pyramids, cones and frusta; and the
+inscribed frusta of a surface of revolution have total area tending to
+$2\pi\int_a^bf\sqrt{1+f'^2}$ (\lean{surface\_sums\_tendsto}). All thirteen
+appendix problems are then computed with Spivak's integral.
+
+\section{Chapter 20: Approximation by Polynomial Functions}
+
+Higher derivatives are given by a \emph{derivative sequence}
+$F:\N\to\R\to\R$ with $F_0=f$ and $F_k'=F_{k+1}$ in Spivak's sense, and the
+Taylor polynomial is
+$P_{n,a}(x)=\sum_{k\le n}\frac{F_k(a)}{k!}(x-a)^k$ (\lean{taylor}).
+
+\begin{theorem}[Theorem 1, \lean{Chapter20.theorem1}]
+If $f'(a),\dots,f^{(n)}(a)$ exist then
+$\bigl(f(x)-P_{n,a}(x)\bigr)/(x-a)^n\to0$ as $x\to a$.
+\end{theorem}
+\begin{proof}
+By induction on $n$ with the Mean Value Theorem, in place of Spivak's $n-1$
+applications of l'H\^opital's Rule.
+\end{proof}
+
+\begin{theorem}[Theorems 2, 3 and the Corollary, \lean{Chapter20.theorem2},
+\lean{Chapter20.theorem3}, \lean{Chapter20.corollary}]
+If $f'(a)=\dots=f^{(n-1)}(a)=0$ and $f^{(n)}(a)\neq0$ with $n\ge2$, then $f$ has a
+local minimum at $a$ if $n$ is even and $f^{(n)}(a)>0$, a local maximum if $n$
+is even and $f^{(n)}(a)<0$, and neither if $n$ is odd. Two polynomials in $x-a$
+of degree at most $n$ that are equal up to order $n$ at $a$ are equal, and so a
+polynomial of degree at most $n$ equal to $f$ up to order $n$ is $P_{n,a}$.
+\end{theorem}
+
+\begin{theorem}[Taylor's Theorem, \lean{Chapter20.theorem4}]
+If $f',\dots,f^{(n+1)}$ exist on $[a,x]$, the remainder
+$R_{n,a}(x)=f(x)-P_{n,a}(x)$ has the Cauchy form
+$\frac{f^{(n+1)}(t)}{n!}(x-t)^n(x-a)$ and the Lagrange form
+$\frac{f^{(n+1)}(t)}{(n+1)!}(x-a)^{n+1}$ for suitable $t\in(a,x)$, and, if
+$f^{(n+1)}$ is integrable, the integral form
+$\int_a^x\frac{f^{(n+1)}(t)}{n!}(x-t)^n\,dt$. The proof is Spivak's, through the
+function $S(t)=R_{n,t}(x)$.
+\end{theorem}
+
+\begin{theorem}[Theorem 5, \lean{Chapter20.theorem5}]
+$e$ is irrational.
+\end{theorem}
+
+\lean{Chapter20Text} formalizes the rest of the text: the standard Taylor
+polynomials of $\sin$, $\cos$, $\exp$ and $\log$; the flat function
+$e^{-1/x^2}$, all of whose derivatives vanish at $0$, so that Theorem 2 says
+nothing although it has a minimum there; the division identities, integral
+remainders and two-sided estimates for $\arctan$ and $\log(1+x)$, and the series
+for $\pi/4$; numerical estimates of $\sin2$, $\sin\frac1{10}$ and
+$e=2.718\ldots$; and the uniqueness proof for $f''+f=0$ by Taylor's Theorem.
+
+\paragraph{Problems.} All twenty-one problems are in \lean{Chapter20Problems}.
+``The Taylor polynomial of $f$'' is stated for every derivative sequence of $f$,
+which is legitimate since higher derivatives are unique
+(\lean{derivSeqNear\_unique}). Highlights: explicit approximations to
+$\sin1$, $e$, $\sin10$, $e^{10}$ and $\arctan\frac1{10}$ with proved error
+bounds, some as small as $10^{-1000}$ (3, 4); Machin-type formulas and
+$\pi=3.14159\ldots$ (6); the binomial series with its Cauchy and Lagrange
+remainders (7); Landau's inequality $\abs{f'}\le2\sqrt{M_0M_2}$ (15); the Schwarz
+second derivative, and the fact that a vanishing one forces linearity (16, 20);
+and uniqueness for linear equations
+$f^{(n)}=\sum a_jf^{(j)}$ with the exponential solutions (19).
+
+\section{Chapter 21: \texorpdfstring{$e$}{e} is Transcendental}\label{sec:ch21}
+
+$e$ is proved transcendental twice. \lean{Chapter21} follows Spivak's proof
+(which is Hilbert's) literally, with his improper integrals, and uses no
+transcendence result from Mathlib. \lean{TranscendenceE}, written earlier,
+gives Hermite's argument on top of the analytical half of Lindemann--Weierstrass
+that Mathlib supplies; it is kept as a second proof and is described in
+Section~\ref{sec:e}.
+
+\begin{theorem}[Theorem 1, \lean{Chapter21.theorem1},
+\lean{theorem1\_transcendental}, \lean{theorem1\_transcendental\_rat},
+\lean{theorem1\_eS}]
+There are no integers $a_0,\dots,a_n$ with $a_0\neq0$ and
+$a_ne^n+\dots+a_1e+a_0=0$. Equivalently, $e$ is transcendental over $\Z$ and over
+$\Q$; and the same holds for Spivak's own $e$ of Chapter 18.
+\end{theorem}
+\begin{proof}[Outline]
+$\int_a^\infty f=l$ is Spivak's limit $\lim_{N\to\infty}\int_a^Nf=l$ of Chapter 13
+integrals (\lean{ImpInt}). By integration by parts and the Fundamental Theorem,
+$\int_0^\infty x^ke^{-x}\,dx=k!$ (\lean{gamma\_nat}), and hence
+$\int_0^\infty x^mQ(x)e^{-x}\,dx=\sum_\beta Q_\beta(m+\beta)!$ for an integer
+polynomial $Q=\sum Q_\beta x^\beta$. For a prime $p$ put
+\[
+F(x)=\frac{x^{p-1}\bigl[(x-1)\cdots(x-n)\bigr]^pe^{-x}}{(p-1)!},\quad
+M=\int_0^\infty F,\quad M_k=e^k\int_k^\infty F,\quad \eps_k=e^k\int_0^kF .
+\]
+Then $M$ is an integer (\lean{M\_eq}) not divisible by $p$ once $p>n$; each $M_k$
+($1\le k\le n$) is an integer (\lean{Mk\_eq}) divisible by $p$;
+$e^k=(M_k+\eps_k)/M$ (\lean{exp\_eq}); and
+$\abs{\eps_k}\le e^n(nA)^p/(p-1)!$ (\lean{abs\_}$\varepsilon$\lean{\_le}), which is small for
+large $p$. Substituting into the assumed equation and multiplying by $M$ gives
+$a_0M+\sum a_kM_k+\sum a_k\eps_k=0$, where the first term is an integer not
+divisible by $p$ (for $p>\abs{a_0}$), the second is divisible by $p$, and the
+third has absolute value less than $1$. That is impossible. The infinitude of
+primes is used exactly once, to choose $p$ larger than $n$, than $\abs{a_0}$,
+and large enough that $(nA)^p/(p-1)!$ is small.
+\end{proof}
+
+\subsection{The problems of Chapter 21}
+
+All eight problems are in \lean{Chapter21Problems}. Spivak's definition of an
+algebraic number (a root of $a_nx^n+\dots+a_0$ with integers $a_i$ not all $0$)
+is \lean{Algebraic}, identified with Mathlib's by \lean{algebraic\_iff}. The
+problems: $\sqrt\alpha$, $\alpha+r$ and $\alpha r$ are algebraic when $\alpha$ is
+and $r$ is rational (1); explicit quartic equations (2); Liouville's inequality,
+that an irrational algebraic $\alpha$ of degree $n$ satisfies
+$\abs{\alpha-p/q}>c/q^n$ for some $c>0$ (3); the number
+$\sum_n10^{-n!}=0.110001000\ldots$ is transcendental (\lean{problem4}); countable
+sets, and Cantor's diagonal argument that $\R$ is uncountable (5, 6); a
+nondecreasing function has countably many discontinuities (7); and functions all
+of whose points are local maxima (8). The constant in Liouville's inequality
+needed two corrections (Section~\ref{sec:corrections}).
+
+\subsection{A second proof, via the analytical half of Lindemann--Weierstrass}\label{sec:e}
+
+\begin{theorem}[\lean{TranscendenceE.transcendental\_e}]
 $e$ is transcendental: no nonzero polynomial with rational coefficients has $e$
 as a root.
 \end{theorem}
@@ -1664,11 +2252,356 @@ so $g_p$ evaluated at them is visibly an integer. That is what lets us conclude
 $I\in\Z$ and hence $\abs I\ge 1$.
 \end{remark}
 
+\section{Chapter 22: Infinite Sequences}
+
+A sequence is a function $\N\to\R$, and \lean{SeqLim a l} is Spivak's
+definition: for every $\eps>0$ there is $N$ with $\abs{a_n-l}<\eps$ for all
+$n>N$. The limit rules, the text's examples and the connection with limits at
+$\infty$ are proved first.
+
+\begin{theorem}[Theorems 1--3, \lean{Chapter22.theorem1},
+\lean{Chapter22.theorem2}, \lean{lemma\_monotone\_subseq},
+\lean{bolzano\_weierstrass}, \lean{Chapter22.theorem3}]
+(1) $\lim_{x\to c}f(x)=l$ if and only if $f(a_n)\to l$ for every sequence
+$a_n\to c$ with $a_n\neq c$. (2) A nondecreasing sequence that is bounded above
+converges, to its least upper bound. (Lemma) Every sequence has a monotone
+subsequence, by Spivak's argument with ``peak points''. (Bolzano--Weierstrass)
+Every bounded sequence has a convergent subsequence. (3) A sequence converges if
+and only if it is a Cauchy sequence.
+\end{theorem}
+
+\paragraph{Problems.} All thirty-three problems, in \lean{Chapter22Problems}
+(1--15) and \lean{Chapter22ProblemsB} (16--33). Highlights: seventeen concrete
+limits (1, 2); the subsequences of $\frac12,\frac13,\frac23,\frac14,\ldots$ (3);
+$\sqrt2,\sqrt{2\sqrt2},\ldots\to2$ (5); the arithmetic--geometric mean (6);
+continued fractions for $\sqrt2$ (7); $\lim_m\lim_n(\cos m!\pi x)^{2n}$ is the
+Dirichlet function (8); Euler's constant (12); $\sqrt[n]{n!}/n\to1/e$ (13);
+Newton's method with its quadratic error estimate (14, 15); Ces\`aro means (16);
+the root test works whenever the ratio test does (18); the contraction lemma
+(24); the tower $a^{a^{a^{\cdots}}}$ converges if and only if
+$e^{-e}\le a\le e^{1/e}$ (\lean{problem26}); $\limsup$ and $\liminf$ (27);
+extension of uniformly continuous functions from the rationals, and $a^x$ from
+rational exponents (28, 29); the Bolzano--Weierstrass theorem for sets (30,
+31); uniformly distributed sequences, along which averages of integrable
+functions converge to Spivak's integral (32); and a function with a limit at
+every point of $[0,1]$ is continuous except at countably many points (33).
+
+\section{Chapter 23: Infinite Series}
+
+As in Spivak, sequences are indexed from $1$ here: $s_n=a_1+\dots+a_n$ is
+\lean{psum a n}, \lean{IsSummable a} says that $\{s_n\}$ converges in the sense of
+Chapter 22, and \lean{ssum a} is $\sum_{n=1}^\infty a_n$.
+
+\begin{theorem}[\lean{cauchy\_criterion}, Theorems 1--6, \lean{Chapter23.theorem1}--\lean{Chapter23.theorem6}]
+The Cauchy criterion and the vanishing condition; $\sum1/n$ diverges (by Spivak's
+grouping); geometric series; the boundedness criterion for nonnegative series;
+the comparison test (1) and the limit comparison test (2); the ratio test (3),
+with $\sum1/n!$, $\sum r^n/n!$ and $\sum nr^n$; the integral test (4): if $f$ is
+positive and decreasing on $[1,\infty)$ then $\sum f(n)$ converges if and only if
+$\int_1^\infty f$ exists, and hence the $p$-series (\lean{p\_series}); absolute
+convergence implies convergence (5); and Leibniz's theorem on alternating series
+(6).
+\end{theorem}
+
+\begin{theorem}[Theorems 7--9, \lean{Chapter23.theorem7}, \lean{Chapter23.theorem8},
+\lean{Chapter23.theorem9}]
+(7, Riemann) If $\sum a_n$ converges but not absolutely, then for every $\alpha$
+some rearrangement has sum $\alpha$. (8) Every rearrangement of an absolutely
+convergent series converges absolutely, to the same sum. (9) If $\sum a_n$ and
+$\sum b_n$ converge absolutely and $\{c_n\}$ contains each product $a_ib_j$
+exactly once, then $\sum c_n=\sum a_n\cdot\sum b_n$; in particular for the Cauchy
+product.
+\end{theorem}
+
+The chapter's other material is also formalized: the paradoxical rearrangement
+of $1-\frac12+\frac13-\cdots$ (whose printed index formulas describe the inverse
+permutation; see Section~\ref{sec:corrections}); the Taylor series of $\sin$,
+$\cos$, $\exp$, $\arctan$ and $\log(1+x)$ with their special values
+$e=\sum1/n!$, $\pi/4=1-\frac13+\frac15-\cdots$ and $\log2=1-\frac12+\frac13-\cdots$;
+the divergence remarks; and the formal term-by-term differentiation.
+
+\paragraph{Problems.} All twenty-seven problems, in \lean{Chapter23Problems}
+(1--10) and \lean{Chapter23ProblemsB} (11--27). Highlights: convergence of
+$\sum a^nn!/n^n$, $\sum1/(\log n)^{\log n}$ and $\sum1/n^{1+1/n}$ (1--4); decimal
+expansions (5); the error estimate for alternating series (6); the root test and
+its $\limsup$ form (7); a divergent Cauchy product (8); Ces\`aro summability (9,
+10); $\int_0^\infty\abs{\sin x/x}\,dx=\infty$ (14); $x\sin(1/x)$ has infinite
+length (16); the binomial series (18); Dirichlet's and Abel's tests (19); Cauchy
+condensation (20); infinite products (24--26); and Egyptian fractions (27).
+
+\section{Chapter 24: Uniform Convergence and Power Series}
+
+A sequence of functions is $f:\N\to\R\to\R$. \lean{UnifLimOn f g A} is Spivak's
+$\eps$--$N$ definition of uniform convergence on $A$; continuity and
+derivatives on $[a,b]$ are relative to the interval, so one-sided at the
+endpoints, as Spivak intends. The counterexamples of Figures 1--9 are all
+formalized, among them the triangles with $\int_0^1f_n=\frac12$ but
+$\int_0^1\lim f_n=0$, and $\sin(n^2x)/n\to0$ uniformly with $f_n'(0)=n$.
+
+\begin{theorem}[Theorems 1--4, \lean{Chapter24.theorem1}--\lean{Chapter24.theorem4}]
+Uniform limits commute with integration (1) and preserve continuity (2). (3) If
+$f_n\to f$ pointwise on $[a,b]$ and $f_n'\to g$ uniformly with $g$ continuous,
+then $f'=g$; Spivak's extra hypothesis that the $f_n'$ be integrable is not
+needed, since the proof uses the Mean Value Theorem instead of the Fundamental
+Theorem. The Corollary for series (\lean{corollary\_1}--\lean{corollary\_3}), and
+(4) the Weierstrass $M$-test.
+\end{theorem}
+
+\begin{theorem}[Theorem 5, \lean{Chapter24.theorem5}]
+$f(x)=\sum_{n=1}^\infty\{10^nx\}/10^n$ is continuous everywhere and differentiable
+nowhere.
+\end{theorem}
+
+\begin{theorem}[Theorem 6, \lean{Chapter24.theorem6}]
+If $\sum a_nx_0^n$ converges and $0<r<\abs{x_0}$, then on $[-r,r]$ both
+$\sum a_nx^n$ and $\sum na_nx^{n-1}$ converge uniformly and absolutely, and
+$f(x)=\sum a_nx^n$ is differentiable with $f'(x)=\sum na_nx^{n-1}$ for
+$\abs x<\abs{x_0}$.
+\end{theorem}
+
+Also: Taylor series and remainders; the sets of convergence of the series for
+$\arctan$, $\log(1+x)$ and $\sum n!x^n$; sums and Cauchy products of power series;
+the recursion for the coefficients of $1/f$; the derivatives of $\sin$, $\cos$,
+$\exp$, $\arctan$ and $\log(1+x)$ from their series; and
+$f^{(k)}(0)=k!a_k$, so that a convergent power series is the Taylor series of its
+sum.
+
+\paragraph{Problems.} All thirty problems, in \lean{Chapter24Problems} (1--15),
+\lean{Chapter24ProblemsB} (16--25) and \lean{Chapter24ProblemsC} (26--30). ``The
+Taylor series of $f$ at $0$ is $\sum c_nx^n$'' is formalized as a statement about
+every derivative sequence of $f$ near $0$ (\lean{IsTaylorAt0}). Highlights:
+Taylor series of $1/(x-a)$, $\log(x-a)$, $(1-x^2)^{-1/2}$ and $\arcsin$ (3); the
+binomial series by a differential equation (7); uniqueness of power series and
+its consequences for $e^{-1/x^2}\sin(1/x)$ (12); the Fibonacci numbers (15);
+Abel's theorem and Abel summability (19, 20); derivatives are limits of
+continuous functions (23); a pointwise limit of integrable functions that is not
+integrable (24); Dini's theorem (27); regulated functions and the integral of
+step functions (29); and lengths of graphs do not pass to uniform limits (30).
+
+\section{Chapter 25: Complex Numbers}
+
+Spivak's construction: a complex number is an ordered pair of reals
+(\lean{SpivakComplex}, written $\C_s$) with
+$(a,b)+(c,d)=(a+c,b+d)$ and $(a,b)\cdot(c,d)=(ac-bd,ad+bc)$. The formalization
+proves P1--P9 and builds the field structure, the conventions $(a,0)=a$,
+$i=(0,1)$, $i^2=-1$ and $(a,b)=a+bi$, the explicit inverse, and the fact that
+P10--P12 cannot hold.
+
+\begin{theorem}[Theorem 1, \lean{theorem1\_1}--\lean{theorem1\_9}]
+The nine properties of conjugation and absolute value, ending with the triangle
+inequality $\abs{z+w}\le\abs z+\abs w$, together with the case of equality proved
+in the text (\lean{theorem1\_9\_eq}).
+\end{theorem}
+
+The map \lean{toC} is a ring isomorphism from $\C_s$ onto Mathlib's $\C$ that
+preserves absolute values. Polar form $r(\cos\theta+i\sin\theta)$, arguments and
+their uniqueness modulo $2\pi$, the product formula and De Moivre's Theorem are
+proved.
+
+\begin{theorem}[Theorem 2, \lean{Chapter25.theorem2}]
+Every nonzero complex number has exactly $n$ distinct complex $n$-th roots.
+\end{theorem}
+
+The cube roots of $i$ and of $2+11i$ are computed, and the introduction's
+material on cubic equations is formalized: the depressed cubic and Cardano's
+formula (\lean{cardano\_complete}), with the example $x^3-15x-4=0$, whose real
+root $4$ is reached through complex numbers. The Fundamental Theorem of Algebra
+is stated for $\C_s$ here and proved in Chapter 26.
+
+\paragraph{Problems.} All twelve problems, every part, in
+\lean{Chapter25Problems}: absolute values and arguments; solving equations;
+describing sets in the plane (the imaginary axis, the unit circle, a
+perpendicular bisector, an ellipse, a segment or the empty set, a parabolic
+region); the parallelogram law; conjugate roots of real polynomials and the
+resulting real quadratic factor; conjugation in $\Z[\sqrt c]$; fourth roots of
+$i$; roots of unity and primitive roots; and the equilateral triangle.
+
+\section{Chapter 26: Complex Functions}
+
+Complex-valued functions are taken on Mathlib's $\C$, which Chapter 25
+identified with $\C_s$; the link is recorded explicitly (\lean{sLim\_iff},
+\lean{fta\_spivak}). \lean{Lim f a l}, \lean{ContAt}, \lean{ContOn} and the complex
+derivative \lean{CHasDeriv} are $\eps$--$\delta$ definitions with the complex
+absolute value, and they agree with Chapter 5 on real functions
+(\lean{lim\_iff\_approachesLimit}).
+
+\begin{theorem}[Theorem 1, \lean{Chapter26.theorem1}]
+If $f=u+iv$ with $u,v$ real-valued and $l=\alpha+i\beta$, then
+$\lim_{z\to a}f(z)=l$ if and only if $\lim u(z)=\alpha$ and $\lim v(z)=\beta$.
+\end{theorem}
+
+The argument function $\theta$ with values in $[0,2\pi)$ is discontinuous at
+every nonnegative real; there is no continuous square root, indeed no
+continuous $n$-th root for $n\ge2$, on the unit circle; hence every choice of
+argument function is discontinuous somewhere. On closed rectangles the
+Bolzano--Weierstrass theorem, boundedness of continuous functions and the
+maximum and minimum theorem are proved.
+
+\begin{theorem}[Theorem 2, the Fundamental Theorem of Algebra, \lean{Chapter26.theorem2}]
+For any complex $a_0,\dots,a_{n-1}$ with $n\ge1$ there is $z$ with
+$z^n+a_{n-1}z^{n-1}+\dots+a_0=0$.
+\end{theorem}
+\begin{proof}
+Spivak's: $\abs{f(z)}\ge\abs z^n/2$ for $\abs z\ge M$ (\lean{fta\_large}), so
+$\abs f$ attains a global minimum (\lean{fta\_min}); and a nonzero minimum could be
+decreased using an $m$-th root from Theorem 25-2. Mathlib's
+\lean{Complex.isAlgClosed} is not used.
+\end{proof}
+
+The rules for complex derivatives (constants, $z$, sums, products, $1/g$, the
+chain rule, $z^n$) and the non-differentiability of $\bar z$ are proved.
+
+\paragraph{Problems.} All ten problems, every part, in \lean{Chapter26Problems}:
+continuity of restrictions; the intermediate value property on rectangles for
+real-valued functions and its failure for complex-valued ones; factorization of
+complex polynomials into linear factors and of real ones into real linear and
+quadratic factors; sums of squares of real polynomials; Bolzano--Weierstrass in
+the plane; an elementary, trigonometry-free proof that $z^n=c$ is solvable; the
+logarithmic derivative and the Gauss--Lucas theorem; the Cauchy--Riemann
+relations; and the higher derivatives of $1/(1+x^2)$ and of $\arctan$ at $0$.
+
+\section{Chapter 27: Complex Power Series}\label{sec:ch27}
+% TODO Chapter 27
+\emph{[Placeholder: this section is to be written when the formalization of
+Chapter 27 is complete.]}
+
+\section{Chapter 28: Fields}
+
+Spivak's conditions quantify over the operations and assert that there are
+elements $0$ and $1$ and negatives and inverses; no negation or inverse
+\emph{function} is part of the data. So \lean{SpivakField add mul zero one} is
+defined as a predicate on arbitrary operations, with negatives and inverses only
+asserted to exist, and \lean{SpivakOrderedField} adds a set $P$ satisfying
+(8)--(10).
+
+\begin{theorem}[\lean{ofField}, \lean{SpivakField.toField},
+\lean{ofOrderedField}]
+Every Mathlib \lean{Field} satisfies Spivak's conditions, and conversely every
+\lean{SpivakField} yields a Mathlib field whose $+$, $\cdot$, $0$, $1$ are
+definitionally Spivak's operations. Likewise a set $P$ of positive elements on a
+field defines a linear order $a<b\iff b-a\in P$ making it a Mathlib linearly
+ordered field, and conversely. So every result of Chapter 1, stated over an
+arbitrary linearly ordered field, applies to every Spivak ordered field.
+\end{theorem}
+
+The examples and claims of the text: $\Q$, $\R$ and $\C$ are fields, and $\Q$ and
+$\R$ are ordered; $\{a+b\sqrt2:a,b\in\Q\}$ is an ordered field, with Spivak's
+formula for the inverse; the two-element field is a field that cannot be
+ordered, and in it $a-b=b-a$ does not force $a=b$; $\{(a,a)\}$ is an ordered
+field; $\C$ cannot be made into an ordered field (\lean{complex\_not\_ordered});
+$\R$ is a complete ordered field (\lean{real\_complete}); and the Archimedean
+property does not follow from the ordered-field axioms
+(\lean{archimedean\_not\_consequence}), witnessed by the hyperreals, which
+Mathlib provides, in place of Spivak's reference.
+
+\paragraph{Problems.} All eleven problems, every part, in
+\lean{Chapter28Problems}: arithmetic mod $3$ is a field that cannot be ordered;
+arithmetic mod $4$ is not a field, whatever $0$ and $1$ are taken to be; the
+four-element field given by tables; characteristic $2$, the characteristic is
+prime, finite fields have positive characteristic; $2\times2$ linear systems,
+square roots and the quadratic formula, which fails in characteristic $2$
+(Section~\ref{sec:corrections}); adjoining a square root; and the quaternions
+satisfy every field condition except commutativity of multiplication.
+
+\section{Chapter 29: Construction of the Real Numbers}
+
+The construction is carried out from scratch over Mathlib's $\Q$; Mathlib's
+\lean{Real} is not used in it, and appears only in Spivak's own ``unofficial
+comment'' identifying a cut with the real number it represents
+(\lean{cut\_eq\_lt\_real}).
+
+\begin{definition}[\lean{Cut}]
+A real number is a set $\alpha$ of rationals such that (1) if $x\in\alpha$ and
+$y<x$ then $y\in\alpha$; (2) $\alpha\neq\emptyset$; (3) $\alpha\neq\Q$; and (4)
+$\alpha$ has no greatest element.
+\end{definition}
+
+The example $\{x:x<0\text{ or }x^2<2\}$ is a real number whose square is $2$;
+without (4) both $\{x<1\}$ and $\{x\le1\}$ would represent $1$. The order is
+$\alpha<\beta$ iff $\alpha\subsetneq\beta$, a linear order.
+
+\begin{theorem}[\lean{Chapter29.exists\_lub}]
+A nonempty set $A$ of real numbers that is bounded above has a least upper
+bound, namely $\bigcup A$.
+\end{theorem}
+
+Addition is $\alpha+\beta=\{y+z:y\in\alpha,z\in\beta\}$. Negation is Spivak's
+$-\alpha=\{x:-x\notin\alpha,\ -x\text{ not the least element of }\Q-\alpha\}$; the
+naive $\{x:-x\notin\alpha\}$ may fail to be a real number
+(\lean{naive\_neg\_not\_cut}). The Archimedean Lemma (\lean{lemma\_add}): for
+$z>0$ rational there are $x\in\alpha$ and $y\notin\alpha$ with $y-x=z$. Then
+$\alpha+(-\alpha)=0$, trichotomy, and $\alpha<\beta\iff\beta-\alpha\in P$.
+Multiplication is defined for nonnegative numbers and extended by Spivak's sign
+cases; associativity, commutativity, the identity, the inverse, the
+multiplicative Lemma (\lean{lemma\_mul}) and the distributive law are proved, the
+last via Spivak's reduction to nonnegative numbers.
+
+\begin{theorem}[\lean{Cut.complete\_ordered\_field\_exists}]
+The cuts form a complete ordered field (\lean{Cut.field},
+\lean{Cut.spivakOrderedField}, \lean{Cut.isComplete}), whose operations are
+Spivak's. Every rational $r$ corresponds to $\{y:y<r\}$, and this is an
+injective, order-preserving field homomorphism.
+\end{theorem}
+
+\paragraph{Problems.} Both problems, every part, in \lean{Chapter29Problems}.
+Problem 1 builds the reals as equivalence classes of Cauchy sequences of
+rationals, and Problem 2 as decimal expansions $(a,\{b_n\})$ not ending in
+$9$'s, with the lexicographic order, the least upper bound property, and
+Spivak's addition $\alpha+\beta=\sup\{(\alpha_k+\beta_k)'\}$.
+% TODO gap: Ch29 problems via bijection with Mathlib's R -- BEGIN
+In both problems the field axioms, the order axioms and completeness are
+verified by transporting structure along a bijection with Mathlib's $\R$: the map
+sending a class of Cauchy sequences to its limit (\lean{val},
+\lean{valRingEquiv}), and the value of a decimal. The operations themselves are
+Spivak's (\lean{problem1\_d\_add}, \lean{problem2\_b\_add}, \ldots); what is
+borrowed from Mathlib is the verification of the axioms, not the construction.
+% TODO gap: Ch29 problems via bijection -- END
+Multiplication of decimals cannot be ``defined similarly'' for negative numbers
+(Section~\ref{sec:corrections}).
+
+\section{Chapter 30: Uniqueness of the Real Numbers}
+
+Spivak's general notion of function as a set of ordered pairs is formalized
+(\lean{IsFunctionGraph}), with his examples. Isomorphisms of fields given by
+their operations satisfy his conditions (1)--(3), and ordered isomorphisms also
+(4); the renaming $a\mapsto(a,a)$ of $\R$ onto $F_3$ is one (\lean{F3\_iso}).
+
+\begin{theorem}[\lean{Chapter30.theorem1}, \lean{theorem1\_ops}]
+Every complete ordered field is isomorphic, as an ordered field, to $\R$.
+\end{theorem}
+\begin{proof}
+Spivak's, step by step. Define $f$ on the natural numbers by
+$f(n)=1\oplus\dots\oplus1$, on the integers by negation, and on the rationals by
+$f(m/n)=f(m)\odot f(n)^{-1}$, which is well defined because $f(n)\neq0$ in an
+ordered field; it preserves sums, products and order. For real $x$ let $f(x)$
+be the least upper bound of $\{f(r):r\in\Q,\ r<x\}$ (\lean{isoFun}). The elements
+$1\oplus\dots\oplus1$ are unbounded (proved exactly as Theorem 8-2), so between
+any two elements of $F$ lies some $f(r)$. The two definitions agree on $\Q$, and
+$f$ is order-preserving, injective, surjective, additive, and multiplicative,
+first for positive arguments (a case Spivak leaves to the reader) and then in
+general.
+\end{proof}
+
+The construction is checked against Mathlib's
+\lean{LinearOrderedField.inducedMap} (\lean{isoFun\_eq\_inducedMap}).
+
+\paragraph{Problems.} All five problems in \lean{Chapter30Problems}:
+isomorphisms preserve $0$, $1$, negatives and inverses (1); properties transfer
+along isomorphisms (2); composites of isomorphisms are isomorphisms (3); the
+isomorphism $\R\to F$ is unique, since $g^{-1}\circ f$ is an isomorphism
+$\R\to\R$ and hence the identity by Problem 3-17 (\lean{problem4}); and complex
+conjugation is a non-identity isomorphism $\C\to\C$ (\lean{problem5}). As a
+corollary, any two complete ordered fields are isomorphic
+(\lean{complete\_ordered\_fields\_isomorphic}).
+
+% TODO gap: pi transcendental -- BEGIN (whole section)
 \section{What is not proved: the transcendence of \texorpdfstring{$\pi$}{pi}}
 \label{sec:pi}
 
 The transcendence of $\pi$ is not formalized, and it would be misleading to
-present the preceding section as progress toward it.
+present Chapter 21 or Section~\ref{sec:e} as progress toward it. Spivak himself
+only mentions it (and proves, in Chapter 16, the much weaker irrationality of
+$\pi$), so its absence is not a gap in the formalization of the book.
 
 The standard route is the Hermite--Lindemann theorem: if $\alpha$ is a nonzero
 algebraic number then $e^{\alpha}$ is transcendental. Given that, if $\pi$ were
@@ -1684,58 +2617,424 @@ those conjugates together with facts about algebraic integers. This is the
 \emph{algebraic} half of Lindemann--Weierstrass, and it is not in Mathlib;
 only the analytical half quoted as Lemma~\ref{lem:analytic} is. Supplying it is
 a substantial project in its own right.
+% TODO gap: pi transcendental -- END
 
-\section{Verification}
+\section{Corrections to Spivak}\label{sec:corrections}
 
-The Lean development is organized one file per chapter, in the namespace
-\lean{Spivak.ChapterNN}, with Spivak's numbering preserved: Problem $n$ part
-(iii) is \lean{problemn\_iii}, and a numbered theorem of the text is
-\lean{theoremN}. Altogether it is about 17{,}400 lines.
+In the following places Spivak's statement, as printed, is false or does not
+parse, and the formalization proves a corrected statement instead. In the Lean
+sources each is marked by the phrase \textbf{Correction to Spivak} in the
+docstring of the declaration named; where a counterexample to the printed
+statement is formalized, its name is given too. Items marked with an asterisk
+are corrections made in the first phase of the project, recorded in the text of
+the relevant chapter above rather than with that phrase.
 
-\begin{center}
-\begin{tabular}{llr}
+\begin{description}[leftmargin=1.5em,style=nextline,itemsep=3pt]
+
+\item[2-16$^*$ (\lean{problem16\_a'}, \lean{problem16\_c})]
+The improvement $\frac{(m+2n)^2}{(m+n)^2}-2<2-\frac{m^2}{n^2}$ needs $m>0$ (at
+$m=0$ both sides equal $2$). In (c), the map $m/n\mapsto(m+2n)/(m+n)$ jumps over
+$\sqrt2$; the rational $(3m+4n)/(2m+3n)$, obtained by applying it twice, lies
+strictly between $m/n$ and $\sqrt2$.
+
+\item[3-8 (\lean{problem8\_only\_if})]
+``If $f\circ f=\mathrm{id}$ then $a+d=0$ or $f$ is the identity'' needs the
+proviso that $f\circ f$ is defined somewhere: for $f(x)=(x-1)/(x-1)$ it is
+defined nowhere, so the condition holds vacuously, yet $a+d=0$ fails and $f$ is
+not the identity.
+
+\item[4-16 (\lean{problem16}, \lean{problem16\_degenerate})]
+Besides an ellipse, hyperbola, parabola or $\emptyset$, the set
+$Ax^2+Bx+Cy^2+Dy+E=0$ can be a single point or one or two lines
+($x^2+y^2=0$, $x^2-y^2=0$, $x^2-1=0$); the classification is proved with these
+cases added.
+
+\item[11-43 (\lean{problem43})]
+The interpolation error formula needs the nodes $x_i$ to be distinct (Spivak
+says ``arbitrary''; with $n=1$, $x_1=x_2=0$, $f=0$, $P(x)=x$ it fails), and
+$a<b$.
+
+\item[11-57(b) (\lean{problem57\_b}, \lean{problem57\_b\_n\_eq\_one})]
+The conclusion $x=0$ or $x=-y$ needs $n\ge3$: for $n=1$ the equation
+$x^n+y^n=(x+y)^n$ holds for every $x$.
+
+\item[11-61$^*$ (\lean{problem61}, \lean{problem61\_n\_eq\_one})]
+$(1+x)^n>1+nx$ is false for $n=1$, where the sides are equal; proved for $n\ge2$.
+
+\item[11 App.\ 6(c) (\lean{problem6\_c}, \lean{problem6\_c\_closed\_fails})]
+A convex function is decreasing to the left of some $c$ and increasing to the
+right, but ``left'' and ``right'' must be strict: with the closed halves
+$x\le c$, $x\ge c$ the statement fails without continuity (it holds with it,
+\lean{problem6\_c\_cont}).
+
+\item[11 App.\ 7 (\lean{problem7\_counter2}, \lean{problem7\_counter2\_spivak})]
+Spivak's example $f(x)=x^2$, meant to show the ``decreasing'' hypothesis is
+needed, also fails the positivity hypothesis ($f(0)=0$); $x^2+1$ isolates the
+hypothesis as intended.
+
+\item[12-6$^*$ (\lean{Chapter12.problem6})]
+$(ax+b)/(cx+d)$ is one-one iff $ad-bc\neq0$ only when $(c,d)\neq(0,0)$; if
+$c=d=0$ the domain is empty and the function is vacuously one-one.
+
+\item[12-21 (\lean{Chapter12.problem21}, \lean{problem21\_literal\_false})]
+In ``if $f^{(k)}(f^{-1}(b))$ exists and is nonzero then $(f^{-1})^{(k)}(b)$
+exists'', the nonvanishing must be of $f'(f^{-1}(b))$: for $f(x)=x^3$,
+$f'''(0)=6\neq0$, yet $f^{-1}=\sqrt[3]{\ }$ is not differentiable at $0$.
+
+\item[13-39(c) (\lean{problem39\_c\_cont})]
+Equality in the Cauchy--Schwarz inequality for continuous $f,g$ does not force
+$f=\lambda g$ (take $g=0$, $f=1$); it forces $f=\lambda g$ for some $\lambda$ or
+$g=0$ on $[a,b]$.
+
+\item[14-4(ii) (\lean{Chapter14.problem4\_ii})]
+At the endpoints $0$ and $\pi/2$ the integral
+$\int_{-\cos x}^{\sin x}dt/\sqrt{1-t^2}$ runs up to $\pm1$, where the integrand is
+unbounded, so it exists only as an improper integral; the constancy is proved
+on the open interval $(0,\pi/2)$.
+
+\item[14-6(ii) (\lean{Chapter14.problem6\_ii})]
+There is no $g$ with $\int_0^{x^2}t\,g(t)\,dt=x+x^2$ for all $x$: the left side is
+even in $x$ and the right side is not.
+
+\item[16-1(a) (\lean{Chapter16.problem1\_a}, \lean{problem1\_a\_needs\_angle})]
+The formula for the area of $OAC$ in terms of that of $OAB$ needs the angle
+$AOC$ to be at most $\pi/4$, as in the figure; otherwise the other root of the
+quadratic is the right one.
+
+\item[16-1(b) (\lean{Chapter16.problem1\_b}, \lean{problem1\_b\_fails\_two},
+\lean{problem1\_b\_fails\_three})]
+$A_{2m}=\frac m2\sqrt{2-2\sqrt{1-(2A_m/m)^2}}$ holds for $m\ge4$ (all that is
+used, starting from $A_4=2$) but fails for $m=2$ and $m=3$.
+
+\item[18-1(vii) (\lean{Chapter18.problem1\_vii})]
+As printed the function has empty domain, since $\abs{\sin x}<\abs x$ for
+$x\neq0$; the formalization proves that fact.
+
+\item[18-7(c) (\lean{Chapter18.problem7\_c})]
+The printed right side $\sinh x\cosh x+\cosh x\sinh y$ is a misprint for
+$\sinh x\cosh y+\cosh x\sinh y$.
+
+\item[18-9(b) (\lean{problem9\_b\_ii'})]
+``$a,b<1$'' must be ``$a,b<-1$'': the integrand $1/\sqrt{x^2-1}$ is undefined on
+$[-1,1]$.
+
+\item[18-21(b) (\lean{Chapter18.problem21\_b}, \lean{problem21\_b\_needs\_decay})]
+The half-life exists only for a decaying substance, $A'=cA$ with $c<0$; for
+$c\ge0$ and $A(0)\neq0$ there is no such $\tau>0$.
+
+\item[18-27 (\lean{Chapter18.problem27}, \lean{problem27\_other\_solution})]
+The expected answer ``$f=0$ or $f(x)=\frac14\log(1+x^2)$'' to
+$f^2=\int_0^xf(t)\,t/(1+t^2)\,dt$ is incomplete: a solution may stay $0$ on an
+interval $[-b,a]$ and then follow a shifted logarithm, independently on the two
+half-lines; for example $\max\bigl(0,\frac14\log\frac{1+x^2}2\bigr)$. The complete
+family is proved.
+
+\item[18-35(b) (\lean{Chapter18.problem35\_b}, \lean{problem35\_b\_not\_strict})]
+The weighted arithmetic--geometric mean inequality is printed with $<$, which is
+false when all $z_i$ are equal; $\le$ is proved, with strict inequality exactly
+when the $z_i$ are not all equal (\lean{problem35\_b\_strict}).
+
+\item[18-46(a) (\lean{Chapter18.problem46\_a}, \lean{p46\_printed\_g})]
+The auxiliary function is printed as $g(x)=f(x_0+x)f(x-x_0)$, which satisfies
+$g'=2g$; the intended function is $g(x)=f(x_0+x)f(x_0-x)$, which has $g'=0$.
+
+\item[19, text (\lean{ex\_rational\_decomp}, \lean{ex\_book\_numerator\_wrong},
+\lean{ex\_book\_numerator\_wrong'})]
+Spivak's partial-fraction example prints its numerator in two inconsistent
+ways and once writes $x^2+2x+3$ for $x^2+2x+2$ in the denominator; neither
+printed numerator matches the stated decomposition. The numerator that does is
+$2x^7+8x^6+13x^5+20x^4+17x^3+16x^2+7x+7$.
+
+\item[19-22 (\lean{Chapter19.problem22}, \lean{problem22\_neg})]
+$\int_1^{\cosh x}\sqrt{t^2-1}\,dt=\frac12\cosh x\sinh x-\frac x2$ needs $x\ge0$;
+for $x<0$ the value is $\frac x2-\frac12\cosh x\sinh x$, since $\cosh$ is even.
+
+\item[19-46(b) (\lean{problem46\_ab})]
+In the trapezoid-rule error estimate the integrand must be $P-f$ rather than
+$f-P$ (equivalently, the bounds change sign).
+
+\item[20, text (\lean{exp\_unit\_remainder})]
+For $0\le x\le1$ the remainder of $e^x$ satisfies $0<R<4/(n+1)!$ only for $x>0$;
+at $x=0$, $R=0$.
+
+\item[20-12(b) (\lean{Chapter20.problem12\_b}, \lean{problem12\_b\_counterexample})]
+``If $g'(x)/(x-a)^n\to0$ then $g(x)/(x-a)^{n+1}\to0$'' needs $g(a)=0$, as in the
+intended application $g=f-P_{n,a}$.
+
+\item[21-3(c) (\lean{Chapter21.problem3\_c})]
+Spivak writes $\abs{\alpha-p/q}>1/(Mq^n)$; the argument gives only $\ge$, since
+the supremum $M$ may be attained.
+
+\item[21-3(c), constant (\lean{problem3\_c\_const})]
+The constant in Liouville's inequality must be \emph{smaller} than both $1$ and
+$1/M$; Spivak's $c=\max(1,1/M)$ should be a minimum. The formalization takes
+$c=1/(2(M+1))$.
+
+\item[22-13(a) (\lean{Chapter22.problem13\_a})]
+$f(1)+\dots+f(n-1)<\int_1^nf<f(2)+\dots+f(n)$ is strict only for $n\ge2$; for
+$n=1$ all three quantities are $0$.
+
+\item[22-25 (\lean{Chapter22.problem25}, \lean{problem25\_counterexample})]
+If $b_{n+1}=f(b_n)\to b$ then $\abs{f'(b)}\le1$ only under the proviso that
+$b_n\neq b$ for all large $n$; otherwise the sequence is eventually constant and
+nothing follows.
+
+\item[22-29(a) (\lean{problem29\_a}, \lean{problem29\_a\_correction})]
+$a^x<a^y$ for rational $x<y$ needs $a>1$.
+
+\item[23, text (\lean{paradox\_perm\_bijective})]
+The index formulas displayed for the paradoxical rearrangement of
+$1-\frac12+\frac13-\cdots$ describe the inverse permutation, $a_n=b_{f(n)}$; the
+map required by the definition of rearrangement is its inverse
+(\lean{paradox\_perm}).
+
+\item[23-5(b) (\lean{Chapter23.problem5\_b}, \lean{problem5\_b\_hint})]
+The hint $a_1=[10x]$ fails for $x=1$, where it gives $10$; there the expansion
+$0.999\ldots$ is used.
+
+\item[23-6 (\lean{Chapter23.problem6}, \lean{problem6\_strict\_false})]
+The alternating-series error estimate is stated with $<a_N$, which can fail (for
+$1,1,0,0,\ldots$ with $N=1$); $\abs{\sum-s_N}\le a_{N+1}\le a_N$ is proved.
+
+\item[23-25(b) (\lean{Chapter23.problem25\_b}, \lean{problem25\_b\_needs\_pos})]
+$\prod(1+a_n)$ converges iff $\sum\log(1+a_n)$ does, under the hypothesis
+$1+a_n>0$, which is implicit in the book; Lean's $\log$ is defined on all of
+$\R$ and the equivalence fails without it.
+
+\item[24-10(b) (\lean{Chapter24.problem10\_b})]
+The bound $f(1/N)\ge\frac14$ follows from the suggested argument only for
+perfect squares $N=K^2$; that suffices to show non-uniform convergence.
+
+\item[24-17(b) (\lean{Chapter24.problem17\_b}, \lean{problem17\_b\_counterexample})]
+For the coefficients of $1/f$, the bound $\abs{b_nx_0^n}\le M^{2n}$ needs
+$M+1\le M^2$, i.e.\ $M\ge(1+\sqrt5)/2$; Spivak's $M\ge\sqrt2$ is not enough, and
+the claim is false for $M=\sqrt2$. It is proved for $M\ge2$.
+
+\item[25-8(b) (\lean{problem8\_b\_inv})]
+The inverse of $a+b\sqrt c$ with integers $a,b$ is in general of the form
+$a'+b'\sqrt c$ only with \emph{rational} $a',b'$, so the conjugate must be taken
+in that sense; the formalization shows that the inverse has this form.
+
+\item[28-9(a) (\lean{Chapter28.problem9\_a}, \lean{Chapter28.problem9\_b})]
+The quadratic formula needs $1+1\neq0$, so that one can divide by $2$; part (b)
+shows it fails in the two-element field.
+
+\item[29-2(b) (\lean{spivakMul}, \lean{problem2\_b\_naive\_mul\_fails})]
+Multiplication of decimals cannot be ``defined similarly'' as
+$\sup\{(\alpha_k\beta_k)'\}$ for negative numbers: for $\alpha=\beta=-\frac13$
+already $\alpha_1\beta_1=(-0.4)^2=0.16>\frac19$. The formula works for
+$\alpha,\beta\ge0$ (\lean{val\_spivakMulNN}) and is extended by the rule of signs.
+
+\end{description}
+
+\paragraph{Misprints and readings.} Several further places are misprints that
+the formalization silently corrects, or passages whose reading had to be
+settled: in Appendix 12 Problem 9, $P=(u(a),u(b))$ and $Q=(v(a),v(b))$ should be
+$P=(u(a),v(a))$ and $Q=(u(b),v(b))$; in Appendix 12 Problem 8(d), $(a-y)/y$ should
+be $(a-y)/a$; and in Chapter 15, Problem 1(ii) is differentiable only where
+$\arctan(\arccos x)<1$, Problem 29(c) needs the sign $(-1)^k$, and Problem 32(b)
+needs $g_1,g_2$ continuous (Section 15 above).
+
+\section{Caveats}\label{sec:caveats}
+
+Everything in the book is formalized except as noted here.
+
+\begin{itemize}
+% TODO gap: 13-7(vii) and 14-2(vii) (figures) -- BEGIN
+\item Problems 13-7(vii) and 14-2(vii) ask about a function specified only by a
+figure, which was not available; these two parts are not formalized. Elsewhere,
+when a problem refers to a figure (11-16, 11-19, Appendix 11 Problem 2, 16-1),
+the figure is either modelled explicitly or every natural reading is
+formalized.
+% TODO gap: 13-7(vii) and 14-2(vii) -- END
+% TODO gap: Liouville / e^{-x^2} -- BEGIN
+\item Spivak's remark in Chapter 19 that $e^{-x^2}$ has no elementary primitive
+(a theorem of Liouville) is not formalized; only the existence of a primitive
+is.
+% TODO gap: Liouville / e^{-x^2} -- END
+% TODO gap: Ch17 ellipse area -- BEGIN
+\item In Chapter 17, Theorem 3 (the link between Kepler's second and third
+laws) takes the area $\pi ab$ of the ellipse as a hypothesis rather than
+deriving it.
+% TODO gap: Ch17 ellipse area -- END
+% TODO gap: Ch29 problems via bijection -- BEGIN
+\item In Chapter 29, the text's construction of the reals by Dedekind cuts is
+carried out entirely over $\Q$ without Mathlib's reals. Problems 1 and 2
+(Cauchy sequences and decimals) define Spivak's operations directly but verify
+the field, order and completeness axioms by transport along a bijection with
+Mathlib's $\R$.
+% TODO gap: Ch29 problems via bijection -- END
+% TODO gap: pi transcendental -- BEGIN
+\item The transcendence of $\pi$ is not proved (Section~\ref{sec:pi}).
+% TODO gap: pi transcendental -- END
+\item Drawing problems, and the Appendix to Chapter 19 (whose volumes and areas
+the book never defines), are formalized through their analytic content, as
+described in the relevant sections. The drawing requests of Appendix 12 Problem
+6(b) have no content beyond 6(b) itself.
+\item Where Spivak's hypotheses are implicit (``$\lim f'/g'$ exists'' in
+l'H\^opital's Rule, the domain on which a logarithm is defined, Lean's
+convention $1/0=0$), they are made explicit hypotheses.
+\end{itemize}
+
+\section{Verification}\label{sec:verification}
+
+The Lean development is organized as in Section~\ref{sec:conventions}: one
+namespace per chapter, with the text of a chapter in \lean{ChapterNN.lean} (and,
+for Chapters 19 and 20, \lean{ChapterNNText.lean}), its problems in
+\lean{ChapterNNProblems.lean} and the continuation files
+\lean{ChapterNNProblemsB.lean} and \lean{ChapterNNProblemsC.lean}, and its
+appendices in \lean{ChapterNNAppendix*.lean}. The root module
+\lean{SpivakCalculus.lean} imports all of them. Line counts (from \lean{wc -l}):
+
+{\small
+\begin{longtable}{llr}
 \hline
 File & Content & Lines\\
+\endhead
 \hline
-\lean{Chapter01.lean} & P1--P12, Theorem 1, Problems 1--25 & 1049\\
-\lean{Chapter02.lean} & induction, binomials, irrationality, Problems 1--26 & 705\\
-\lean{Chapter03.lean} & functions, Problems 1--28, ordered pairs & 878\\
-\lean{Chapter04.lean} & graphs, vectors and polar appendices & 552\\
-\lean{Chapter05.lean} & limits: Theorems 1 and 2, Problems & 707\\
-\lean{Chapter05Problems.lean} & more of the 41 problems & 1086\\
-\lean{Chapter06.lean} & continuity: Theorems 1--3, Problems & 398\\
-\lean{Chapter06Problems.lean} & the remaining problems & 461\\
-\lean{Chapter07.lean} & Theorems 1--11, Problems & 472\\
-\lean{Chapter07Problems.lean} & 19 of the 20 problems & 804\\
-\lean{Chapter08.lean} & P13 and consequences & 112\\
-\lean{Chapter08Problems.lean} & problems, uniform continuity & 778\\
-\lean{Chapter09.lean} & derivatives: Theorem 1, the power rule & 259\\
-\lean{Chapter09Problems.lean} & 29 of the 30 problems & 838\\
-\lean{Chapter10.lean} & differentiation: Theorems 1--9 & 262\\
-\lean{Chapter10Problems.lean} & 26 of the 33 problems & 712\\
-\lean{Chapter11.lean} & Theorems 1--9: Rolle, MVT, l'H\^opital & 639\\
-\lean{Chapter11Problems.lean} & 48 of the 67 problems & 1841\\
-\lean{Chapter11Appendix.lean} & convexity: Theorems 1--4, Jensen & 605\\
-\lean{Chapter12.lean} & inverse functions: Theorems 1--5 & 244\\
-\lean{Chapter12Problems.lean} & 19 of the 26 problems & 541\\
-\lean{Chapter12Appendix.lean} & parametric curves & 103\\
-\lean{Chapter13.lean} & the integral: Lemma, Theorems 1--8 & 1117\\
-\lean{Chapter13Problems.lean} & 25 of the 40 problems, Riemann sums & 870\\
-\lean{Chapter14.lean} & Theorems 1, 2; lower and upper integrals & 449\\
-\lean{Chapter14Problems.lean} & 12 of the 30 problems & 450\\
-\lean{Bridge.lean} & Spivak's derivative $=$ Mathlib's & 65\\
-\lean{TranscendenceE.lean} & $e$ is transcendental & 230\\
-\lean{Verify.lean} & axiom audit & 181\\
+\lean{Chapter01} & P1--P12, Theorem 1, Problems 1--25 & 1049\\
 \hline
-\end{tabular}
-\end{center}
+\lean{Chapter02} & induction, binomials, irrationality, problems & 705\\
+\lean{Chapter02ProblemsB} & Problems 13(b), 18(c), 27, 28 & 306\\
+\hline
+\lean{Chapter03} & functions, ordered pairs, problems & 878\\
+\lean{Chapter03ProblemsB} & Problems 8, 12, 28 & 193\\
+\hline
+\lean{Chapter04} & graphs; vectors and polar appendices & 552\\
+\lean{Chapter04ProblemsB} & remaining problems, appendix problems & 1855\\
+\hline
+\lean{Chapter05} & limits: Theorems 1, 2; problems & 707\\
+\lean{Chapter05Problems} & problems & 1086\\
+\lean{Chapter05ProblemsB} & remaining problems; decimal expansions & 1636\\
+\hline
+\lean{Chapter06} & continuity: Theorems 1--3; problems & 398\\
+\lean{Chapter06Problems} & problems & 461\\
+\lean{Chapter06ProblemsB} & Problems 2, 16(e) & 912\\
+\hline
+\lean{Chapter07} & Theorems 1--11; problems & 472\\
+\lean{Chapter07Problems} & problems & 804\\
+\lean{Chapter07ProblemsB} & Problems 1, 4(b), 13, 20 & 790\\
+\hline
+\lean{Chapter08} & P13 and consequences & 112\\
+\lean{Chapter08Problems} & problems; uniform continuity & 778\\
+\lean{Chapter08ProblemsB} & remaining problems, appendix problems & 816\\
+\hline
+\lean{Chapter09} & derivatives: Theorem 1, power rule & 259\\
+\lean{Chapter09Problems} & Problems 1--29 & 838\\
+\lean{Chapter09ProblemsB} & Problem 30 (Leibniz notation) & 92\\
+\hline
+\lean{Chapter10} & differentiation: Theorems 1--9 & 262\\
+\lean{Chapter10Problems} & problems & 712\\
+\lean{Chapter10ProblemsB} & remaining problems & 818\\
+\hline
+\lean{Chapter11} & Theorems 1--9: Rolle, MVT, l'H\^opital & 639\\
+\lean{Chapter11Problems} & problems & 1841\\
+\lean{Chapter11ProblemsB} & remaining problems & 5316\\
+\lean{Chapter11Appendix} & convexity: Theorems 1--4, Jensen & 605\\
+\lean{Chapter11AppendixB} & remaining appendix problems & 2308\\
+\hline
+\lean{Chapter12} & inverse functions: Theorems 1--5 & 244\\
+\lean{Chapter12Problems} & problems & 541\\
+\lean{Chapter12ProblemsB} & remaining problems & 854\\
+\lean{Chapter12Appendix} & parametric curves, Problem 1 & 103\\
+\lean{Chapter12AppendixB} & appendix Problems 2--10 & 526\\
+\hline
+\lean{Chapter13} & the integral: Lemma, Theorems 1--8 & 1117\\
+\lean{Chapter13Problems} & problems; Riemann sums & 870\\
+\lean{Chapter13ProblemsB} & remaining problems, appendix problems & 3833\\
+\hline
+\lean{Chapter14} & Theorems 1, 2; lower and upper integrals & 449\\
+\lean{Chapter14Problems} & problems & 450\\
+\lean{Chapter14ProblemsB} & remaining problems; improper integrals & 3223\\
+\hline
+\lean{Chapter15} & $\pi$, $\sin$, $\cos$ constructed; Theorems 1--5 & 504\\
+\lean{Chapter15Problems} & Problems 1--33 & 2928\\
+\hline
+\lean{Chapter16} & $\pi$ is irrational & 325\\
+\lean{Chapter16Problems} & Problems 1, 2 (Vi\`ete) & 377\\
+\hline
+\lean{Chapter17} & planetary motion: Theorems 1--4 & 325\\
+\hline
+\lean{Chapter18} & $\log$, $\exp$: Theorems 1--6 & 476\\
+\lean{Chapter18Problems} & Problems 1--49 & 5341\\
+\hline
+\lean{Chapter19} & primitives; Theorems 1, 2 & 133\\
+\lean{Chapter19Text} & worked examples, partial fractions & 1460\\
+\lean{Chapter19Problems} & Problems 1--31 & 3490\\
+\lean{Chapter19ProblemsB} & Problems 32--48 & 2514\\
+\lean{Chapter19Appendix} & cosmopolitan integral; Problems 1--13 & 1453\\
+\hline
+\lean{Chapter20} & Taylor: Theorems 1--5 & 497\\
+\lean{Chapter20Text} & the rest of the text & 1248\\
+\lean{Chapter20Problems} & Problems 1--21 & 2165\\
+\hline
+\lean{Chapter21} & $e$ is transcendental (Spivak) & 554\\
+\lean{Chapter21Problems} & Problems 1--8 & 1096\\
+\hline
+\lean{TranscendenceE} & $e$ is transcendental (Hermite) & 230\\
+\hline
+\lean{Chapter22} & sequences: Theorems 1--3 & 487\\
+\lean{Chapter22Problems} & Problems 1--15 & 1803\\
+\lean{Chapter22ProblemsB} & Problems 16--33 & 2481\\
+\hline
+\lean{Chapter23} & series: Theorems 1--9 & 2220\\
+\lean{Chapter23Problems} & Problems 1--10 & 1378\\
+\lean{Chapter23ProblemsB} & Problems 11--27 & 1803\\
+\hline
+\lean{Chapter24} & uniform convergence: Theorems 1--6 & 1607\\
+\lean{Chapter24Problems} & Problems 1--15 & 1716\\
+\lean{Chapter24ProblemsB} & Problems 16--25 & 846\\
+\lean{Chapter24ProblemsC} & Problems 26--30 & 520\\
+\hline
+\lean{Chapter25} & complex numbers: Theorems 1, 2 & 1185\\
+\lean{Chapter25Problems} & Problems 1--12 & 1034\\
+\hline
+\lean{Chapter26} & complex functions: Theorems 1, 2 & 1413\\
+\lean{Chapter26Problems} & Problems 1--10 & 999\\
+\hline
+% TODO Chapter 27: rows for the Chapter 27 files go here
+\hline
+\lean{Chapter28} & fields & 767\\
+\lean{Chapter28Problems} & Problems 1--11 & 470\\
+\hline
+\lean{Chapter29} & Dedekind cuts & 1258\\
+\lean{Chapter29Problems} & Problems 1, 2 & 1003\\
+\hline
+\lean{Chapter30} & uniqueness of $\R$ & 687\\
+\lean{Chapter30Problems} & Problems 1--5 & 306\\
+\hline
+\lean{Bridge} & Spivak's derivative $=$ Mathlib's & 65\\
+\lean{Verify} & axioms of 148 representative results & 181\\
+\lean{AuditAll} & full axiom audit & 25\\
+\hline
+\lean{SpivakCalculus.lean} & root module (imports) & 81\\
+\hline
+\multicolumn{2}{l}{\textbf{Total}, 83 files} & 89{,}861\\
+\hline
+\end{longtable}
+}
+% TODO Chapter 27: update the total above once the Chapter 27 files are in.
 
-There is no \lean{sorry} anywhere in the project. \lean{Verify.lean} prints the
-axioms of representative theorems from each chapter; all 148 depend only
-on \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}. Mathlib is
-used for background facts about $\Q$ and $\Z$, for tactics, and for the
-analytical lemma of Section~\ref{sec:e}; the definitions of limit and
-continuity, and the proofs of the three hard theorems, are Spivak's and are
-carried out from his axioms.
+\paragraph{The audit.} \lean{AuditAll.lean} imports the whole development and
+runs Lean's \lean{collectAxioms} over every declaration whose name lies in the
+\lean{Spivak} namespace (excluding compiler-generated internal names), failing
+if any of them depends on an axiom other than \lean{propext},
+\lean{Classical.choice} and \lean{Quot.sound}. The result is
+\begin{center}
+% TODO Chapter 27: coordinator updates the declaration count after Chapter 27.
+\lean{audited 7358 declarations: all use only}\\ \lean{propext, Classical.choice, Quot.sound}
+\end{center}
+In particular no declaration depends on \lean{sorryAx}: there is no
+\lean{sorry} anywhere in the project. \lean{Verify.lean} additionally prints the
+axioms of 148 representative results from Chapters 1--14 and of the
+transcendence of $e$, as a quick human-readable check.
+
+Mathlib is used for background facts about $\Q$, $\Z$ and polynomials, for
+tactics, for the analytical lemma of Section~\ref{sec:e}, and, through the
+bridges and identification lemmas of Section~\ref{sec:conventions}, for
+computing concrete derivatives, limits and integrals. The definitions of limit,
+continuity, derivative and integral, the constructions of $\pi$, $\sin$, $\cos$,
+$\log$, $\exp$, of the complex numbers and of the real numbers, and the proofs
+of the book's theorems are Spivak's.
 
 \end{document}

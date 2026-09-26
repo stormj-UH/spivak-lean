@@ -1,9 +1,10 @@
 /-
 # Spivak, *Calculus*, Chapter 11: Problems
 
-The problems of Chapter 11, in Spivak's numbering.  Problems that ask only for a
-sketch (2, 3, 19–22) or that are pure trigonometric geometry are listed in
-`PROGRESS.md` rather than formalized.  Concrete derivatives are computed through
+The problems of Chapter 11, in Spivak's numbering.  The sketching problems
+(2, 3, 19–22) and several others are in `Chapter11ProblemsB`; Problems 6(a)–(c), 34(d),
+the literal form of 32, the left-hand case of 51(a) and the local-minimum case of
+Theorem 2 are in `Chapter11Audit`.  Concrete derivatives are computed through
 `Spivak.Bridge`, which shows Spivak's `ε`–`δ` derivative agrees with Mathlib's.
 -/
 import SpivakCalculus.Chapter11
@@ -387,19 +388,80 @@ theorem problem28_a {f : ℝ → ℝ} (hf : ∀ x, HasDerivAtPoint f x (Real.sin
     simpa using neg_deriv (Bridge.hasDeriv_cos x)
   exact ⟨f 0 + Real.cos 0, fun x => by linarith [corollary2_global hf hg x]⟩
 
-theorem problem28_b {f : ℝ → ℝ} (hf : ∀ x, HasDerivAtPoint f x (x ^ 3)) :
-    ∃ c, ∀ x, f x = x ^ 4 / 4 + c := by
-  have hg : ∀ x : ℝ, HasDerivAtPoint (fun x => x ^ 4 / 4) x (x ^ 3) := fun x => by
-    exact Bridge.of_hasDerivAt (((hasDerivAt_pow 4 x).div_const 4).congr_deriv (by norm_num))
-  exact ⟨f 0 - 0 ^ 4 / 4, fun x => by linarith [corollary2_global hf hg x]⟩
+/-- Problem 28(b): the functions with `f''(x) = x³` are exactly `x⁵/20 + cx + d`.
+(An earlier version had `f'(x) = x³`: the OCR had lost a prime.) -/
+theorem problem28_b {f f' : ℝ → ℝ} (hf : ∀ x, HasDerivAtPoint f x (f' x))
+    (hf' : ∀ x, HasDerivAtPoint f' x (x ^ 3)) :
+    ∃ c d, ∀ x, f x = x ^ 5 / 20 + c * x + d := by
+  have hg1 : ∀ x : ℝ, HasDerivAtPoint (fun x => x ^ 4 / 4) x (x ^ 3) := fun x =>
+    Bridge.of_hasDerivAt (((hasDerivAt_pow 4 x).div_const 4).congr_deriv (by norm_num))
+  set c := f' 0 with hc
+  have e1 : ∀ x, f' x = x ^ 4 / 4 + c := fun x => by
+    have := corollary2_global hf' hg1 x; norm_num at this; linarith
+  have hg0 : ∀ x : ℝ, HasDerivAtPoint (fun x => x ^ 5 / 20 + c * x) x (x ^ 4 / 4 + c) :=
+    fun x => Bridge.of_hasDerivAt ((((hasDerivAt_pow 5 x).div_const 20).add
+      ((hasDerivAt_id' x).const_mul c)).congr_deriv (by norm_num; ring))
+  have hf2 : ∀ x, HasDerivAtPoint f x (x ^ 4 / 4 + c) := fun x => e1 x ▸ hf x
+  refine ⟨c, f 0, fun x => ?_⟩
+  have := corollary2_global hf2 hg0 x
+  norm_num at this; linarith
 
-theorem problem28_c {f : ℝ → ℝ} (hf : ∀ x, HasDerivAtPoint f x (x + x ^ 2)) :
-    ∃ c, ∀ x, f x = x ^ 2 / 2 + x ^ 3 / 3 + c := by
-  have hg : ∀ x : ℝ, HasDerivAtPoint (fun x => x ^ 2 / 2 + x ^ 3 / 3) x (x + x ^ 2) :=
-    fun x => by
-      exact Bridge.of_hasDerivAt ((((hasDerivAt_pow 2 x).div_const 2).add
-        ((hasDerivAt_pow 3 x).div_const 3)).congr_deriv (by norm_num))
-  exact ⟨f 0 - (0 ^ 2 / 2 + 0 ^ 3 / 3), fun x => by linarith [corollary2_global hf hg x]⟩
+/-- Problem 28(b), conversely: every `x⁵/20 + cx + d` has second derivative `x³`. -/
+theorem problem28_b_conv (c d x : ℝ) :
+    HasDerivAtPoint (fun x => x ^ 5 / 20 + c * x + d) x (x ^ 4 / 4 + c) ∧
+      HasDerivAtPoint (fun x => x ^ 4 / 4 + c) x (x ^ 3) :=
+  ⟨Bridge.of_hasDerivAt (((((hasDerivAt_pow 5 x).div_const 20).add
+      ((hasDerivAt_id' x).const_mul c)).add_const d).congr_deriv (by norm_num; ring)),
+    Bridge.of_hasDerivAt ((((hasDerivAt_pow 4 x).div_const 4).add_const c).congr_deriv
+      (by norm_num))⟩
+
+/-- Problem 28(c): the functions with `f'''(x) = x + x²` are exactly
+`x⁴/24 + x⁵/60 + ax² + bx + c`.  (An earlier version had `f'(x) = x + x²`: the OCR had
+lost two primes.) -/
+theorem problem28_c {f f' f'' : ℝ → ℝ} (hf : ∀ x, HasDerivAtPoint f x (f' x))
+    (hf' : ∀ x, HasDerivAtPoint f' x (f'' x)) (hf'' : ∀ x, HasDerivAtPoint f'' x (x + x ^ 2)) :
+    ∃ a b c, ∀ x, f x = x ^ 4 / 24 + x ^ 5 / 60 + a * x ^ 2 + b * x + c := by
+  have hg2 : ∀ x : ℝ, HasDerivAtPoint (fun x => x ^ 2 / 2 + x ^ 3 / 3) x (x + x ^ 2) :=
+    fun x => Bridge.of_hasDerivAt ((((hasDerivAt_pow 2 x).div_const 2).add
+      ((hasDerivAt_pow 3 x).div_const 3)).congr_deriv (by norm_num))
+  set A := f'' 0 with hA
+  have e2 : ∀ x, f'' x = x ^ 2 / 2 + x ^ 3 / 3 + A := fun x => by
+    have := corollary2_global hf'' hg2 x; norm_num at this; linarith
+  have hg1 : ∀ x : ℝ, HasDerivAtPoint (fun x => x ^ 3 / 6 + x ^ 4 / 12 + A * x) x
+      (x ^ 2 / 2 + x ^ 3 / 3 + A) :=
+    fun x => Bridge.of_hasDerivAt (((((hasDerivAt_pow 3 x).div_const 6).add
+      ((hasDerivAt_pow 4 x).div_const 12)).add ((hasDerivAt_id' x).const_mul A)).congr_deriv
+      (by norm_num; ring))
+  have hf1 : ∀ x, HasDerivAtPoint f' x (x ^ 2 / 2 + x ^ 3 / 3 + A) := fun x => e2 x ▸ hf' x
+  set B := f' 0 with hB
+  have e1 : ∀ x, f' x = x ^ 3 / 6 + x ^ 4 / 12 + A * x + B := fun x => by
+    have := corollary2_global hf1 hg1 x; norm_num at this; linarith
+  have hg0 : ∀ x : ℝ, HasDerivAtPoint (fun x => x ^ 4 / 24 + x ^ 5 / 60 + A / 2 * x ^ 2 + B * x)
+      x (x ^ 3 / 6 + x ^ 4 / 12 + A * x + B) :=
+    fun x => Bridge.of_hasDerivAt ((((((hasDerivAt_pow 4 x).div_const 24).add
+      ((hasDerivAt_pow 5 x).div_const 60)).add ((hasDerivAt_pow 2 x).const_mul (A / 2))).add
+      ((hasDerivAt_id' x).const_mul B)).congr_deriv (by norm_num; ring))
+  have hf0 : ∀ x, HasDerivAtPoint f x (x ^ 3 / 6 + x ^ 4 / 12 + A * x + B) :=
+    fun x => e1 x ▸ hf x
+  refine ⟨A / 2, B, f 0, fun x => ?_⟩
+  have := corollary2_global hf0 hg0 x
+  norm_num at this; linarith
+
+/-- Problem 28(c), conversely: each such function has `f''' = x + x²`. -/
+theorem problem28_c_conv (a b c x : ℝ) :
+    HasDerivAtPoint (fun x => x ^ 4 / 24 + x ^ 5 / 60 + a * x ^ 2 + b * x + c) x
+        (x ^ 3 / 6 + x ^ 4 / 12 + 2 * a * x + b) ∧
+      HasDerivAtPoint (fun x => x ^ 3 / 6 + x ^ 4 / 12 + 2 * a * x + b) x
+        (x ^ 2 / 2 + x ^ 3 / 3 + 2 * a) ∧
+      HasDerivAtPoint (fun x => x ^ 2 / 2 + x ^ 3 / 3 + 2 * a) x (x + x ^ 2) :=
+  ⟨Bridge.of_hasDerivAt (((((((hasDerivAt_pow 4 x).div_const 24).add
+      ((hasDerivAt_pow 5 x).div_const 60)).add ((hasDerivAt_pow 2 x).const_mul a)).add
+      ((hasDerivAt_id' x).const_mul b)).add_const c).congr_deriv (by norm_num; ring)),
+    Bridge.of_hasDerivAt ((((((hasDerivAt_pow 3 x).div_const 6).add
+      ((hasDerivAt_pow 4 x).div_const 12)).add
+      ((hasDerivAt_id' x).const_mul (2 * a))).add_const b).congr_deriv (by norm_num; ring)),
+    Bridge.of_hasDerivAt (((((hasDerivAt_pow 2 x).div_const 2).add
+      ((hasDerivAt_pow 3 x).div_const 3)).add_const (2 * a)).congr_deriv (by norm_num))⟩
 
 /-! ## Problem 29: falling bodies -/
 
@@ -489,6 +551,10 @@ theorem problem31_b {f f' : ℝ → ℝ} {L M : ℝ} (hd : ∀ x, HasDerivAtPoin
 
 /-! ## Problem 32: the zeros of `f` and `g` separate each other -/
 
+/-- Problem 32 in its usual form, with `fg' − f'g ≠ 0` everywhere.  The book prints the
+hypothesis as `fg' − f'g = 0`, together with "`a`, `b` adjacent zeros of `f`" and
+"`g(a)`, `g(b)` not both `0`"; that literal statement is also true and is proved as
+`problem32_printed` in `Chapter11Audit`. -/
 theorem problem32 {f g f' g' : ℝ → ℝ} (hf : ∀ x, HasDerivAtPoint f x (f' x))
     (hg : ∀ x, HasDerivAtPoint g x (g' x)) (hW : ∀ x, f x * g' x - f' x * g x ≠ 0)
     {a b : ℝ} (hab : a < b) (ha : f a = 0) (hb : f b = 0) : ∃ x ∈ Ioo a b, g x = 0 := by

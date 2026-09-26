@@ -251,8 +251,9 @@ theorem problem1_iv :
       rw [← Real.exp_nat_mul]; ring_nf
   · exact not_unif_of_not_cont (fun n => contOn_of_continuous (by fun_prop) _) delta0_not_cont
 
-/-- **Problem 1 (v).** `fₙ(x) = e^{-x²/n}` on `ℝ` converges pointwise to `1`, not uniformly
-(`fₙ(√n) = e⁻¹`). -/
+/-- **Problem 1 (v)**, read as `fₙ(x) = e^{-x²/n}` on `ℝ`: converges pointwise to `1`, not
+uniformly (`fₙ(√n) = e⁻¹`).  The book prints `fₙ(x) = e^{-x²}/n`, which converges to `0`
+uniformly; that is `Chapter24Audit.problem1_v'`. -/
 theorem problem1_v :
     PtwiseLimOn (fun n x => Real.exp (-(x ^ 2 / n))) (fun _ => 1) univ ∧
       ¬ UnifLimOn (fun n x => Real.exp (-(x ^ 2 / n))) (fun _ => 1) univ := by
@@ -1041,8 +1042,8 @@ theorem p10_tail (K : ℕ) (hK : 1 ≤ K) (M : ℕ) (hM : K ≤ M) :
 
 /-- **Problem 10 (b).** `f(1/K²) ≥ 1/4` for every `K ≥ 1` (using the estimate above with
 `N = K²`), so the series does not converge uniformly on `ℝ` (the terms are continuous and
-`f(0) = 0`).  **Correction to Spivak:** the bound `f(1/N) ≥ 1/4` is obtained this way for perfect
-squares `N = K²` (for general `N` the same argument gives `N/(4⌈√N⌉²)`); this suffices. -/
+`f(0) = 0`).  Spivak's bound `f(1/N) ≥ 1/4` holds for every `N ≥ 1`, as printed; that is
+`Chapter24Audit.problem10_b'` (the terms with `n < √N` must be counted as well). -/
 theorem problem10_b :
     (∀ K : ℕ, 1 ≤ K → 1 / 4 ≤ p10F (1 / (K : ℝ) ^ 2)) ∧ ¬ UnifSumsTo p10f p10F univ := by
   have hK4 : ∀ K : ℕ, 1 ≤ K → 1 / 4 ≤ p10F (1 / (K : ℝ) ^ 2) := by

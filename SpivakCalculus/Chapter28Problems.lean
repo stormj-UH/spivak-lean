@@ -282,8 +282,9 @@ theorem problem8_b {a b : F} (ha : a ≠ 0) (hb : b * b = a) :
 /-- **Problem 9 (a)** (with the hypothesis that makes it correct).  If `r² = b² - 4c`
 and `1 + 1 ≠ 0`, then `x = (-b + r)/2` solves `x² + bx + c = 0`.
 
-**Correction to Spivak:** the hypothesis `1 + 1 ≠ 0` is needed (so that dividing by
-`2 = 1 + 1` makes sense); part (b) shows the statement fails without it. -/
+The hypothesis `1 + 1 ≠ 0` is needed (so that dividing by `2 = 1 + 1` makes sense).
+This is not an error in the book: finding exactly this flaw is what Spivak asks for in
+part (b), which shows the statement fails without it. -/
 theorem problem9_a {b c r : F} (h2 : (1 : F) + 1 ≠ 0) (hr : r * r = b * b - 4 * c) :
     let x := (-b + r) / (1 + 1)
     x * x + b * x + c = 0 := by

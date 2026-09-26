@@ -774,8 +774,9 @@ open Classical in
 noncomputable def f7v (x : ℝ) : ℝ := if ∃ p q : ℚ, x = p + q * Real.sqrt 2 then 1 else 0
 
 open Classical in
-/-- Problem 7(vi): `f(x) = 1/x` for `0 < x ≤ 1`, `0` for `x = 0` or `x > 1`. -/
-noncomputable def f7vi (x : ℝ) : ℝ := if 0 < x ∧ x ≤ 1 then 1 / x else 0
+/-- Problem 7(vi): `f(x) = 1/[1/x]` for `0 < x ≤ 1`, `0` for `x = 0` or `x > 1`.
+(An earlier version read the OCR'd text as `1/x`; the book has `1/[1/x]`.) -/
+noncomputable def f7vi (x : ℝ) : ℝ := if 0 < x ∧ x ≤ 1 then 1 / (⌊1 / x⌋ : ℝ) else 0
 
 theorem integral_sub_two : integral (fun x : ℝ => x - 2) 1 2 = -1 / 2 := by
   rw [ftc_mathlib (G := fun x => x ^ 2 / 2 - 2 * x) (by norm_num) (by fun_prop) (fun x => by
@@ -888,17 +889,6 @@ theorem problem7_v : ¬ Integrable f7v 0 2 := by
     obtain ⟨q, h1, h2⟩ := exists_rat_btwn hxy
     refine ⟨q, ⟨h1.le, h2.le⟩, ?_⟩
     unfold f7v; rw [if_pos ⟨q, 0, by simp⟩]
-
-/-- Problem 7(vi): not integrable on `[0, 2]`, since it is unbounded there. -/
-theorem problem7_vi : ¬ Integrable f7vi 0 2 := by
-  rintro ⟨⟨M, hM⟩, _⟩
-  have hx : (0:ℝ) < 1 / (|M| + 1) := by positivity
-  have hx1 : 1 / (|M| + 1) ≤ (1:ℝ) := by
-    rw [div_le_one (by positivity)]; linarith [abs_nonneg M]
-  have := hM (1 / (|M| + 1)) ⟨hx.le, by linarith⟩
-  unfold f7vi at this
-  rw [if_pos ⟨hx, hx1⟩, one_div_one_div, abs_of_pos (by positivity)] at this
-  linarith [le_abs_self M]
 
 /-! ## Problem 8: areas -/
 
@@ -1700,6 +1690,133 @@ theorem problem20_d : MonotoneOn f20d (Icc 0 1) ∧
         abs_of_pos hε] at hy
       exact lt_irrefl _ hy
 
+
+/-! ## Problem 7(vi) (placed here because it uses Problem 20) -/
+
+/-- On `(1/(k+1), 1/k]` (`k ≥ 1`), `[1/y] = k`, so `f(y) = 1/k`. -/
+theorem f7vi_piece {k : ℕ} (hk : 1 ≤ k) {y : ℝ} (h1 : 1 / ((k : ℝ) + 1) < y) (h2 : y ≤ 1 / k) :
+    f7vi y = 1 / k := by
+  have hk0 : (0:ℝ) < k := by exact_mod_cast hk
+  have hy0 : 0 < y := lt_trans (by positivity) h1
+  have hy1 : y ≤ 1 := h2.trans (by rw [div_le_one hk0]; exact_mod_cast hk)
+  unfold f7vi
+  rw [if_pos ⟨hy0, hy1⟩]
+  have hfl : ⌊1 / y⌋ = (k : ℤ) := by
+    rw [Int.floor_eq_iff]
+    constructor
+    · push_cast
+      rw [le_div_iff₀ hy0]
+      rw [le_div_iff₀ hk0] at h2
+      linarith
+    · push_cast
+      rw [div_lt_iff₀ hy0]
+      rw [div_lt_iff₀ (by positivity)] at h1
+      linarith
+  rw [hfl]; push_cast; ring
+
+theorem f7vi_bounds (x : ℝ) : 0 ≤ f7vi x ∧ f7vi x ≤ 1 := by
+  unfold f7vi
+  split_ifs with h
+  · have h1 : (1:ℝ) ≤ 1 / x := by rw [le_div_iff₀ h.1]; linarith [h.2]
+    have hfy : (1:ℤ) ≤ ⌊1 / x⌋ := Int.le_floor.mpr (by simpa using h1)
+    have hfy' : (1:ℝ) ≤ (⌊1 / x⌋ : ℝ) := by exact_mod_cast hfy
+    exact ⟨by positivity, by rw [div_le_one (by linarith)]; exact hfy'⟩
+  · exact ⟨le_rfl, zero_le_one⟩
+
+theorem f7vi_mono : MonotoneOn f7vi (Icc 0 1) := by
+  refine problem20_d.1.congr (fun x hx => ?_)
+  unfold f7vi f20d
+  rcases hx.1.lt_or_eq with h0 | h0
+  · rw [if_pos ⟨h0, hx.2⟩]
+  · subst h0; simp
+
+/-- Problem 7(vi): `f(x) = 1/[1/x]` on `(0, 1]` (and `0` elsewhere) is integrable on `[0, 2]`:
+it is nondecreasing on `[0, 1]` (Problem 20) and `0` on `(1, 2]`.  Its integral is
+`∑_{n ≥ 1} (1/n)(1/n − 1/(n+1)) = ∑ 1/n² − 1 = π²/6 − 1`. -/
+theorem problem7_vi : Integrable f7vi 0 2 ∧ integral f7vi 0 2 = Real.pi ^ 2 / 6 - 1 := by
+  have hInt01 : Integrable f7vi 0 1 := problem20_c f7vi_mono one_pos
+  have hbdd : ∀ p q, BddOn f7vi p q := fun p q => ⟨1, fun x _ => by
+    rw [abs_of_nonneg (f7vi_bounds x).1]; exact (f7vi_bounds x).2⟩
+  -- `[1, 2]`: `f = 0` on `(1, 2)`
+  have h12 := integral_const_Ioo (c := 0) one_lt_two (hbdd 1 2) (fun z hz => by
+    unfold f7vi; rw [if_neg (fun h => by linarith [h.2, hz.1])])
+  have hsplit := split_at zero_lt_one one_lt_two hInt01 h12.1
+  refine ⟨hsplit.1, ?_⟩
+  rw [hsplit.2, h12.2, zero_mul, add_zero]
+  -- the integrals `I n = ∫₀^{1/(n+1)} f`
+  set I : ℕ → ℝ := fun n => integral f7vi 0 (1 / ((n : ℝ) + 1)) with hI
+  have hpos : ∀ n : ℕ, (0:ℝ) < 1 / ((n : ℝ) + 1) := fun n => by positivity
+  have hle1 : ∀ n : ℕ, 1 / ((n : ℝ) + 1) ≤ 1 := fun n => by
+    rw [div_le_one (by positivity)]; linarith [(Nat.cast_nonneg n : (0:ℝ) ≤ n)]
+  have hIntn : ∀ n : ℕ, Integrable f7vi 0 (1 / ((n : ℝ) + 1)) := fun n =>
+    integrable_sub hInt01 le_rfl (hpos n) (hle1 n)
+  -- `f(1/(n+1)) = 1/(n+1)`
+  have hval : ∀ n : ℕ, f7vi (1 / ((n : ℝ) + 1)) = 1 / ((n : ℝ) + 1) := fun n => by
+    have := f7vi_piece (k := n + 1) (by omega) (y := 1 / ((n : ℝ) + 1))
+      (by push_cast; exact one_div_lt_one_div_of_lt (by positivity) (by linarith))
+      (by push_cast; exact le_rfl)
+    simpa using this
+  -- bounds `0 ≤ I n ≤ 1/(n+1)²`
+  have hIb : ∀ n : ℕ, 0 ≤ I n ∧ I n ≤ 1 / ((n : ℝ) + 1) * (1 / ((n : ℝ) + 1)) := fun n => by
+    have h := theorem7 (m := 0) (M := 1 / ((n : ℝ) + 1)) (hpos n) (hIntn n)
+      (fun x hx => (f7vi_bounds x).1) (fun x hx => by
+        have := f7vi_mono ⟨hx.1, hx.2.trans (hle1 n)⟩ ⟨(hpos n).le, hle1 n⟩ hx.2
+        rwa [hval n] at this)
+    simp only [I]
+    constructor
+    · linarith [h.1]
+    · linarith [h.2]
+  -- one step: `I n = I (n+1) + (1/(n+1))(1/(n+1) − 1/(n+2))`
+  have hstep : ∀ n : ℕ, I n = I (n + 1) +
+      1 / ((n : ℝ) + 1) * (1 / ((n : ℝ) + 1) - 1 / ((n : ℝ) + 2)) := fun n => by
+    have hlt : 1 / ((n : ℝ) + 2) < 1 / ((n : ℝ) + 1) :=
+      one_div_lt_one_div_of_lt (by positivity) (by linarith)
+    have hr := theorem4_restrict (by positivity) hlt (hIntn n)
+    have hc := integral_const_Ioo (c := 1 / ((n : ℝ) + 1)) hlt (hbdd _ _) (fun z hz => by
+      have := f7vi_piece (k := n + 1) (by omega) (y := z)
+        (by push_cast; rw [show (n : ℝ) + 1 + 1 = n + 2 by ring]; exact hz.1)
+        (by push_cast; exact hz.2.le)
+      simpa using this)
+    have e : ((n + 1 : ℕ) : ℝ) + 1 = (n : ℝ) + 2 := by push_cast; ring
+    simp only [I, e]
+    rw [hr.2.2, hc.2]
+  -- telescoping
+  have htel : ∀ N : ℕ, I 0 = I N + ∑ k ∈ Finset.range N,
+      1 / ((k : ℝ) + 1) * (1 / ((k : ℝ) + 1) - 1 / ((k : ℝ) + 2)) := by
+    intro N
+    induction N with
+    | zero => simp
+    | succ N ih => rw [ih, hstep N, Finset.sum_range_succ]; ring
+  have hsum : ∀ N : ℕ, ∑ k ∈ Finset.range N,
+      1 / ((k : ℝ) + 1) * (1 / ((k : ℝ) + 1) - 1 / ((k : ℝ) + 2)) =
+      ∑ i ∈ Finset.range (N + 1), 1 / (i : ℝ) ^ 2 - 1 + 1 / ((N : ℝ) + 1) := by
+    intro N
+    induction N with
+    | zero => simp
+    | succ N ih =>
+      rw [Finset.sum_range_succ, ih, Finset.sum_range_succ (n := N + 1)]
+      push_cast
+      field_simp
+      ring
+  -- pass to the limit
+  have hS := (Filter.tendsto_add_atTop_iff_nat 1).mpr hasSum_zeta_two.tendsto_sum_nat
+  have hIt : Filter.Tendsto I Filter.atTop (nhds 0) := by
+    have h0 : Filter.Tendsto (fun n : ℕ => 1 / ((n : ℝ) + 1) * (1 / ((n : ℝ) + 1)))
+        Filter.atTop (nhds 0) := by
+      simpa using tendsto_one_div_add_atTop_nhds_zero_nat.mul
+        (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ))
+    exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h0
+      (fun n => (hIb n).1) (fun n => (hIb n).2)
+  have hS' : Filter.Tendsto (fun N : ℕ => ∑ i ∈ Finset.range (N + 1), 1 / (i : ℝ) ^ 2)
+      Filter.atTop (nhds (I 0 + 1 - 0 - 0)) := by
+    have : ∀ N : ℕ, ∑ i ∈ Finset.range (N + 1), 1 / (i : ℝ) ^ 2 =
+        I 0 + 1 - 1 / ((N : ℝ) + 1) - I N := fun N => by
+      have := htel N; rw [hsum N] at this; linarith
+    simp_rw [this]
+    exact ((tendsto_const_nhds.sub tendsto_one_div_add_atTop_nhds_zero_nat).sub hIt)
+  have := tendsto_nhds_unique hS' hS
+  have h1 : integral f7vi 0 1 = I 0 := by simp [I]
+  rw [h1]; linarith
 
 /-! ## Problem 21: the integral of an inverse function -/
 
