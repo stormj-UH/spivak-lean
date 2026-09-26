@@ -140,7 +140,9 @@ What the audit produced:
 - **The figure problems, done from the actual figures.** 13-7(vii) and 14-2(vii)
   (the sawtooth of tents of Figures 15 and 6, `ChapterFigures`); 11-16, 11-19,
   Appendix 11 Problem 2 and Appendix 19 Problem 6 (`ChapterFiguresB`).
-- **Errors in Spivak's answer section** — eleven of them; see below.
+- **Errors in Spivak's answer section** — eleven of them; see below. A later audit of
+  the 4th edition's answers found five more that both editions print (4-7(a), 11-25(c),
+  11-28(c), 18-7(e), 20-3(iii)); they are recorded on the `fourth-edition` branch.
 
 ## Gaps closed
 

@@ -43,7 +43,9 @@ Problem numbers are the 3rd edition's throughout.
 - **About sixty statements are false or unusable as printed.** Each is marked
   **Correction to Spivak:** in its docstring and listed in
   [PROGRESS.md](PROGRESS.md); they include **eleven errors in Spivak's own
-  answer section**, where the development's value was right in every case.
+  answer section**, where the development's value was right in every case. (A
+  later audit of the 4th edition's answers found five more that both editions
+  print; they are recorded on the `fourth-edition` branch.)
 
 See [PROGRESS.md](PROGRESS.md) for the per-chapter status, the full list of
 corrections, and the remaining caveats.
