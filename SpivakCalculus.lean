@@ -3,7 +3,7 @@
 
 Every chapter's text and every problem, with the audit against the printed
 book and the closed gaps.  `SpivakCalculus.Fourth.*` (4th edition) is not
-imported here; see `SpivakCalculusFourth.lean`.
+imported here; see `SpivakCalculus/Fourth.lean`.
 -/
 import SpivakCalculus.AppendixAudit
 import SpivakCalculus.Bridge
