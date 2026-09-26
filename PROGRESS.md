@@ -208,7 +208,8 @@ What the audit produced:
 - **The figure problems, done from the actual figures.** 13-7(vii) and 14-2(vii)
   (the sawtooth of tents of Figures 15 and 6, `ChapterFigures`); 11-16, 11-19,
   Appendix 11 Problem 2 and Appendix 19 Problem 6 (`ChapterFiguresB`).
-- **Errors in Spivak's answer section** — eleven of them; see below.
+- **Errors in Spivak's answer section** — sixteen in the 3rd edition, eight of which
+  survive into the 4th; see below.
 
 ## Gaps closed
 
@@ -331,8 +332,10 @@ Also silently corrected: Appendix 12 Problem 9 (`P`, `Q`) and 8(d)
 
 ### (b) Spivak's answer section (3rd ed., pp. 609–654)
 
-Checked entry by entry. In each case the development's value was already
-correct, and the answer section is wrong.
+Checked entry by entry, first against the 3rd edition and then again against the
+4th. In each case the development's value was already correct, and the answer
+section is wrong. The last five rows were missed by the first pass and found by
+the 4th-edition audit; all five are printed word for word in both editions.
 
 | Problem | Spivak's answer (page) | The correct value | Lean |
 |---|---|---|---|
@@ -348,11 +351,40 @@ correct, and the answer section is wrong.
 | 20-8(iii) | `cᵢ = (i + 1)aᵢ` (p. 647) | `cᵢ = (i + 1)a_{i+1}` | `Chapter20.problem8_iii` |
 | 24-6 | `f⁽ᵏ⁾(0) = (−1)ⁿ/(2n+1)!` for `k = 2n` (p. 650) | that is the Taylor *coefficient*; `f⁽ᵏ⁾(0) = k!aₖ = (−1)ⁿ/(2n+1)` | `Chapter24.problem6` |
 | 27-3(iii) | radius `∞` for `∑ n!zⁿ/nⁿ` (p. 651) | radius `e`: `ⁿ√(n!)/n → 1/e`, not `0` | `Chapter27.problem3_ii`, `Chapter27Audit.answer_3_iii_not_infinite` |
+| 4-7(a) | the line as `y = (−A/B)x + (−C/A)` (p. 614) | the constant term is `−C/B` (the printed one divides by `A`, which may be `0`) | `Fourth.ans04_problem7_a`, `ans04_problem7_a_printed_false` |
+| 11-25(c) | "then `−M ≤ f(x) ≤ M`" (p. 637) | the step is about `f'(x)`; the final inequality is right | `Fourth.ans11_problem28_c`, `ans11_problem28_c_printed_false` |
+| 11-28(c) | "`f''(x) = x² + x³/3 + a`" (p. 637) | `x²/2 + x³/3 + a`; the final formula for `f` is right | `Fourth.ans11_problem31_c` |
+| 18-7(e) | `sinh x = (eˣ + e⁻ˣ)/2`, with derivative `cosh x = (eˣ − e⁻ˣ)/2` | the two formulas are the wrong way round | `Fourth.answer18_8_e_printed_false` |
+| 20-3(iii) | the sum printed with `2ⁱ` for `2²ⁱ⁺¹` | the printed sum is `≈ 0.92`; `sin(½) ≈ 0.48` | `Fourth.answer20_3_iii_printed_false` |
 
 Two further slips with no mathematical content: the answer section mislabels the
 parts of Problem 4-1 (its "(iii)" is the answer to (ii)), and the answer to
 27-2(i) writes the ratio of successive terms as `((n+1)/n)²|z|` for
 `(n/(n+1))²|z|` (the limit is unaffected; the 4th edition corrects it).
+
+### The 4th edition's answer section
+
+Audited entry by entry in the same way (`Fourth/Answers01to14.lean`,
+`Fourth/Answers15to30.lean`). Of the errors above that appear in the 3rd edition:
+
+- **Fixed in the 4th:** 4-1(v), 7-1(v), 9-9(ii), 18-22 (now 18-23), 20-3(v),
+  24-6.
+- **Still present:** 4-1(vii); 19-20's sign (now 19-21(c)); 20-8(iii) (now
+  20-7(iii)); and the five found only on the second pass (4-7(a), 11-25(c) = 4th
+  11-28(c), 11-28(c) = 4th 11-31(c), 18-7(e) = 4th 18-8(e), 20-3(iii)).
+- **Half fixed:** 19-6(ix) — the spurious logarithm is gone, but the new answer
+  drops a factor of `8√3/9` and is still not a primitive
+  (`Fourth.answer19_6_ix_printed_false`).
+- **Replaced by a mislabelling:** 27-3 — the 4th edition swaps parts (ii) and
+  (iii) and drops the "radius `∞`" answer, but its answer headed "(iii)" (radius
+  `2`) is the answer to the new (ii), so `∑ n!zⁿ/nⁿ` (radius `e`) is left
+  unanswered (`Fourth.answer27_3`).
+
+New in the 4th edition's answers: 18-1(xi), a new part, prints `cos x/x` where
+`sin x/x` belongs (`Fourth.answer18_1_xi_printed_false`), and 18-9(a) cites
+Problem 7(a) where the renumbering made it 8(a). The answer to 11-5(v) is now
+pinned down (`Fourth.ans11_problem5_v`): Spivak's answer is right when numbers
+are written with non-terminating expansions, which his wording assumes.
 
 ### (c) Material new in the 4th edition
 
@@ -443,7 +475,7 @@ lake env lean SpivakCalculus/AuditAll.lean
 declaration whose name starts with `Spivak` (excluding internal names). Expected
 output:
 
-    audited 9068 declarations: all use only propext, Classical.choice, Quot.sound
+    audited 9110 declarations: all use only propext, Classical.choice, Quot.sound
 
 Any other axiom (in particular `sorryAx`) is reported as an error.
 `Verify.lean` prints `#print axioms` for 148 representative results from

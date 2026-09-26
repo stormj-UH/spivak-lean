@@ -35,3 +35,5 @@ import SpivakCalculus.Fourth.Chapter24
 import SpivakCalculus.Fourth.Chapter25
 import SpivakCalculus.Fourth.Chapter26
 import SpivakCalculus.Fourth.Chapter27
+import SpivakCalculus.Fourth.Answers01to14
+import SpivakCalculus.Fourth.Answers15to30

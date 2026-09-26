@@ -36,8 +36,9 @@ between the two numberings.
   files.
 - **About sixty statements are false or unusable as printed.** Each is marked
   **Correction to Spivak** in its docstring and listed in
-  [PROGRESS.md](PROGRESS.md); they include **eleven errors in Spivak's own
-  answer section**, where the development's value was right in every case. In
+  [PROGRESS.md](PROGRESS.md); they include **sixteen errors in the 3rd edition's
+  answer section**, where the development's value was right in every case; the
+  4th edition fixes six of them outright and keeps eight. In
   some twenty-six places the 4th edition independently makes exactly a
   correction this project had already made to the 3rd.
 
@@ -96,7 +97,7 @@ lake env lean SpivakCalculus/AuditAll.lean
 It imports both editions, runs `Lean.collectAxioms` over every declaration in
 the `Spivak` namespace and reports
 
-    audited 9068 declarations: all use only propext, Classical.choice, Quot.sound
+    audited 9110 declarations: all use only propext, Classical.choice, Quot.sound
 
 `SpivakCalculus/Verify.lean` additionally prints the axioms of 148
 representative results from Chapters 1–14 and of the transcendence of `e`, as a
