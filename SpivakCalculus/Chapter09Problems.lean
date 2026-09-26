@@ -210,6 +210,13 @@ theorem problem9_i (x : ℝ) :
   · convert hasDeriv_shift_pow 3 5 x using 1; norm_num
   · convert hasDeriv_shift_pow 3 5 (x + 3) using 1; norm_num; ring
 
+/-- Problem 9(ii): if `f(x + 3) = x⁵`, i.e. `f(y) = (y − 3)⁵`, then
+`f'(x) = 5(x − 3)⁴` and `f'(x + 3) = 5x⁴`.
+
+**Correction to Spivak (answer section):** the answer section (p. 622) gives
+`f'(x + 3) = 5 · 0⁴ = 0`.  That is wrong: `f'(x + 3) = 5((x + 3) − 3)⁴ = 5x⁴`
+(compare part (iii) of the same answer, where `f'(x + 3) = 7(x + 5)⁶` is
+computed correctly). -/
 theorem problem9_ii {f : ℝ → ℝ} (hf : ∀ x, f (x + 3) = x ^ 5) (x : ℝ) :
     HasDerivAtPoint f x (5 * (x - 3) ^ 4) ∧ HasDerivAtPoint f (x + 3) (5 * x ^ 4) := by
   have he : f = fun y => (y + -3) ^ 5 := by

@@ -751,7 +751,10 @@ theorem sinc_hasSum (x : ℝ) : HasSum (fun n => sincC n * x ^ n) (sinc x) := by
 
 /-- **Problem 6.** For `f(x) = sin x / x` (`f(0) = 1`): `f⁽ᵏ⁾(0) = 0` for odd `k` and
 `f⁽ᵏ⁾(0) = (-1)^{k/2}/(k+1)` for even `k` — for every derivative sequence of `f` near `0` (and one
-exists, given by the power series). -/
+exists, given by the power series).
+**Correction to Spivak (answer section):** p. 650 prints `f⁽ᵏ⁾(0) = (-1)ⁿ/(2n+1)!` for `k = 2n`.
+That is the Taylor *coefficient* `aₖ`, not the derivative: `f⁽ᵏ⁾(0) = k!·aₖ =
+(2n)!·(-1)ⁿ/(2n+1)! = (-1)ⁿ/(2n+1)`. -/
 theorem problem6 :
     (∃ F : ℕ → ℝ → ℝ, (∀ x, F 0 x = sinc x) ∧ LocDerivSeq F 1) ∧
       ∀ (F : ℕ → ℝ → ℝ) (δ : ℝ), 0 < δ → (∀ x, |x| < δ → F 0 x = sinc x) → LocDerivSeq F δ →

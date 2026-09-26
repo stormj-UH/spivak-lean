@@ -310,7 +310,10 @@ theorem problem1_vi {x : ℝ} (hx : 0 < Real.sin x) (hx0 : x ≠ 0) :
 /-- Problem 1(vii): `f(x) = (arcsin(x / sin x))^{log(sin eˣ)}` is defined nowhere, since
 `|x / sin x| > 1` whenever `sin x ≠ 0` (and `x / sin x` is meaningless when `sin x = 0`), so
 there is nothing to differentiate.
-**Correction to Spivak:** as printed the function has empty domain (`|sin x| < |x|` for `x ≠ 0`). -/
+**Correction to Spivak:** as printed the function has empty domain (`|sin x| < |x|` for `x ≠ 0`).
+**Correction to Spivak (answer section):** p. 636 nevertheless prints a derivative formula for
+this function (containing `√(1 - (x/sin x)²)`, which is never real); the formula is purely
+formal, and there is no point at which it can be asserted. -/
 theorem problem1_vii (x : ℝ) (hx : Real.sin x ≠ 0) : 1 < |x / Real.sin x| := by
   have hx0 : x ≠ 0 := by rintro rfl; simp at hx
   have := Real.abs_sin_lt_abs hx0
@@ -1938,7 +1941,10 @@ theorem problem21_b_needs_decay {A : ℝ → ℝ} {c : ℝ} (hA : ∀ t, HasDeri
   linarith
 
 /-- **Problem 22.** Newton's law of cooling: if `T' = c (T - M)` then
-`T(t) = M + (T₀ - M) e^{ct}`, where `T₀ = T(0)`. -/
+`T(t) = M + (T₀ - M) e^{ct}`, where `T₀ = T(0)`.
+**Correction to Spivak (answer section):** p. 640 concludes `T(t) = M + T₀e^{ct}` with
+`T₀ = T(0)`, dropping the `- M`: the constant produced by Problem 20 is `k = T(0) - M`, not
+`T(0)`.  (As printed the formula fails already at `t = 0`, giving `T(0) = M + T(0)`.) -/
 theorem problem22 {T : ℝ → ℝ} {c M : ℝ} (hT : ∀ t, HasDerivAtPoint T t (c * (T t - M)))
     (t : ℝ) : T t = M + (T 0 - M) * Real.exp (c * t) := by
   have hA : ∀ t, HasDerivAtPoint (fun t => T t - M) t (c * (T t - M)) := fun t =>

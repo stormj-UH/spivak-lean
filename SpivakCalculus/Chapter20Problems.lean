@@ -439,7 +439,11 @@ theorem problem3_iv : |exp 1 - ∑ k ∈ range 8, 1 / (k.factorial : ℝ)| < 1 /
   refine lt_of_lt_of_le h1 ?_
   norm_num [Nat.factorial]
 
-/-- Problem 3(v): `e² = ∑_{k ≤ 13} 2ᵏ/k!` with error `< 10⁻⁵`. -/
+/-- Problem 3(v): `e² = ∑_{k ≤ 13} 2ᵏ/k!` with error `< 10⁻⁵`.
+**Correction to Spivak (answer section):** p. 647 gives `∑_{i=0}^{11} 2ⁱ/i!`, justified by
+`3²·2ⁿ⁺¹/(n+1)! < 10⁻⁵ for n + 1 ≥ 12`.  That inequality is false at `n + 1 = 12`
+(`9·2¹²/12! ≈ 7.7·10⁻⁵`), and indeed `∑_{i=0}^{11} 2ⁱ/i!` misses `e²` by about `1.01·10⁻⁵`, so
+eleven is not enough; Spivak's own estimate first works at `n + 1 = 14`, i.e. `∑_{k ≤ 13}`. -/
 theorem problem3_v : |exp 2 - ∑ k ∈ range 14, (2:ℝ) ^ k / k.factorial| < 1 / 10 ^ 5 := by
   obtain ⟨h0, h1⟩ := exp_remainder_three 13 two_pos
   rw [show (3:ℝ) ^ (2:ℝ) = 9 by rw [show (2:ℝ) = ((2:ℕ):ℝ) by norm_num, Real.rpow_natCast]; norm_num]
@@ -830,7 +834,9 @@ theorem problem8_ii {F G H : ℕ → ℝ → ℝ} (hF : DerivSeq F) (hG : DerivS
   rw [hc']
   field_simp
 
-/-- Problem 8(iii): the Taylor coefficients of `f'` are `cᵢ = (i+1) a_{i+1}`. -/
+/-- Problem 8(iii): the Taylor coefficients of `f'` are `cᵢ = (i+1) a_{i+1}`.
+**Correction to Spivak (answer section):** p. 647 prints `cᵢ = (i + 1)aᵢ`; the index must be
+`i + 1`, since `cᵢ = f⁽ⁱ⁺¹⁾(a)/i! = (i+1)·f⁽ⁱ⁺¹⁾(a)/(i+1)! = (i+1)a_{i+1}`. -/
 theorem problem8_iii {F H : ℕ → ℝ → ℝ} (hF : DerivSeq F) (hH : DerivSeq H) (h0 : H 0 = F 1)
     (a : ℝ) (i : ℕ) :
     H i a / i.factorial = (i + 1) * (F (i + 1) a / (i + 1).factorial) := by

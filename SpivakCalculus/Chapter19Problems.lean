@@ -1014,7 +1014,13 @@ theorem problem6_viii : Primitive
 /-- `q(x) = x² + x + 1 > 0`. -/
 theorem p19_q_pos (x : ℝ) : 0 < x ^ 2 + x + 1 := by nlinarith [sq_nonneg (x + 1 / 2)]
 
-/-- Problem 6(ix): `∫ 2x/(x² + x + 1)² dx = -(2x + 4)/(3(x² + x + 1)) - (4/(3√3)) arctan((2x+1)/√3)`. -/
+/-- Problem 6(ix): `∫ 2x/(x² + x + 1)² dx = -(2x + 4)/(3(x² + x + 1)) - (4/(3√3)) arctan((2x+1)/√3)`.
+**Correction to Spivak (answer section):** p. 645 prints
+`-1/(x² + x + 1) - (2√3/9) log((4/3)(x² + x + 1)) - (4√3/9) arctan((2/√3)(x + ½))`.  The arctan
+term is right (`4√3/9 = 4/(3√3)`), but the first two terms are not: in applying the reduction
+formula for `∫du/(u² + 1)²` the term `u/(2(u² + 1))` was replaced by `log(u² + 1)/4`.  The
+correct primitive has no logarithm at all — differentiating the printed answer does not give
+`2x/(x² + x + 1)²`. -/
 theorem problem6_ix : Primitive
     (fun x => -(2 * x + 4) / (3 * (x ^ 2 + x + 1)) - 4 / 3 / √3 * arctan ((2 * x + 1) / √3))
     (fun x => 2 * x / (x ^ 2 + x + 1) ^ 2) univ := fun x _ => by
@@ -2454,7 +2460,12 @@ theorem problem19 :
 /-! ## Problem 20: the reduction formulas of the text -/
 
 /-- Problem 20: the reduction formulas for `∫ sinⁿ`, `∫ cosⁿ` and `∫ 1/(x² + 1)ⁿ` (proved in
-`Chapter19Text` by integration by parts), restated. -/
+`Chapter19Text` by integration by parts), restated.
+**Correction to Spivak (answer section):** p. 646 prints the third formula as
+`∫dx/(1+x²)ⁿ = 1/(2(n-1)) · x/(x²+1)ⁿ⁻¹ - (2n-3)/(2(n-1)) ∫dx/(x²+1)ⁿ⁻¹`; the second sign must
+be `+` (already for `n = 2` the printed version gives `x/(2(1+x²)) - ½ arctan x`, whose
+derivative is not `1/(1+x²)²`).  Spivak's own second derivation of the same formula, on
+p. 647, has the `+`. -/
 theorem problem20 (m : ℕ) :
     (∀ G, Primitive G (fun x => sin x ^ m) univ →
       Primitive (fun x => -(1 / ((m : ℝ) + 2)) * (sin x ^ (m + 1) * cos x)

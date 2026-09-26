@@ -148,7 +148,7 @@ theorem problem18_c {f f' f'' : ℝ → ℝ} (hf : ∀ x, HasDerivAtPoint f x (f
     linarith
   have h4 : f x ^ 4 ≠ 0 := by positivity
   apply mul_left_cancel₀ (mul_ne_zero two_ne_zero hne)
-  rw [hu]; field_simp; ring
+  rw [hu]; field_simp
 
 end Chapter10
 end Fourth

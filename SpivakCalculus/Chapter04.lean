@@ -122,6 +122,13 @@ theorem problem1_iv : {x : ℝ | |x ^ 2 - 1| < 1 / 2} =
     · left; constructor <;> linarith
   · rintro (⟨ha, hb⟩ | ⟨ha, hb⟩) <;> constructor <;> nlinarith
 
+/-- (v): `1/(1 + x²) ≥ 1/5` exactly on the **closed** interval `[−2, 2]`.
+
+**Correction to Spivak (answer section):** the answer section (p. 614) gives the
+answer to this part as the *open* interval `(−2, 2)`.  Since the inequality is
+`≥`, the endpoints `x = ±2` (where `1/(1 + x²) = 1/5`) belong to the set, so the
+answer is `[−2, 2]`.  (The answer section also mislabels the parts of Problem 1:
+its entry "(iii) `[2, 4]`" is the answer to part (ii), `|x − 3| ≤ 1`.) -/
 theorem problem1_v : {x : ℝ | 1 / 5 ≤ 1 / (1 + x ^ 2)} = Icc (-2) 2 := by
   ext x
   simp only [mem_setOf_eq, mem_Icc]
@@ -153,6 +160,11 @@ theorem problem1_vi (a : ℝ) :
       have := (Real.sqrt_le_sqrt_iff (sq_nonneg x)).mp h
       rw [sub_le_iff_le_add, div_le_iff₀ ha0] at this; linarith
 
+/-- (vii): `x² + 1 ≥ 2` exactly on `(−∞, −1] ∪ [1, ∞)`.
+
+**Correction to Spivak (answer section):** the answer section (p. 614) prints
+`(−∞, 1] ∪ [1, ∞)`, which is all of `ℝ`; the left-hand interval should be
+`(−∞, −1]`. -/
 theorem problem1_vii : {x : ℝ | 2 ≤ x ^ 2 + 1} = Iic (-1) ∪ Ici 1 := by
   ext x; simp only [mem_setOf_eq, mem_union, mem_Iic, mem_Ici]
   constructor

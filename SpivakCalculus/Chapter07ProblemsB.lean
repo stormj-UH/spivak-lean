@@ -31,7 +31,14 @@ noncomputable def f1v (a x : ℝ) : ℝ := if x ≤ a then x ^ 2 else a + 2
 
 /-- Problem 1(v): on `(−a − 1, a + 1)` (nonempty iff `a > −1`) the function is
 bounded (by `0` and `max((a+1)², a+2)`), always takes on its minimum, and takes
-on its maximum exactly when `(a + 1)² ≤ a + 2`, i.e. `a ≤ (√5 − 1)/2`. -/
+on its maximum exactly when `(a + 1)² ≤ a + 2`, i.e. `a ≤ (√5 − 1)/2`.
+
+**Correction to Spivak (answer section):** the answer section (p. 618) says that
+`f` has a maximum value only for `a ≤ [1 + √5]/2`.  The roots of
+`a + 2 = (a + 1)²`, i.e. of `a² + a − 1 = 0`, are `(−1 ± √5)/2`, so the correct
+bound is `a ≤ (−1 + √5)/2 = (√5 − 1)/2 ≈ 0.618`, not `(1 + √5)/2 ≈ 1.618`.
+(For example at `a = 1` we have `(a + 1)² = 4 > 3 = a + 2`, and `f` has no
+maximum on `(−2, 2)`.) -/
 theorem problem1_v {a : ℝ} (ha : -1 < a) :
     (∀ x ∈ Ioo (-a - 1) (a + 1), 0 ≤ f1v a x ∧ f1v a x ≤ max ((a + 1) ^ 2) (a + 2)) ∧
       (∃ y ∈ Ioo (-a - 1) (a + 1), ∀ x ∈ Ioo (-a - 1) (a + 1), f1v a y ≤ f1v a x) ∧
