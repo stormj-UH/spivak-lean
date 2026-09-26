@@ -9,7 +9,7 @@ Chapters 1–30.
 
 It builds. There is no `sorry`, no `axiom` and no `native_decide` anywhere.
 
-`docs/spivak-formalization.pdf` renders all of it as English mathematics.
+The docstrings in the Lean sources say what each result formalizes.
 
 ## The companion 4th-edition branch
 
@@ -18,8 +18,8 @@ contains everything here and extends the development to the **4th edition**
 (2008): its new, changed and rewritten material, together with a per-chapter
 concordance between the two editions' problem numbers. The editions number
 their problems differently, so a problem number used here is often a different
-problem in the 4th edition; the concordance on that branch is what translates
-between them.
+problem in the 4th edition; the concordance, which lives on that branch and not
+here, is what translates between them.
 
 ## Status
 
@@ -186,8 +186,9 @@ What the audit produced:
 
 ## Corrections to Spivak
 
-Each is marked **Correction to Spivak** in the docstring of the named
-declaration.
+Each is marked **Correction to Spivak:** in the docstring of the named
+declaration; `grep -rn 'Correction to Spivak' SpivakCalculus` finds all 68
+markers.
 
 ### (a) The text and problems of the 3rd edition
 
