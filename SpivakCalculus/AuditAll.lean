@@ -5,6 +5,7 @@ Every declaration in the `Spivak` namespace is checked: its axioms must be among
 `propext`, `Classical.choice` and `Quot.sound` (in particular no `sorryAx`).
 -/
 import SpivakCalculus
+import SpivakCalculus.Fourth
 
 open Lean Elab Command in
 elab "#audit_spivak" : command => do
