@@ -44,18 +44,34 @@ between the two numberings.
 See [PROGRESS.md](PROGRESS.md) for the per-chapter status of both editions, the
 full list of corrections, and the remaining caveats.
 
-## The document
+## Documentation
 
-`docs/spivak-formalization.pdf` is the English counterpart of the whole
-development: every chapter rendered as ordinary mathematical prose, with the
-Lean name attached to each result, followed by the audit, the corrections to
-Spivak, the 4th edition, the caveats and the verification. Rebuild it with
+The docstrings in the Lean sources are the documentation of record. Each
+theorem's docstring says what it formalizes — which numbered theorem, or which
+problem and lettered part, in which edition — so the sources can be read
+chapter by chapter alongside the book. The corrections to Spivak are recorded
+the same way: each is a docstring marked **Correction to Spivak:** on the
+declaration that proves the corrected statement (or that refutes the printed
+one). Grepping for the marker finds them all:
 
 ```sh
-cd docs && tectonic spivak-formalization.tex
+grep -rn 'Correction to Spivak' SpivakCalculus
 ```
 
+There are 84 hits, 83 of them markers, spread over 46 files: 51 of the plain
+`**Correction to Spivak:**` form, 12 marked `**Correction to Spivak (4th ed.)`,
+11 `**Correction to Spivak (answer section…)`, and the rest small variants. The
+same corrections are tabulated, with the reason for each, in
+[PROGRESS.md](PROGRESS.md).
+
 `docs/fourth/README.md` indexes the thirty 4th-edition concordance files.
+
+`LICENSE` and `NOTICE` at the repository root give the terms. The Lean code is
+licensed under the Apache License 2.0. `NOTICE` records that the underlying
+mathematics is Spivak's: this is an independent formalization, not affiliated
+with or endorsed by him or Publish or Perish, it reproduces neither the book's
+exposition nor its problems (they are identified by number), and a copy of the
+book is needed to follow it.
 
 ## Building
 
@@ -130,5 +146,4 @@ All files are in `SpivakCalculus/`, namespace `Spivak.ChapterNN`; the
 | — | `Bridge` | — | Spivak's derivative and continuity agree with Mathlib's |
 | — | `Verify` | — | axioms of 148 representative results |
 | — | `AuditAll` | — | full axiom audit of every `Spivak` declaration |
-| — | `docs/spivak-formalization.tex` / `.pdf` | — | the whole development as English mathematics |
 | — | `docs/fourth/*.md` | — | the 4th-edition concordance, one file per chapter |
