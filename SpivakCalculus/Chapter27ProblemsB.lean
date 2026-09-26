@@ -374,7 +374,13 @@ theorem problem11_i (a b c : ℂ) :
 /-! ## Problem 12 -/
 
 /-- **Problem 12 (a).** For real `x`, `log(1 + x²)/2 + i(π/2 − arctan x)` is a logarithm of
-`x + i`, and `log(1 + x²)/2 − i(π/2 − arctan x)` is a logarithm of `x − i`. -/
+`x + i`, and `log(1 + x²)/2 − i(π/2 − arctan x)` is a logarithm of `x − i`.
+
+**Correction to Spivak:** the 3rd edition prints `log(1 + x²)` for the real part, which is
+wrong; it must be `log√(1 + x²) = ½log(1 + x²)`, as here.  (The 4th edition corrects the
+statement to `log(√(1 + x²))`; see `Chapter27Audit.problem12_a_as_printed_false` and
+`Fourth.Chapter27.problem12_a`.)  Spivak's parenthetical "`π/2 − arctan x = arctan 1/x`
+for `x ≠ 0`" is likewise wrong for `x < 0`; the 4th edition says `x > 0`. -/
 theorem problem12_a (x : ℝ) :
     cexpS ((Real.log (1 + x ^ 2) / 2 : ℝ) + ((Real.pi / 2 - Real.arctan x : ℝ)) * Complex.I) =
       (x : ℂ) + Complex.I ∧

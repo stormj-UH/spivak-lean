@@ -275,6 +275,10 @@ theorem powD_coeff {p k : ℕ} (hk : 1 ≤ k) :
 
 /-- **Problem 17 (d).** `∑_{k=1}^{n−1} kᵖ = n^{p+1}/(p+1) + ∑_{k=1}^{p} (b_k/k)C(p,k−1)n^{p−k+1}`.
 
+**Correction to Spivak:** the 3rd edition prints `∑_{k=1}^{n}` on the left, which is false
+(take `p = 1`, `n = 2`); the upper limit must be `n − 1`, as the 4th edition has it.  See
+`Chapter27Audit.problem17_d_as_printed_false`.
+
 **Correction to Spivak:** as printed, the first formula of Problem 17(d) has upper limit `n` on the
 left; with the `+ n^p/2` of the second formula it must be `n − 1` (equivalently, the sum
 `∑_{i<n} iᵖ`), since the two displays differ exactly by the term `nᵖ`. -/
@@ -412,7 +416,8 @@ theorem problem18_a_deriv (n : ℕ) (x : ℝ) :
   rw [he] at h
   exact h
 
-/-- **Problem 18 (a).** `φₙ(x) = (−1)ⁿ φₙ(1 − x)` (for all `n`; in particular for `n > 1`). -/
+/-- **Problem 18 (a).** `φₙ(x) = (−1)ⁿ φₙ(1 − x)` (for all `n`; the 3rd edition states it
+only for `n > 1`, the 4th edition for all `n`). -/
 theorem problem18_a_refl (n : ℕ) (x : ℝ) : phi n x = (-1) ^ n * phi n (1 - x) := by
   have h : (bernR n).comp (1 - Polynomial.X) = (-1) ^ n * bernR n := by
     have hq : (1 : Polynomial ℝ) - Polynomial.X =

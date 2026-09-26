@@ -133,8 +133,10 @@ theorem problem1_i : CAbsSummable (fun n => (1 + Complex.I) ^ n / n.factorial) �
     simp [expC, div_eq_inv_mul]
   exact ⟨h, abs_conv_conv h⟩
 
-/-- **Problem 1 (ii).** `∑ (1 + 2i)/(2n)` diverges (its real part is `∑ 1/(2n)`), so it does not
-converge absolutely either. -/
+/-- **Problem 1 (ii)**, the reading `∑ (1 + 2i)/(2n)`: it diverges (its real part is `∑ 1/(2n)`),
+so it does not converge absolutely either.  (**Audit:** the printed series is
+`∑ (1 + 2i)/2ⁿ`, with `n` in the exponent — that is `problem1_ii'` below, completed in
+`Chapter27Audit.problem1_ii_printed`.) -/
 theorem problem1_ii : ¬ CSummable (fun n => (1 + 2 * Complex.I) / (2 * n)) ∧
     ¬ CAbsSummable (fun n => (1 + 2 * Complex.I) / (2 * n)) := by
   have hre : ¬ CSummable (fun n => (1 + 2 * Complex.I) / (2 * n)) := by
@@ -150,7 +152,7 @@ theorem problem1_ii : ¬ CSummable (fun n => (1 + 2 * Complex.I) / (2 * n)) ∧
     exact harmonic_not_summable (by simpa using h1.const_mul 2)
   exact ⟨hre, fun h => hre (abs_conv_conv h)⟩
 
-/-- **Problem 1 (ii)**, other reading `∑ (1 + 2i)/2ⁿ`: converges absolutely. -/
+/-- **Problem 1 (ii)**, as printed: `∑ (1 + 2i)/2ⁿ` converges absolutely. -/
 theorem problem1_ii' : CAbsSummable (fun n => (1 + 2 * Complex.I) / 2 ^ n) := by
   rw [cAbsSummable_iff]
   have : Summable (fun n : ℕ => ‖1 + 2 * Complex.I‖ * (1 / 2 : ℝ) ^ (n + 1)) :=
@@ -492,7 +494,8 @@ theorem problem3_iv : IsRadius (fun n : ℕ => (n : ℂ) ^ 2 / 2 ^ n) (ENNReal.o
     hne hlim
   simpa using this
 
-/-- **Problem 3 (iv)**, other reading `∑ 2^{n²} zⁿ`: radius of convergence `0`
+/-- **Problem 3 (iv)**, other reading `∑ 2^{n²} zⁿ` (the printed series is `∑ n²zⁿ/2ⁿ`,
+`problem3_iv` above): radius of convergence `0`
 (`ⁿ√(2^{n²}) = 2ⁿ → ∞`): it diverges for every `z ≠ 0`. -/
 theorem problem3_iv' : IsRadius (fun n : ℕ => (2 : ℂ) ^ (n ^ 2)) 0 := by
   refine ⟨fun z hz => absurd hz (not_lt_zero'), fun z hz hc => ?_⟩

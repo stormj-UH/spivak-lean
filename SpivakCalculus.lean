@@ -117,6 +117,7 @@ import SpivakCalculus.Chapter27
 import SpivakCalculus.Chapter27Problems
 import SpivakCalculus.Chapter27ProblemsB
 import SpivakCalculus.Chapter27ProblemsC
+import SpivakCalculus.Chapter27Audit
 import SpivakCalculus.Chapter28
 import SpivakCalculus.Chapter28Problems
 import SpivakCalculus.Chapter29
