@@ -173,6 +173,242 @@ theorem problem25_g {f f' : ℝ → ℝ} {a b : ℝ} (hab : a < b)
     abs_le.mpr ⟨h2, h1⟩
   nlinarith
 
+/-! ## Problem 25(h) (new): the self-similar function of Figure 21 -/
+
+/-- **Figure 21**: `f(x) = x · saw x` for `x > 0` (and `0` for `x ≤ 0`), where `saw` is the
+log-periodic tent of `ChapterFigures.lean`.  Thus `f` vanishes at every `2ᵏ`, rises to a
+peak at each `3 · 2ᵏ⁻¹` and satisfies `f(2x) = 2 f(x)`: "the part of the graph between
+`1/4` and `1/2` is just half the size of the part between `1/2` and `1`". -/
+noncomputable def fig21 (x : ℝ) : ℝ := if 0 < x then x * saw x else 0
+
+theorem fig21_zero : fig21 0 = 0 := by simp [fig21]
+
+/-- Self-similarity: `f(2x) = 2 f(x)`. -/
+theorem fig21_two_mul {x : ℝ} (hx : 0 < x) : fig21 (2 * x) = 2 * fig21 x := by
+  simp only [fig21, if_pos hx, if_pos (by linarith : (0:ℝ) < 2 * x), saw_two_mul hx.ne']
+  ring
+
+/-- `f` vanishes at the powers of two. -/
+theorem fig21_zpow (j : ℤ) : fig21 ((2:ℝ) ^ j) = 0 := by
+  have hj : (0:ℝ) < 2 ^ j := zpow_pos two_pos j
+  have hs : saw ((2:ℝ) ^ j) = 0 := by
+    rw [saw_tent j le_rfl (by
+      rw [zpow_add₀ (two_ne_zero) j 1, zpow_one]; nlinarith)]
+    rw [mul_div_assoc, div_self hj.ne']
+    norm_num
+  simp [fig21, hj, hs]
+
+/-- `f` reaches the peak of the hump on `[2ʲ⁺¹, 2ʲ⁺²]` at its midpoint `3 · 2ʲ`, where
+`f(x) = x`. -/
+theorem fig21_mid (j : ℤ) : fig21 (3 * (2:ℝ) ^ j) = 3 * (2:ℝ) ^ j := by
+  have hj : (0:ℝ) < 2 ^ j := zpow_pos two_pos j
+  have hj1 : (2:ℝ) ^ (j + 1) = 2 * 2 ^ j := by rw [zpow_add₀ two_ne_zero j 1, zpow_one]; ring
+  have hj2 : (2:ℝ) ^ (j + 1 + 1) = 4 * 2 ^ j := by
+    rw [zpow_add₀ two_ne_zero (j + 1) 1, zpow_one, hj1]; ring
+  have hs : saw (3 * (2:ℝ) ^ j) = 1 := by
+    rw [saw_tent (j + 1) (by rw [hj1]; nlinarith) (by rw [hj2]; nlinarith), hj1,
+      show 2 * (3 * (2:ℝ) ^ j) / (2 * 2 ^ j) = 3 by field_simp]
+    norm_num
+  have hpos : (0:ℝ) < 3 * 2 ^ j := by nlinarith
+  simp only [fig21, if_pos hpos, hs]
+  ring
+
+/-- **Problem 25(h)** (new in the 4th edition): for the function of Figure 21 the
+conclusion of Problem 25(g) fails — `L(x)/d(x)` does not tend to `1` as `x → 0⁺`.  At
+`x = 2⁻ᵏ` the inscribed polygon through the peak of the top hump already has length
+`(3√2 + √10)/4 · x ≥ 1.8 x`, while the chord has length `d(x) = x`. -/
+theorem problem25_h :
+    ¬ ApproachesAbove
+      (fun x => arcLength fig21 0 x /
+        Real.sqrt ((x - 0) ^ 2 + (fig21 x - fig21 0) ^ 2)) 0 1 := by
+  intro h
+  obtain ⟨δ, hδ, hlim⟩ := h (1 / 2) (by norm_num)
+  obtain ⟨k, hk⟩ := exists_pow_lt_of_lt_one hδ (show (1:ℝ)/2 < 1 by norm_num)
+  set j : ℤ := -(k : ℤ) - 2 with hjdef
+  set c : ℝ := (2:ℝ) ^ j with hcdef
+  have hc : 0 < c := zpow_pos two_pos j
+  have h4c : 4 * c = (1/2 : ℝ) ^ k := by
+    rw [hcdef, hjdef, show -(k:ℤ) - 2 = -((k:ℤ) + 2) by ring, zpow_neg, zpow_add₀ two_ne_zero,
+      zpow_natCast]
+    rw [show ((2:ℝ) ^ (2:ℤ)) = 4 by norm_num]
+    rw [div_pow, one_pow]
+    field_simp
+  have hx : (0:ℝ) < 4 * c := by linarith
+  have hxδ : 4 * c < δ := by rw [h4c]; exact hk
+  -- the values of `f`
+  have hv0 : fig21 0 = 0 := fig21_zero
+  have hv4 : fig21 (4 * c) = 0 := by
+    have : (4:ℝ) * c = 2 ^ (j + 2) := by
+      rw [zpow_add₀ two_ne_zero, show ((2:ℝ) ^ (2:ℤ)) = 4 by norm_num]; ring
+    rw [this]; exact fig21_zpow _
+  have hv3 : fig21 (3 * c) = 3 * c := fig21_mid j
+  -- the chord
+  have hd : Real.sqrt ((4 * c) ^ 2 + (fig21 (4 * c) - fig21 0) ^ 2) = 4 * c := by
+    rw [hv4, hv0]
+    rw [show (4 * c) ^ 2 + ((0:ℝ) - 0) ^ 2 = (4 * c) ^ 2 by ring, Real.sqrt_sq (by linarith)]
+  -- the inscribed polygon through the peak
+  have hmem : polyLen fig21 {0, 3 * c, 4 * c} ∈ polyLens fig21 0 (4 * c) :=
+    ⟨{0, 3 * c, 4 * c}, ⟨by simp, by simp, by
+      intro x hx'
+      simp only [Finset.mem_insert, Finset.mem_singleton] at hx'
+      rcases hx' with rfl | rfl | rfl
+      · exact ⟨le_rfl, by linarith⟩
+      · exact ⟨by linarith, by linarith⟩
+      · exact ⟨by linarith, le_rfl⟩⟩, rfl⟩
+  have hpl : polyLen fig21 {0, 3 * c, 4 * c} = 3 * c * Real.sqrt 2 + c * Real.sqrt 10 := by
+    unfold polyLen
+    rw [pts_triple (by linarith : (0:ℝ) < 3 * c) (by linarith : 3 * c < 4 * c)]
+    simp only [chainSum_cons_cons, chainSum_single, add_zero, hv0, hv3, hv4]
+    rw [show (3 * c - 0) ^ 2 + (3 * c - 0) ^ 2 = 2 * (3 * c) ^ 2 by ring,
+      show (4 * c - 3 * c) ^ 2 + ((0:ℝ) - 3 * c) ^ 2 = 10 * c ^ 2 by ring,
+      Real.sqrt_mul (by norm_num), Real.sqrt_mul (by norm_num),
+      Real.sqrt_sq (by linarith), Real.sqrt_sq hc.le]
+    ring
+  have hs2 : (1.4 : ℝ) ≤ Real.sqrt 2 := by
+    rw [show (1.4:ℝ) = Real.sqrt (1.4 ^ 2) by rw [Real.sqrt_sq (by norm_num)]]
+    exact Real.sqrt_le_sqrt (by norm_num)
+  have hs10 : (3 : ℝ) ≤ Real.sqrt 10 := by
+    rw [show (3:ℝ) = Real.sqrt (3 ^ 2) by rw [Real.sqrt_sq (by norm_num)]]
+    exact Real.sqrt_le_sqrt (by norm_num)
+  have hbig : (7.2 : ℝ) * c ≤ polyLen fig21 {0, 3 * c, 4 * c} := by
+    rw [hpl]; nlinarith
+  -- the two cases for `sSup`
+  have hratio : (1.8 : ℝ) ≤ arcLength fig21 0 (4 * c) / (4 * c) ∨
+      arcLength fig21 0 (4 * c) = 0 := by
+    by_cases hbdd : BddAbove (polyLens fig21 0 (4 * c))
+    · left
+      have := le_csSup hbdd hmem
+      rw [le_div_iff₀ (by linarith)]
+      calc (1.8:ℝ) * (4 * c) = 7.2 * c := by ring
+        _ ≤ polyLen fig21 {0, 3 * c, 4 * c} := hbig
+        _ ≤ arcLength fig21 0 (4 * c) := this
+    · right; exact Real.sSup_of_not_bddAbove hbdd
+  have hgoal := hlim (4 * c) (by linarith) (by linarith)
+  simp only [sub_zero] at hgoal
+  rw [hd] at hgoal
+  rcases hratio with hr | hr
+  · rw [abs_lt] at hgoal; linarith [hgoal.2]
+  · rw [hr, zero_div] at hgoal
+    rw [show (0:ℝ) - 1 = -1 by ring, abs_neg, abs_one] at hgoal
+    linarith
+
+/-! ## Appendix: the 4th edition's proof of Theorem 1 -/
+
+/-- The statement isolated by the 4th edition's new proof of Appendix Theorem 1 — the
+*uniform* Darboux criterion, which the 3rd edition never states: for an integrable `f` and
+any `ε > 0` there is a `δ > 0` such that **every** partition of `[a, b]` all of whose
+intervals are shorter than `δ` already has `U(f, P) − L(f, P) < ε`.  (Spivak's argument
+fixes one partition `P*` with `U(f, P*) − L(f, P*) < ε/2` and takes `δ < ε/(4MK)`; here
+the same statement is obtained from Theorem 1, by choosing the tags of a Riemann sum
+within `η` of the `Mᵢ`, resp. the `mᵢ`.) -/
+theorem gap_of_mesh {f : ℝ → ℝ} {a b : ℝ} (hab : a < b) (hf : Integrable f a b) :
+    ∀ ε > 0, ∃ δ > 0, ∀ P, IsPartition P a b → MeshLT δ (pts P) →
+      upperSum f P - lowerSum f P < ε := by
+  classical
+  intro ε hε
+  have hba : 0 < b - a := by linarith
+  set η := ε / (8 * (b - a)) with hηdef
+  have hη : 0 < η := by positivity
+  -- tags almost achieving the sup, resp. the inf, on each subinterval
+  set τ : ℝ → ℝ → ℝ := fun x y =>
+    if h : ∃ z, z ∈ Icc x y ∧ supOn f x y - η < f z then h.choose else x with hτdef
+  set σ : ℝ → ℝ → ℝ := fun x y =>
+    if h : ∃ z, z ∈ Icc x y ∧ f z < infOn f x y + η then h.choose else x with hσdef
+  have hτmem : ∀ x y, x ≤ y → τ x y ∈ Icc x y := by
+    intro x y hxy
+    simp only [hτdef]
+    split
+    · next h => exact h.choose_spec.1
+    · exact ⟨le_rfl, hxy⟩
+  have hσmem : ∀ x y, x ≤ y → σ x y ∈ Icc x y := by
+    intro x y hxy
+    simp only [hσdef]
+    split
+    · next h => exact h.choose_spec.1
+    · exact ⟨le_rfl, hxy⟩
+  have hτval : ∀ x y, a ≤ x → x < y → y ≤ b → supOn f x y - η < f (τ x y) := by
+    intro x y hx hxy hy
+    have hex : ∃ z, z ∈ Icc x y ∧ supOn f x y - η < f z := by
+      obtain ⟨v, hv, hlt⟩ := exists_lt_of_lt_csSup (img_nonempty (f := f) hxy.le)
+        (show supOn f x y - η < sSup (f '' Icc x y) by
+          simp only [supOn] at *; linarith)
+      obtain ⟨z, hz, rfl⟩ := hv
+      exact ⟨z, hz, hlt⟩
+    have : τ x y = hex.choose := by simp only [hτdef]; rw [dif_pos hex]
+    rw [this]
+    exact hex.choose_spec.2
+  have hσval : ∀ x y, a ≤ x → x < y → y ≤ b → f (σ x y) < infOn f x y + η := by
+    intro x y hx hxy hy
+    have hex : ∃ z, z ∈ Icc x y ∧ f z < infOn f x y + η := by
+      obtain ⟨v, hv, hlt⟩ := exists_lt_of_csInf_lt (img_nonempty (f := f) hxy.le)
+        (show sInf (f '' Icc x y) < infOn f x y + η by
+          simp only [infOn] at *; linarith)
+      obtain ⟨z, hz, rfl⟩ := hv
+      exact ⟨z, hz, hlt⟩
+    have : σ x y = hex.choose := by simp only [hσdef]; rw [dif_pos hex]
+    rw [this]
+    exact hex.choose_spec.2
+  obtain ⟨δ, hδ, hR⟩ := riemann_sums_integrable hab hf (ε / 4) (by linarith)
+  refine ⟨δ, hδ, fun P hP hm => ?_⟩
+  have hRτ := hR P hP hm τ hτmem
+  have hRσ := hR P hP hm σ hσmem
+  -- `U(f, P) − η(b − a) ≤ Rτ` and `Rσ ≤ L(f, P) + η(b − a)`
+  have hUsum : chainSum (fun x y => (supOn f x y - η) * (y - x)) (pts P)
+      = upperSum f P + (-η) * (b - a) := by
+    rw [show (fun x y => (supOn f x y - η) * (y - x))
+        = fun x y => supOn f x y * (y - x) + (-η) * (y - x) by funext x y; ring,
+      chainSum_add, chainSum_width hP]
+    rfl
+  have hLsum : chainSum (fun x y => (infOn f x y + η) * (y - x)) (pts P)
+      = lowerSum f P + η * (b - a) := by
+    rw [show (fun x y => (infOn f x y + η) * (y - x))
+        = fun x y => infOn f x y * (y - x) + η * (y - x) by funext x y; ring,
+      chainSum_add, chainSum_width hP]
+    rfl
+  have hup : upperSum f P + (-η) * (b - a)
+      ≤ chainSum (fun x y => f (τ x y) * (y - x)) (pts P) := by
+    rw [← hUsum]
+    exact chainSum_le (fun x y hx hxy hy =>
+      mul_le_mul_of_nonneg_right (hτval x y hx hxy hy).le (by linarith))
+      _ (pts_pairwise P) (pts_sub hP)
+  have hlo : chainSum (fun x y => f (σ x y) * (y - x)) (pts P)
+      ≤ lowerSum f P + η * (b - a) := by
+    rw [← hLsum]
+    exact chainSum_le (fun x y hx hxy hy =>
+      mul_le_mul_of_nonneg_right (hσval x y hx hxy hy).le (by linarith))
+      _ (pts_pairwise P) (pts_sub hP)
+  rw [abs_lt] at hRτ hRσ
+  have hηb : η * (b - a) = ε / 8 := by
+    simp only [hηdef]; field_simp
+  linarith [hRτ.2, hRσ.1]
+
+/-- **Theorem 1 of the Appendix**, proved the 4th edition's way: "since the Riemann sum
+and the integral both lie between `L(f, P)` and `U(f, P)`, this amounts to showing that
+`U(f, P) − L(f, P) < ε` for every partition of small enough mesh", which is
+`gap_of_mesh`.  (The 3rd-edition proof is `Chapter13.riemann_sums_integrable`.) -/
+theorem appendix_theorem1 {f : ℝ → ℝ} {a b : ℝ} (hab : a < b) (hf : Integrable f a b) :
+    ∀ ε > 0, ∃ δ > 0, ∀ P, IsPartition P a b → MeshLT δ (pts P) →
+      ∀ τ : ℝ → ℝ → ℝ, (∀ x y, x ≤ y → τ x y ∈ Icc x y) →
+        |chainSum (fun x y => f (τ x y) * (y - x)) (pts P) - integral f a b| < ε := by
+  intro ε hε
+  obtain ⟨δ, hδ, hgap⟩ := gap_of_mesh hab hf ε hε
+  refine ⟨δ, hδ, fun P hP hm τ hτ => ?_⟩
+  have hL : lowerSum f P ≤ chainSum (fun x y => f (τ x y) * (y - x)) (pts P) :=
+    chainSum_le (fun x y hx hxy hy =>
+      mul_le_mul_of_nonneg_right
+        (infOn_le hf.1 hx hy (hτ x y hxy.le)) (by linarith))
+      _ (pts_pairwise P) (pts_sub hP)
+  have hU : chainSum (fun x y => f (τ x y) * (y - x)) (pts P) ≤ upperSum f P :=
+    chainSum_le (fun x y hx hxy hy =>
+      mul_le_mul_of_nonneg_right
+        (le_supOn hf.1 hx hy (hτ x y hxy.le)) (by linarith))
+      _ (pts_pairwise P) (pts_sub hP)
+  have h1 := lower_le_integral hf hab hP
+  have h2 := integral_le_upper hf hab hP
+  have h3 := hgap P hP hm
+  rw [abs_lt]
+  constructor <;> linarith
+
 end Chapter13
 end Fourth
 end Spivak

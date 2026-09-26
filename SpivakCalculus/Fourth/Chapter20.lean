@@ -475,46 +475,47 @@ theorem sinc_continuous : Continuous sinc := by
 (and `1703/1800 = 0.946…`). -/
 theorem problem12_integral :
     |integral sinc 0 1 - 1703 / 1800| < 1 / 1000 := by
-  have hP : Continuous fun x : ℝ => 1 - x ^ 2 / 6 + x ^ 4 / 120 := by fun_prop
+  set P : ℝ → ℝ := fun x => 1 - x ^ 2 / 6 + x ^ 4 / 120 with hPdef
+  have hPc : Continuous P := by rw [hPdef]; fun_prop
+  have i1 : IntervalIntegrable (fun _ : ℝ => (1:ℝ)) MeasureTheory.volume 0 1 :=
+    intervalIntegrable_const
+  have i2 : IntervalIntegrable (fun x : ℝ => x ^ 2 / 6) MeasureTheory.volume 0 1 :=
+    ((continuous_pow 2).div_const 6).intervalIntegrable _ _
+  have i3 : IntervalIntegrable (fun x : ℝ => x ^ 4 / 120) MeasureTheory.volume 0 1 :=
+    ((continuous_pow 4).div_const 120).intervalIntegrable _ _
   have hsi : integral sinc 0 1 = ∫ x in (0:ℝ)..1, sinc x :=
     Spivak.Chapter20.sint_eq sinc_continuous 0 1
-  have hPi : ∫ x in (0:ℝ)..1, (1 - x ^ 2 / 6 + x ^ 4 / 120) = 1703 / 1800 := by
-    rw [intervalIntegral.integral_eq_sub_of_hasDerivAt
-      (f := fun x : ℝ => x - x ^ 3 / 18 + x ^ 5 / 600)
-      (fun x _ => by
-        have h := (((hasDerivAt_id x).sub ((hasDerivAt_pow 3 x).div_const 18)).add
-          ((hasDerivAt_pow 5 x).div_const 600))
-        convert h using 1
-        push_cast
-        ring)
-      (hP.intervalIntegrable _ _)]
+  have hPi : ∫ x in (0:ℝ)..1, P x = 1703 / 1800 := by
+    simp only [hPdef]
+    rw [intervalIntegral.integral_add (i1.sub i2) i3, intervalIntegral.integral_sub i1 i2,
+      intervalIntegral.integral_div, intervalIntegral.integral_div, _root_.integral_pow,
+      _root_.integral_pow]
     norm_num
-  have hd : IntervalIntegrable (fun x : ℝ => sinc x - (1 - x ^ 2 / 6 + x ^ 4 / 120))
-      MeasureTheory.volume 0 1 := (sinc_continuous.sub hP).intervalIntegrable _ _
-  have hb : ∀ x ∈ uIcc (0:ℝ) 1, |sinc x - (1 - x ^ 2 / 6 + x ^ 4 / 120)| ≤ x ^ 5 / 720 := by
+  have hb : ∀ x ∈ Icc (0:ℝ) 1, |sinc x - P x| ≤ x ^ 5 / 720 := by
     intro x hx
-    rw [uIcc_of_le (by norm_num : (0:ℝ) ≤ 1)] at hx
     have h := problem12_bound 2 x
-    have hsum : ∑ i ∈ range 3, (-1:ℝ) ^ i * x ^ (2 * i) / (2 * i + 1).factorial =
-        1 - x ^ 2 / 6 + x ^ 4 / 120 := by
+    have hsum : ∑ i ∈ range 3, (-1:ℝ) ^ i * x ^ (2 * i) / (2 * i + 1).factorial = P x := by
+      simp only [hPdef]
       simp [Finset.sum_range_succ, Nat.factorial]
       ring
     have hf : (((2 * 2 + 2 : ℕ)).factorial : ℝ) = 720 := by norm_num [Nat.factorial]
     rw [hsum, hf, show 2 * 2 + 1 = 5 from rfl, abs_of_nonneg hx.1] at h
     exact h
-  have hbound : |∫ x in (0:ℝ)..1, (sinc x - (1 - x ^ 2 / 6 + x ^ 4 / 120))| ≤
-      ∫ x in (0:ℝ)..1, x ^ 5 / 720 := by
+  have hd : IntervalIntegrable (fun x : ℝ => sinc x - P x) MeasureTheory.volume 0 1 :=
+    (sinc_continuous.sub hPc).intervalIntegrable _ _
+  have hbound : |∫ x in (0:ℝ)..1, (sinc x - P x)| ≤ ∫ x in (0:ℝ)..1, x ^ 5 / 720 := by
     refine (intervalIntegral.abs_integral_le_integral_abs (by norm_num)).trans ?_
     refine intervalIntegral.integral_mono_on (by norm_num) hd.abs
-      (((continuous_pow 5).div_const 720).intervalIntegrable _ _) fun x hx => ?_
-    exact hb x (by rw [uIcc_of_le (by norm_num : (0:ℝ) ≤ 1)]; exact hx)
+      (((continuous_pow 5).div_const 720).intervalIntegrable _ _) fun x hx => hb x hx
   have hrhs : (∫ x in (0:ℝ)..1, x ^ 5 / 720) = 1 / 4320 := by
     rw [intervalIntegral.integral_div, _root_.integral_pow]
     norm_num
   rw [intervalIntegral.integral_sub (sinc_continuous.intervalIntegrable _ _)
-    (hP.intervalIntegrable _ _), hPi, hrhs] at hbound
+    (hPc.intervalIntegrable _ _), hPi, hrhs] at hbound
   rw [hsi]
-  linarith [hbound]
+  rw [abs_le] at hbound
+  rw [abs_lt]
+  constructor <;> linarith [hbound.1, hbound.2]
 
 /-! ## Problem 13 (new): `f(x) = (eˣ - 1)/x` -/
 
@@ -538,9 +539,9 @@ theorem exp_error (m : ℕ) (x : ℝ) :
       refine Real.exp_le_exp.mpr ?_
       rcases le_total (0:ℝ) x with hx | hx
       · rw [uIcc_of_le hx] at ht; rw [abs_of_nonneg hx]; exact ht.2
-      · rw [uIcc_of_ge hx] at ht; rw [abs_of_nonpos hx]; linarith [ht.1])
+      · rw [uIcc_of_ge hx] at ht; rw [abs_of_nonpos hx]; linarith [ht.2])
   rw [Spivak.Chapter20.remainder, Spivak.Chapter20.taylor_exp] at hb
-  simpa using hb
+  simpa [Spivak.Chapter20.expD] using hb
 
 /-- **Problem 13(a)**, the remainder estimate:
 `|f(x) - ∑_{k ≤ n} xᵏ/(k+1)!| ≤ e^{|x|}|x|ⁿ⁺¹/(n+2)!`. -/
@@ -557,16 +558,19 @@ theorem problem13_a_bound (n : ℕ) (x : ℝ) :
     rw [this]
     simp
   · have hxa : (0:ℝ) < |x| := abs_pos.mpr hx
+    have hs : ∑ k ∈ range (n + 2), x ^ k / (k.factorial : ℝ) =
+        1 + x * ∑ k ∈ range (n + 1), x ^ k / ((k + 1).factorial : ℝ) := by
+      rw [Finset.sum_range_succ' (fun k => x ^ k / (k.factorial : ℝ)) (n + 1)]
+      simp only [pow_zero, Nat.factorial_zero, Nat.cast_one, div_one]
+      rw [Finset.mul_sum, add_comm]
+      congr 1
+      refine Finset.sum_congr rfl fun k _ => ?_
+      rw [pow_succ]; ring
     have he : expm1x x - ∑ k ∈ range (n + 1), x ^ k / (k + 1).factorial =
         (Real.exp x - ∑ k ∈ range (n + 2), x ^ k / k.factorial) / x := by
-      rw [expm1x_of_ne hx, Finset.sum_range_succ' (fun k => x ^ k / (k.factorial : ℝ)) (n + 1)]
-      rw [sub_div, Finset.sum_div]
-      have : ∀ k ∈ range (n + 1), x ^ k / ((k + 1).factorial : ℝ) =
-          x ^ (k + 1) / ((k + 1).factorial : ℝ) / x := by
-        intro k _; rw [pow_succ]; field_simp
-      rw [Finset.sum_congr rfl this]
-      push_cast
+      rw [expm1x_of_ne hx, eq_div_iff hx, hs]
       field_simp
+      ring
     rw [he, abs_div]
     rw [div_le_div_iff₀ hxa (by positivity)]
     have hE := exp_error (n + 1) x
@@ -582,7 +586,7 @@ at `0`, so (by the Corollary to Theorem 3) it *is* the Taylor polynomial `P_{n,0
 theorem problem13_a (n : ℕ) :
     Spivak.Chapter20.EqualUpTo expm1x
       (Spivak.Chapter20.polyA (fun k => 1 / (k + 1).factorial) n 0) n 0 := by
-  refine Spivak.Chapter20.equalUpTo_of_bound (C := Real.exp 1 / (n + 1).factorial) one_pos
+  refine Spivak.Chapter20.equalUpTo_of_bound (C := Real.exp 1 / (n + 2).factorial) one_pos
     fun x hx => ?_
   rw [sub_zero] at hx ⊢
   have he : Spivak.Chapter20.polyA (fun k => 1 / ((k + 1).factorial : ℝ)) n 0 x =
@@ -590,28 +594,13 @@ theorem problem13_a (n : ℕ) :
     simp only [Spivak.Chapter20.polyA, sub_zero]
     exact Finset.sum_congr rfl fun k _ => by ring
   rw [he]
-  rcases Nat.eq_zero_or_pos n with rfl | hn
-  · have h := problem13_a_bound 0 x
-    refine h.trans ?_
-    have hx1 : Real.exp |x| ≤ Real.exp 1 := Real.exp_le_exp.mpr hx.le
-    rw [div_mul_eq_mul_div]
-    gcongr
-    · positivity
-    · norm_num [Nat.factorial]
-  · obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
-    have h := problem13_a_bound m x
-    refine le_trans ?_ ?_
-    · exact h
-    · have hx1 : Real.exp |x| ≤ Real.exp 1 := Real.exp_le_exp.mpr hx.le
-      have hfac : ((m + 1).factorial : ℝ) ≤ ((m + 2).factorial : ℝ) := by
-        exact_mod_cast Nat.factorial_le (by omega)
-      have h1 : (0:ℝ) < ((m + 1).factorial : ℝ) := by positivity
-      rw [div_mul_eq_mul_div, div_le_div_iff₀ (by positivity) (by positivity)]
-      have hpow : |x| ^ (m + 1) ≤ |x| ^ (m + 1 + 1) * 1 := by
-        rw [mul_one]
-        nlinarith [abs_nonneg x, pow_nonneg (abs_nonneg x) (m + 1)]
-      nlinarith [Real.exp_pos |x|, abs_nonneg x, pow_nonneg (abs_nonneg x) (m + 1),
-        pow_nonneg (abs_nonneg x) (m + 2), Real.exp_pos (1:ℝ)]
+  refine (problem13_a_bound n x).trans ?_
+  rw [show Real.exp 1 / ((n + 2).factorial : ℝ) * |x| ^ (n + 1) =
+      Real.exp 1 * |x| ^ (n + 1) / ((n + 2).factorial : ℝ) by ring,
+    div_le_div_iff_of_pos_right (show (0:ℝ) < ((n + 2).factorial : ℝ) by positivity)]
+  have h1 : Real.exp |x| ≤ Real.exp 1 := Real.exp_le_exp.mpr hx.le
+  have h2 : (0:ℝ) ≤ |x| ^ (n + 1) := by positivity
+  nlinarith
 
 /-- **Problem 13(a)**, the derivatives: for any derivative sequence `F` of `f` near `0`,
 `f⁽ᵏ⁾(0) = 1/(k+1)`.  (Combined with `problem13_a` this is the Corollary to Theorem 3.) -/
@@ -660,37 +649,30 @@ theorem expm1x_continuous : Continuous expm1x := by
 /-- **Problem 13(b)**: `∫₀¹ (eˣ-1)/x dx = 14233/10800 + R` with `|R| < 10⁻⁴`
 (`14233/10800 = 1.31787…`; the fifth degree Taylor polynomial suffices). -/
 theorem problem13_b : |integral expm1x 0 1 - 14233 / 10800| < 1 / 10000 := by
-  set P : ℝ → ℝ := fun x => 1 + x / 2 + x ^ 2 / 6 + x ^ 3 / 24 + x ^ 4 / 120 + x ^ 5 / 720 with hP
-  have hPc : Continuous P := by fun_prop
+  set P : ℝ → ℝ := fun x => ∑ k ∈ range 6, x ^ k / ((k + 1).factorial : ℝ) with hPdef
+  have hPc : Continuous P := by
+    rw [hPdef]
+    exact continuous_finset_sum _ fun k _ => (continuous_pow _).div_const _
   have hsi : integral expm1x 0 1 = ∫ x in (0:ℝ)..1, expm1x x :=
     Spivak.Chapter20.sint_eq expm1x_continuous 0 1
   have hPi : ∫ x in (0:ℝ)..1, P x = 14233 / 10800 := by
-    rw [intervalIntegral.integral_eq_sub_of_hasDerivAt
-      (f := fun x : ℝ => x + x ^ 2 / 4 + x ^ 3 / 18 + x ^ 4 / 96 + x ^ 5 / 600 + x ^ 6 / 4320)
-      (fun x _ => by
-        have h := (((((hasDerivAt_id x).add ((hasDerivAt_pow 2 x).div_const 4)).add
-          ((hasDerivAt_pow 3 x).div_const 18)).add ((hasDerivAt_pow 4 x).div_const 96)).add
-          ((hasDerivAt_pow 5 x).div_const 600)).add ((hasDerivAt_pow 6 x).div_const 4320)
-        convert h using 1
-        simp only [hP]
-        push_cast
-        ring)
-      (hPc.intervalIntegrable _ _)]
-    norm_num
+    simp only [hPdef]
+    rw [intervalIntegral.integral_finset_sum (fun k _ =>
+      ((continuous_pow _).div_const _).intervalIntegrable _ _)]
+    simp only [intervalIntegral.integral_div, _root_.integral_pow]
+    norm_num [Finset.sum_range_succ, Nat.factorial]
   have hb : ∀ x ∈ Icc (0:ℝ) 1, |expm1x x - P x| ≤ 3 * x ^ 6 / 5040 := by
     intro x hx
     have h := problem13_a_bound 5 x
-    have hsum : ∑ k ∈ range 6, x ^ k / ((k + 1).factorial : ℝ) = P x := by
-      simp [Finset.sum_range_succ, Nat.factorial, hP]
-      ring
     have hf : (((5 + 2 : ℕ)).factorial : ℝ) = 5040 := by norm_num [Nat.factorial]
-    rw [hsum, hf, abs_of_nonneg hx.1] at h
+    rw [hf, abs_of_nonneg hx.1, show (5:ℕ) + 1 = 6 from rfl] at h
     refine h.trans ?_
     have he3 : Real.exp x ≤ 3 := by
       have : Real.exp x ≤ Real.exp 1 := Real.exp_le_exp.mpr hx.2
       linarith [Real.exp_one_lt_d9]
-    gcongr
-    · positivity
+    have hx6 : (0:ℝ) ≤ x ^ 6 := by positivity
+    rw [div_le_div_iff_of_pos_right (show (0:ℝ) < 5040 by norm_num)]
+    nlinarith
   have hd : IntervalIntegrable (fun x : ℝ => expm1x x - P x) MeasureTheory.volume 0 1 :=
     (expm1x_continuous.sub hPc).intervalIntegrable _ _
   have hbound : |∫ x in (0:ℝ)..1, (expm1x x - P x)| ≤ ∫ x in (0:ℝ)..1, 3 * x ^ 6 / 5040 := by
@@ -718,15 +700,10 @@ theorem problem14 :
   have hsi : integral (fun x => Real.exp (x ^ 2)) 0 (1 / 10) =
       ∫ x in (0:ℝ)..(1 / 10), Real.exp (x ^ 2) := Spivak.Chapter20.sint_eq hc 0 (1 / 10)
   have hQi : ∫ x in (0:ℝ)..(1 / 10), (1 + x ^ 2) = 1 / 10 + 1 / 3000 := by
-    rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (f := fun x : ℝ => x + x ^ 3 / 3)
-      (fun x _ => by
-        have h := (hasDerivAt_id x).add ((hasDerivAt_pow 3 x).div_const 3)
-        convert h using 1
-        push_cast
-        ring)
-      (hQc.intervalIntegrable _ _)]
+    rw [intervalIntegral.integral_add intervalIntegrable_const
+      ((continuous_pow 2).intervalIntegrable _ _), _root_.integral_pow]
     norm_num
-  have hb : ∀ x ∈ Icc (0:ℝ) (1 / 10), |Real.exp (x ^ 2) - (1 + x ^ 2)| ≤ x ^ 4 := by
+  have hb : ∀ x ∈ Icc (0:ℝ) (1 / 10), |Real.exp (x ^ 2) - (1 + x ^ 2)| ≤ 2 * x ^ 4 := by
     intro x hx
     have h := exp_remainder_le 1 (show (0:ℝ) ≤ x ^ 2 by positivity)
     have hr : remainder Spivak.Chapter20.expD 1 0 (x ^ 2) = Real.exp (x ^ 2) - (1 + x ^ 2) := by
@@ -734,7 +711,7 @@ theorem problem14 :
       simp [Finset.sum_range_succ, Nat.factorial, Spivak.Chapter20.expD]
     rw [hr] at h
     have hx2 : x ^ 2 ≤ 1 / 100 := by nlinarith [hx.1, hx.2]
-    have he : Real.exp (x ^ 2) ≤ 2 := by
+    have he : Real.exp (x ^ 2) ≤ 3 := by
       have : Real.exp (x ^ 2) ≤ Real.exp 1 := Real.exp_le_exp.mpr (by linarith)
       linarith [Real.exp_one_lt_d9]
     rw [abs_of_nonneg h.1]
@@ -744,12 +721,12 @@ theorem problem14 :
   have hd : IntervalIntegrable (fun x : ℝ => Real.exp (x ^ 2) - (1 + x ^ 2))
       MeasureTheory.volume 0 (1 / 10) := (hc.sub hQc).intervalIntegrable _ _
   have hbound : |∫ x in (0:ℝ)..(1 / 10), (Real.exp (x ^ 2) - (1 + x ^ 2))| ≤
-      ∫ x in (0:ℝ)..(1 / 10), x ^ 4 := by
+      ∫ x in (0:ℝ)..(1 / 10), 2 * x ^ 4 := by
     refine (intervalIntegral.abs_integral_le_integral_abs (by norm_num)).trans ?_
     refine intervalIntegral.integral_mono_on (by norm_num) hd.abs
-      ((continuous_pow 4).intervalIntegrable _ _) fun x hx => hb x hx
-  have hrhs : (∫ x in (0:ℝ)..(1 / 10), x ^ 4) = 1 / 500000 := by
-    rw [_root_.integral_pow]; norm_num
+      (((continuous_pow 4).const_mul 2).intervalIntegrable _ _) fun x hx => hb x hx
+  have hrhs : (∫ x in (0:ℝ)..(1 / 10), 2 * x ^ 4) = 1 / 250000 := by
+    rw [intervalIntegral.integral_const_mul, _root_.integral_pow]; norm_num
   rw [intervalIntegral.integral_sub (hc.intervalIntegrable _ _) (hQc.intervalIntegrable _ _),
     hQi, hrhs] at hbound
   rw [hsi]

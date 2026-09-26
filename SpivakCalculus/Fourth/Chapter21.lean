@@ -62,8 +62,7 @@ theorem algebraic₃_iff {x : ℝ} (hx : x ≠ 0) :
     set k := Nat.find hex with hk
     have hak : a k ≠ 0 := Nat.find_spec hex
     have hkle : k ≤ i₀ := Nat.find_le hai₀
-    have hlt : ∀ j < k, a j = 0 := fun j hj => by
-      by_contra h; exact absurd (Nat.find_le h) (by omega)
+    have hlt : ∀ j, j < k → a j = 0 := fun j hj => not_not.mp (Nat.find_min hex hj)
     have hkn : k ≤ n := le_trans hkle hi₀
     refine ⟨n - k, fun j => a (j + k), by simpa using hak, ?_⟩
     have hsplit : ∑ i ∈ Finset.range (n + 1), (a i : ℝ) * x ^ i =
@@ -112,10 +111,12 @@ theorem problem3_c_min {α : ℝ} (hirr : Irrational α) {f : ℤ[X]} (hf0 : f �
             rw [← h0]; simp
         _ ≤ |α - p / q| := abs_nonneg _
     · refine le_trans ?_ h
+      have h2 : min 1 (1 / derivSup f α) ≤ 1 / derivSup f α := min_le_right _ _
+      have hmm : min 1 (1 / derivSup f α) * derivSup f α ≤ 1 := by
+        have : (1 / derivSup f α) * derivSup f α = 1 := by field_simp
+        nlinarith
       rw [div_le_div_iff₀ hqpos (by positivity)]
-      have : min 1 (1 / derivSup f α) ≤ 1 / derivSup f α := min_le_right _ _
-      rw [div_mul_eq_mul_div, le_div_iff₀ h0] at this
-      nlinarith [hqpos.le, this]
+      nlinarith [hqpos.le]
   · calc min 1 (1 / derivSup f α) / (q : ℝ) ^ f.natDegree
         ≤ min 1 (1 / derivSup f α) := div_le_self hminpos hqn
       _ ≤ 1 := hmin1
