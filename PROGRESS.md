@@ -1,20 +1,27 @@
 # Progress
 
 Spivak's *Calculus* has **30 chapters** and, by the author's count in the
-prefaces, about **785 problems**, most with several lettered parts. The
-formalization covers **the whole book in both editions**: the text of every
+prefaces, about **785 problems**, most with several lettered parts. This branch
+formalizes **the whole book in the 3rd edition** (1994): the text of every
 chapter and appendix (definitions, theorems, corollaries, and the unnumbered
 worked examples of the running text) and every problem, in every part, of
-Chapters 1–30 — of the **3rd edition** (1994), and then of the **4th edition**
-(2008), whose new, changed and renumbered material is formalized on top of it.
+Chapters 1–30.
 
-Both editions build. There is no `sorry`, no `axiom` and no `native_decide`
-anywhere.
+It builds. There is no `sorry`, no `axiom` and no `native_decide` anywhere.
 
-`docs/spivak-formalization.pdf` renders all of it as English mathematics;
-`docs/fourth/` holds the per-chapter 4th-edition concordance.
+`docs/spivak-formalization.pdf` renders all of it as English mathematics.
 
-## Status (3rd edition)
+## The companion 4th-edition branch
+
+This branch is the 3rd edition alone. A companion branch, `fourth-edition`,
+contains everything here and extends the development to the **4th edition**
+(2008): its new, changed and rewritten material, together with a per-chapter
+concordance between the two editions' problem numbers. The editions number
+their problems differently, so a problem number used here is often a different
+problem in the 4th edition; the concordance on that branch is what translates
+between them.
+
+## Status
 
 | Ch. | Title | Text | Problems | Files |
 |---|---|---|---|---|
@@ -52,81 +59,6 @@ anywhere.
 | 30 | Uniqueness of the Real Numbers | all | all 5 | `Chapter30`, `Chapter30Problems` |
 | — | the nine appendices, text results | all | — | `AppendixAudit` |
 | — | `π` is transcendental (mentioned, not proved, by Spivak) | proved | — | `TranscendencePi`, `TranscendencePiAux` |
-
-## Status (4th edition)
-
-`SpivakCalculus/Fourth/*.lean` (namespace `Spivak.Fourth.ChapterNN`) adds the
-4th edition's new, changed and rewritten material; `docs/fourth/chapterNN.md`
-gives, for each chapter, a row-by-row concordance
-(4th-ed number ↔ 3rd-ed number ↔ status ↔ Lean name). Chapters 9, 28, 29 and
-30 need no file: their text and problems are unchanged.
-
-| Ch. | Problems (4th / 3rd) | Identical | Renumbered | Changed | New |
-|---|---|---|---|---|---|
-| 1 | 25 / 25 | 24 | 0 | 2 parts (19(a), (d)) | 0 |
-| 2 | 28 / 28 | 27 | 0 | Problem 3 and the definition before it | 0 |
-| 3 | 28 / 28 | 27 | 0 | 1 (8) | 0 |
-| 4 | 23 / 23 (+3 appendices) | 21 + 18 appendix | 0 | 16, 21(b), App 2 P3, App 3 P2(iii), App 1 P1(a) | App 2's vertical-plane paragraph |
-| 5 | 42 / 41 | 34 | 1 | 6 | 1 (41) |
-| 6 | 17 / 16 | 14 | 2 | 0 (2 wording only) | 1 (15) |
-| 7 | 21 / 20 | 15 | 5 | 0 | 1 (16) |
-| 8 | 20 / 20 (+4 appendix) | 19 + 4 | 0 | 1 (20) | 0 |
-| 9 | 30 / 30 | 30 | 0 | 0 | 0 |
-| 10 | 35 / 33 | 16 | 17 | 0 | 2 (17, 18) |
-| 11 | 71 / 67 | 5 | 57 | 2 (35, 45) | 5 + 2 parts |
-| 11 App. | 13 / 13 | 3 | 9 | 1 (8) | 1 part (9(b)) |
-| 12 | 27 / 26 | 16 | 9 | 1 (12) | 1 (10) |
-| 12 App. | 10 / 10 | 7 | 0 | 3 (3, 8(d)/(e), 9) | 1 part (8(c)) |
-| 13 | 40 / 40 (+5 appendix) | 36 + 5 | 0 | 4 | 1 part (25(h)) |
-| 14 | 30 / 30 | 13 | 14 | 3 | 3 parts |
-| 15 | 33 / 33 | 30 | 0 | 3 + 29(c) rewritten | 0 |
-| 16 | 2 / 2 | 4 parts | 0 | 1 part (1(a)) | 0 |
-| 17 | none | — | — | 4 text changes | — |
-| 18 | 49 / 49 | 39 | 19 | 5 | 4 parts; 1 deleted |
-| 19 | 49 / 48 (+13 appendix) | 42 + 12 | 42 | 4 + 1 appendix | 1 (7) + 1 part (App 11(c)) |
-| 20 | 28 / 21 | 18 | 13 | 3 | 7 |
-| 21 | 8 / 8 | 20 parts | 0 | 1 (3(c)) | 0 |
-| 22 | 33 / 33 | 20 | 0 | 13 | 1 part (17(a)) |
-| 23 | 30 / 27 | 24 | 20 | 3 | 3 + 3 parts |
-| 24 | 31 / 30 | 26 | 0 | 4 | 1 + 1 part (30(g)) |
-| 25 | 12 / 12 | 26 parts | 0 | 6 parts | 0 |
-| 26 | 10 / 10 | 24 parts | 0 | 2 | 0 |
-| 27 | 19 / 19 | 65 parts | 5 | 9 | 2 |
-| 28 | 11 / 11 | 17 parts | 0 | 2 (wording) | 0 |
-| 29 | 2 / 2 | 8 parts | 0 | 0 | 0 |
-| 30 | 5 / 5 | 9 parts | 0 | 0 | 0 |
-
-Highlights of the 4th edition:
-
-- **Chapter 20** is the chapter whose *text* Spivak substantially rewrote: a new
-  **Lemma** (`Fourth.Chapter20.lemma_ratio`) proved by induction with the Cauchy
-  Mean Value Theorem, a four-line derivation of the Lagrange remainder
-  (`theorem4`), and the Lagrange form obtained directly from the integral form
-  (`lagrange_of_integral`). The 3rd edition's own proof of Taylor's Theorem,
-  deleted from the text, becomes the new Problem 19
-  (`Fourth.Chapter20.problem19_a`, `problem19_b`). Six further new problems
-  (9–14) are built on the quantitative `ApproxAt` of `Fourth/Chapter20B.lean`.
-- **Chapter 5's text** is rewritten: new worked `ε`–`δ` examples for `3x`,
-  `3,000,000x`, `x²` near `3`, `1/x` near `±3` and `1/x → 1/a`, all with
-  Spivak's own `δ`s (`Fourth.Chapter05.text_*`); the degree-measure discussion
-  of `sin 1/x` becomes radians here and in Chapter 4.
-- New problems include **Kempner's series** (23-11:
-  `Fourth.Chapter23.problem11_a`, `problem11_b`), **Tarski's plank theorem** for
-  the disc (19 App 11(c): `Fourth.Chapter19.problem11_c_width`,
-  `problem11_c_no_overlap`), an **integrable non-regulated function** (24-30(g):
-  `Fourth.Chapter24.sinInv_integrable`, `sinInv_no_right_limit`), the **failure
-  of the converse of the M-test** (24-8: `Fourth.Chapter24.problem8`), the
-  self-similar counterexample of Figure 21 (13-25(h):
-  `Fourth.Chapter13.fig21`, `problem25_h`), Chapter 7's new Problem 16 (a
-  minimum on `(a, b)` when `f → ∞` at both ends), and Chapter 11's new Problems
-  6, 19, 26, 57 (the converse of l'Hôpital's Rule fails) and 59.
-- **Chapter 13's appendix** has a new proof of Theorem 1; the *uniform* Darboux
-  criterion it isolates, which the 3rd edition never states, is
-  `Fourth.Chapter13.gap_of_mesh`.
-- **Chapter 17's Theorem 2** gains the clause that the orbit is an ellipse, a
-  parabola or *one branch* of a hyperbola (`Fourth.Chapter17.theorem2_classify`,
-  `theorem2_one_branch`), and Theorem 4 is generalized from an ellipse to any
-  conic.
 
 ## How the book is formalized
 
@@ -353,62 +285,25 @@ parts of Problem 4-1 (its "(iii)" is the answer to (ii)), and the answer to
 27-2(i) writes the ratio of successive terms as `((n+1)/n)²|z|` for
 `(n/(n+1))²|z|` (the limit is unaffected; the 4th edition corrects it).
 
-### (c) Material new in the 4th edition
+### (c) The 4th edition's independent agreement
 
-| Item | What is wrong | Lean |
-|---|---|---|
-| Ch. 5 text, p. 92 | for `f(x) = 3,000,000x` the text says `δ = ε/3,000,000` gives `\|f(x) − a\| < ε`; the limit is `3,000,000a` | `Fourth.Chapter05.text_3000000x` |
-| 3-8 (expected answer) | "`a + d = 0` or `f = I`" misses the vacuous case `(x−1)/(x−1)` | `Fourth.Chapter03.problem8`, `problem8_vacuous` |
-| 11-45 | needs `n ≥ 1` | `Fourth.Chapter11.problem45` |
-| 11-59 | the answer `f'' = 1/2 + 1/f³` fails for the solution `f = 1` | `Fourth.Chapter11.problem59`, `problem59_counterexample` |
-| 11 App. 8(c) | strict Jensen fails when all the `xᵢ` are equal | `Fourth.Chapter11Appendix.appendix_problem8_c` |
-| 15-32, closing remark | the interval must be `(nπ, (n+1)π)` with `n ≥ 0` | `Fourth.Chapter15.problem32_example_interval` |
-| Ch. 19 text, p. 395 (Wallis) | `∫₀¹(1−x²)ⁿ dx` printed with `2ⁿ`; the exponent is `2²ⁿ` (at `n = 1` the printed value is `1/3`, the true one `2/3`) | `Fourth.Chapter19.wallis_closed_form`, `wallis_closed_form_printed_false` |
-| 21-3(c) | after the `max`→`min` fix, the printed inequality is still strict; Spivak's own constant gives only `≥` | `Fourth.Chapter21.problem3_c_min` |
-| 22-32(a) | with the *open* interval, the illustrative counts `N(2;⅓,⅔) = 2`, `N(4;⅓,⅔) = 3` are wrong; both are `1` | `Fourth.Chapter22.problem32_a_examples` |
-| 23-8 | the improved Leibniz estimate must be `≤ a_{N+1}`, not `<` (take `1, 1, 0, 0, …`, `N = 1`) | `Fourth.Chapter23.problem8_strict_false` |
-| 24-11(b) | the conclusion drawn is written `f(1/N²) ≥ ¼`; the computation gives `f(1/N) ≥ ¼` | `Chapter24Audit.problem10_b'` |
-| 27, answer "3(iii)" | the printed answer (radius `2`) is the answer to the 4th edition's 3(ii); its own 3(iii) is left unanswered | `Fourth.Chapter27.problem3_ii`, `problem3_iii` |
+The strongest external check on the list above is not on this branch at all.
+In twenty-six of these places Spivak's own 4th edition (2008) changes exactly
+what the formalization of the 3rd had had to change — `λ ≥ 0` in 1-19(a), (d);
+the degenerate cases of 4-16; `C(n+k−1, k)` in 10-28; the hypothesis
+`f'(f⁻¹(x)) ≠ 0` in 12-21; the open interval in 14-4(ii); the sign in 15-32(b);
+the angle hypothesis in 16-1(a); `lim_{λ→∞}` in 19-42(c); Simpson's factor
+`(b − a)/6n` in 19-48(d); `2ᵏNᵏ⁺¹` in 20-19(c); `min` for `max` in 21-3(c);
+`½log(1 + x²)` in 27-12(a); and so on. The two sets of corrections were made
+independently and years apart — by a reader with page images and a proof
+assistant on one side, and by the author revising his own book on the other —
+and they agree item for item. In about a dozen further places the 4th edition
+adds a hypothesis the Lean statement already carried, so no new Lean was
+needed.
 
-### (d) Corrections the 4th edition itself makes, which this project had already found
-
-This is the strongest external check on the audit: in twenty-six places
-Spivak's own revision changes exactly what the formalization had had to change.
-
-| 3rd ed. | 4th ed. | The shared correction |
-|---|---|---|
-| 1-19(a), (d) | 1-19(a), (d) | `λ` must be `≥ 0` |
-| 4-16 | 4-16 | the degenerate cases (two lines, one line, a point, `∅`) |
-| 4 App. 2 (text) | same | the reduced cone–plane equation, without the spurious `α²` |
-| 10-28 | 10-30 | `C(n+k−1, k)` for `C(n+k−1, k−1)` |
-| 12-21 | 12-12 | the hypothesis is `f'(f⁻¹(x)) ≠ 0` |
-| 12 App. 8(d) | 12 App. 8(e) | `arccos((a − y)/a)` |
-| 12 App. 9 | 12 App. 9 | `P = (u(a), v(a))`, `Q = (u(b), v(b))` |
-| 14-4(ii) | 14-3(ii) | the open interval `(0, π/2)` |
-| 15-29(c) | 15-29(c) | rewritten so that the `|cos|` difficulty does not arise |
-| 15-32(b) | 15-32(b) | the sign between the brackets is `−` |
-| 16-1(a) | 16-1(a) | the hypothesis `∠AOB ≤ π/4` |
-| Ch. 16 text | same | `aⁿ/n! → 0` needs `a` *positive* |
-| Ch. 17, eq. (∗) | same | the lower limit of the integral is `θ(0)` |
-| 18-7(c) | 18-8(c) | `sinh x cosh y + cosh x sinh y` |
-| 19-42(c) | 19-43(c) | `lim_{λ→∞}` |
-| 19-46(b) | 19-47(b) | the signs of the bounds |
-| 19-48(d) | 19-49(d) | Simpson's factor `(b − a)/6n` |
-| 20-16(d) | 20-23(d) | `− 2hf′(a)` |
-| 20-19(c) | 20-26(c) | `\|b_jᵏ\| ≤ 2ᵏNᵏ⁺¹` |
-| 21-3(c) | 21-3(c) | `c = min(1, 1/M)`, not `max` |
-| 22-25 | 22-25 | the proviso that `bₙ ≠ b` |
-| 23-6 | 23-8 | the Leibniz estimate is against `a_{N+1}` |
-| 24-3(ii) | 24-3(ii) | `log(x − a)` needs `a < 0` |
-| 24-17(b) | 24-18(b) | `M ≥ √2` is not enough |
-| 27-12(a) | 27-12(a) | the real part is `½log(1 + x²)` |
-| 27-17(d) | 27-17(d) | the left sum runs to `n − 1` |
-
-Besides these, in about a dozen further places the 4th edition adds a hypothesis
-the formalization had already been stated with — 5-32's nonzero leading
-coefficients, 7-1(v), (vi)'s `a > −1`, 13-15's `a, b > 1`, 17's Theorem 4 for a
-general conic, 26-7's `mᵢ > 0`, 28-7's quantifiers, 27-18(a) for all `n` — so no
-new Lean was needed.
+This is a fact about the 3rd-edition corrections, not about any code on this
+branch. The full item-by-item table, and the 4th edition's own new errors, are
+on the `fourth-edition` branch.
 
 ## Caveats
 
@@ -421,28 +316,24 @@ of coverage.
 - **Drawing problems** and the **Appendix to Chapter 19** (volumes and surface
   areas, which the book never defines) are formalized through their analytic
   content. The drawing requests of Appendix 12 Problem 6(b) have no content
-  beyond 6(b) itself. The new 19 App 11(c) takes from the Appendix's own
-  "elementary geometry" the one fact that two spherical bands about different
-  axes overlap in a set of positive area.
+  beyond 6(b) itself.
 - **Implicit hypotheses** (e.g. in l'Hôpital's Rule, domains of `log`, Lean's
   `1/0 = 0`) are made explicit.
 - `Chapter22.problem22_c` and `Chapter23.problem22` are proved under hypotheses
-  *weaker* than the 4th edition's (`c < 1` for `0 < c < 1`, `aₙ ≥ 0` for
-  `aₙ > 0`), so they cover both editions.
+  *weaker* than Spivak's (`c < 1` for `0 < c < 1`, `aₙ ≥ 0` for `aₙ > 0`), so
+  one statement covers both editions.
 
 ## How to audit
 
 ```sh
 ../lakex build +SpivakCalculus          # the 3rd edition (129 modules)
-../lakex build SpivakCalculus.Fourth    # both editions (129 + 29 modules)
 ../lakex env lean SpivakCalculus/AuditAll.lean
 ```
 
-`AuditAll.lean` imports both editions and runs `Lean.collectAxioms` on every
-declaration whose name starts with `Spivak` (excluding internal names). Expected
-output:
+`AuditAll.lean` runs `Lean.collectAxioms` on every declaration whose name
+starts with `Spivak` (excluding internal names). Expected output:
 
-    audited 9068 declarations: all use only propext, Classical.choice, Quot.sound
+    audited 8593 declarations: all use only propext, Classical.choice, Quot.sound
 
 Any other axiom (in particular `sorryAx`) is reported as an error.
 `Verify.lean` prints `#print axioms` for 148 representative results from
@@ -450,7 +341,7 @@ Chapters 1–14 and of the transcendence of `e`.
 
 ## Conventions
 
-- Namespace `Spivak.ChapterNN` (4th edition: `Spivak.Fourth.ChapterNN`); text in
+- Namespace `Spivak.ChapterNN`; text in
   `ChapterNN.lean` (and `ChapterNNText`), problems in `ChapterNNProblems` /
   `…ProblemsB` / `…ProblemsC`, appendices in `ChapterNNAppendix*`, the audit
   against the page images in `ChapterNNAudit` / `ChapterNNAnswers` /

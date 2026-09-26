@@ -31,7 +31,7 @@
 \newcommand{\eps}{\varepsilon}
 
 \title{A Formalization of Spivak's \emph{Calculus}\\[4pt]
-\large The complete book, both editions: Chapters 1--30, every theorem and every problem}
+\large The complete book: Chapters 1--30, every theorem and every problem}
 \author{Jon-Erik G.\ Storm, with Claude}
 \date{September 25, 2026}
 
@@ -40,20 +40,19 @@
 
 \begin{abstract}
 This document is the English counterpart of a Lean~4 formalization of Michael
-Spivak's \emph{Calculus} in \emph{both} of its last editions: the third (1994),
-whose problem numbers are used throughout unless stated otherwise, and the
-fourth (2008). For each edition the formalization covers the whole book: the
-text of all thirty chapters and their nine appendices --- every definition,
-theorem, corollary and worked example, including the unnumbered examples of the
-running text --- and every problem, in every lettered part, from Chapter~1
-through Chapter~30. Each result below carries the name of the corresponding Lean
-declaration. The formalization compiles without \lean{sorry}, without any
-\lean{axiom} and without \lean{native\_decide}, and a full audit
-(Section~\ref{sec:verification}) checks every one of the 9068 declarations in
+Spivak's \emph{Calculus}, third edition (1994), whose problem numbers are used
+throughout. The formalization covers the whole book: the text of all thirty
+chapters and their nine appendices --- every definition, theorem, corollary and
+worked example, including the unnumbered examples of the running text --- and
+every problem, in every lettered part, from Chapter~1 through Chapter~30. Each
+result below carries the name of the corresponding Lean declaration. The
+formalization compiles without \lean{sorry}, without any \lean{axiom} and
+without \lean{native\_decide}, and a full audit
+(Section~\ref{sec:verification}) checks every one of the 8593 declarations in
 the \lean{Spivak} namespace: all of them depend only on the three standard
 axioms of Lean's classical logic.
 
-Six points deserve emphasis at the outset. First, Spivak's definitions are used
+Five points deserve emphasis at the outset. First, Spivak's definitions are used
 throughout, rather than Mathlib's: limits and continuity are his
 $\eps$--$\delta$ notions, the derivative is the limit of his difference quotient,
 the integral is his lower-and-upper-sum integral, and $\pi$, $\sin$, $\cos$,
@@ -75,10 +74,16 @@ edition, problem part by problem part, theorem by theorem, and answer by answer
 (Section~\ref{sec:audit}). Fifth, in some sixty places Spivak's statement is
 false or unusable as printed, and in eleven more his answer section gives a
 wrong value; all of them are collected in Section~\ref{sec:corrections}
-together with what was proved instead. Sixth, Section~\ref{sec:fourth} describes
-the fourth edition --- what it adds, what it rewrites, the twenty-six places
-where it independently makes a correction this project had already made, and the
-errors of its own.
+together with what was proved instead.
+
+\paragraph{The companion \texttt{fourth-edition} branch.} This document
+describes the third edition alone. A companion branch of the repository,
+\texttt{fourth-edition}, contains everything described here and extends the
+development to the \emph{fourth} edition (2008) --- its new, changed and
+rewritten material --- together with a per-chapter concordance between the two
+editions' problem numbers. The two editions number their problems differently,
+so a problem number used in this document is often a different problem in the
+fourth edition; that concordance is what translates between them.
 \end{abstract}
 
 \tableofcontents
@@ -3057,194 +3062,6 @@ are strictly stronger both than Spivak's statement and than the original
 \lean{problem32\_a}, \lean{problem32\_b}.
 \end{itemize}
 
-\section{The fourth edition}\label{sec:fourth}
-
-Everything above describes the third edition. The fourth (2008) was then
-compared with it page by page, and its new, changed and renumbered material
-formalized on top: \lean{SpivakCalculus/Fourth/*.lean}, namespace
-\lean{Spivak.Fourth.ChapterNN}, with the root module
-\lean{SpivakCalculus/Fourth.lean} importing the whole third edition and then
-those 29 files. Chapters 9, 28, 29 and 30 needed no file at all: their text and
-problems are unchanged.
-
-The comparison itself is recorded in \lean{docs/fourth/chapterNN.md}, one file
-per chapter, each giving the page ranges, a description of every change to the
-text, a row-by-row concordance of every problem and lettered part
-(4th-edition number, 3rd-edition number, status, Lean name) and the chapter's
-counts. \lean{docs/fourth/README.md} indexes them.
-
-\subsection{What the fourth edition changes}
-
-Most of the book is unchanged word for word --- Chapters 9, 13, 15, 16, 18, 19
-(body), 22, 23, 24, 25, 26, 27, 28, 29 and 30 have essentially untouched text.
-Two chapters are rewritten, and the preface says so.
-
-\paragraph{Chapter 20, the substantial rewrite.} Where the third edition records
-the Cauchy and Lagrange forms of the remainder and defers their derivation to a
-problem, the fourth estimates the integral form directly: if $m$, $M$ are the
-extremes of $f^{(n+1)}/n!$ on $[a,x]$ then
-$m\int_a^x(x-t)^n\,dt \le R_{n,a}(x) \le M\int_a^x(x-t)^n\,dt$, so
-$R_{n,a}(x) = \alpha(x-a)^{n+1}/(n+1)$ and, by continuity,
-$\alpha = f^{(n+1)}(t)/n!$ for some $t$
-(\lean{Fourth.Chapter20.integral\_sub\_pow},
-\lean{lagrange\_of\_integral\_cont}). Spivak's function $S(t)$ is replaced by a
-new
-
-\begin{lemma}[\lean{Fourth.Chapter20.lemma\_ratio}]
-If $R$ is $(n+1)$-times differentiable on $[a,b]$ and $R^{(k)}(a) = 0$ for
-$k = 0,\dots,n$, then for any $x \in (a,b]$ there is $t \in (a,x)$ with
-$R(x)/(x-a)^{n+1} = R^{(n+1)}(t)/(n+1)!$,
-\end{lemma}
-
-\noindent proved by induction on $n$ with the Cauchy Mean Value Theorem (the
-case $n=0$ being the ordinary one). Theorem 4 then states only the Lagrange form
-and its proof is four lines (\lean{Fourth.Chapter20.theorem4}). The third
-edition's entire two-page proof is deleted from the text and reappears as the
-new Problem 19 (\lean{problem19\_a}, \lean{problem19\_b}). Six further new
-problems, 9--14, are built on a small quantitative version of ``equal up to
-order $n$ at $a$'', \lean{ApproxAt} in \lean{Fourth/Chapter20B.lean}, which
-implies \lean{Chapter20.EqualUpTo} and hence pins down the Taylor polynomial.
-
-\paragraph{Chapter 5, the other rewrite.} The opening examples are replaced:
-$3x$ (within $1/10$ of $15$ when $\abs{x-5} < 1/30$, within $\eps$ when
-$\abs{x-5} < \eps/3$), $3{,}000{,}000x$, $x^2$ near $3$ with
-$\delta = \min(\eps/7, 1)$, $1/x$ near $3$ and near $-3$ with
-$\delta = \min(6\eps,1)$, and $1/x \to 1/a$ starting from
-$\abs{x-a} < \abs a/2$; all with Spivak's own $\delta$s
-(\lean{Fourth.Chapter05.text\_3x}, \lean{text\_sq\_near\_three},
-\lean{text\_inv\_near\_three}, \lean{text\_inv\_delta}, \ldots). The $x^3$ and
-constant-function examples are dropped. Throughout Chapters 4 and 5 the degree
-measure of the third edition becomes radian measure: the points where
-$\sin 1/x$ takes the values $\pm1$ are now $1/(\pi/2 + 2n\pi)$ and
-$1/(3\pi/2 + 2m\pi)$, which is what
-\lean{Chapter05.sin\_inv\_no\_limit} already used.
-
-\paragraph{New problems worth naming.}
-\begin{itemize}[itemsep=2pt]
-\item \textbf{23-11, Kempner's series}: the sum of $1/n$ over those $n$ whose
-decimal expansion omits a given digit converges
-(\lean{Fourth.Chapter23.problem11\_a}, \lean{problem11\_b}, via the block
-estimates \lean{kBlock\_card}, \lean{kempner\_block}, \lean{kempner\_partial}).
-\item \textbf{Appendix 19, Problem 11(c), Tarski's plank theorem} for the disc:
-a circular puddle covered by parallel boards cannot be covered by the same
-boards in a non-parallel arrangement. The hint is part (b) --- a zone of a
-sphere between two parallel planes at distance $h$ has area $2\pi rh$
-\emph{whatever the direction of the planes} --- so projecting vertically,
-$4\pi r^2 \le \sum 2\pi r w_i$, i.e.\ $\sum w_i \ge 2r$
-(\lean{Fourth.Chapter19.problem11\_c\_width}); boards that ``just'' cover give
-equality, so the zones cover with no overlap of positive area
-(\lean{problem11\_c\_no\_overlap}), which a non-parallel arrangement violates.
-\item \textbf{24-30(g)}: an integrable function that is not regulated, namely
-$\sin 1/x$, which has no one-sided limit at $0$
-(\lean{Fourth.Chapter24.sinInv\_integrable},
-\lean{sinInv\_no\_right\_limit}).
-\item \textbf{24-8}: the converse of the Weierstrass $M$-test fails ---
-uniform convergence without a summable bound
-(\lean{Fourth.Chapter24.problem8}).
-\item \textbf{13-25(h)}: for the self-similar $f(x) = x\cdot\mathrm{saw}\,x$ of
-Figure 21, which satisfies $f(2x) = 2f(x)$, the ratio $L(x)/d(x)$ of arc length
-to chord does \emph{not} tend to $1$: at $x = 2^{-k}$ the inscribed polygon
-through the peak already has length $\ge 1.8x$ while $d(x) = x$
-(\lean{Fourth.Chapter13.fig21}, \lean{problem25\_h}).
-\item \textbf{7-16}: a function continuous on $(a,b)$ with
-$\lim_{x\to a^+}f = \lim_{x\to b^-}f = \infty$ has a minimum there, including
-when $a = -\infty$ or $b = \infty$ (\lean{Fourth.Chapter07.problem16\_a},
-\lean{problem16\_b\_both}).
-\item \textbf{11-57}: the converse of l'H\^opital's Rule fails
-(\lean{Fourth.Chapter11.problem57}); \textbf{11-19}: $\sum\sin\theta_i \le
-n\sin(2\pi/n)$ for $\theta_i \ge 0$ summing to $2\pi$, $n \ge 3$;
-\textbf{11-26}: $\sum_k p^{(k)} \ge 0$ for $p \ge 0$.
-\item \textbf{10-17}: $g(x) = x\abs x$ is surjective and differentiable and
-$f(y) = \operatorname{sign}(y)\sqrt{\abs y}$ inverts it, yet $f$ is not
-differentiable at $0$ (\lean{Fourth.Chapter10.problem17}); \textbf{12-10} is the
-positive companion, with $g'$ nowhere zero.
-\item \textbf{Appendix 13's Theorem 1} gets a new, direct proof for any
-integrable $f$. The statement it isolates --- the \emph{uniform} Darboux
-criterion, which the third edition never states --- is
-\lean{Fourth.Chapter13.gap\_of\_mesh}, and \lean{appendix\_theorem1} derives
-Theorem 1 from it in the fourth edition's one-line way.
-\item \textbf{Chapter 17's Theorem 2} now asserts that the orbit is an ellipse,
-a parabola or \emph{one branch} of a hyperbola. Writing $x = r\cos\theta$,
-$y = r\sin\theta$, $r(1+\eps\cos\theta) = \Lambda$ becomes
-$(1-\eps^2)x^2 + y^2 = \Lambda^2 - 2\Lambda\eps x$
-(\lean{Fourth.Chapter17.theorem2\_conic}), classified by $\eps$
-(\lean{theorem2\_classify}); and since $r = \Lambda - \eps x > 0$, the orbit
-meets only the branch through the vertex $(\Lambda/(1+\eps), 0)$
-(\lean{theorem2\_one\_branch}).
-\item Chapter 6's Theorem 3 is sharpened to $f(x) > \tfrac12 f(a)$ near $a$
-(\lean{Fourth.Chapter06.theorem3}); Chapter 8's Problem 20, the Rising Sun
-Lemma, is restructured (\lean{Fourth.Chapter08.problem20\_a},
-\lean{problem20\_b}); Chapter 18's Problem 28 (Gronwall) is genuinely
-generalized, dropping $f \ge 0$ and $C > 0$
-(\lean{Fourth.Chapter18.problem28\_a}); Chapter 15's Problem 29(c) is rewritten
-in a way that avoids the third edition's $\abs{\cos}$ difficulty
-(\lean{Fourth.Chapter15.problem29\_c\_i}--\lean{problem29\_c\_iv}).
-\end{itemize}
-
-\paragraph{Counts.} The table below summarizes the concordance. ``Changed''
-counts a problem with any altered part, wording included.
-
-{\small
-\begin{longtable}{lrrrrr}
-\hline
-Chapter & 4th/3rd & identical & renumbered & changed & new\\
-\hline
-\endhead
-1 Basic Properties & 25/25 & 24 & 0 & 2 parts & 0\\
-2 Numbers of Various Sorts & 28/28 & 27 & 0 & 1 & 0\\
-3 Functions & 28/28 & 27 & 0 & 1 & 0\\
-4 Graphs (+3 appendices) & 23/23 & 21+18 & 0 & 5 & 1 text para.\\
-5 Limits & 42/41 & 34 & 1 & 6 & 1\\
-6 Continuous Functions & 17/16 & 14 & 2 & 2 & 1\\
-7 Three Hard Theorems & 21/20 & 15 & 5 & 0 & 1\\
-8 Least Upper Bounds (+ app.) & 20/20 & 19+4 & 0 & 1 & 0\\
-9 Derivatives & 30/30 & 30 & 0 & 0 & 0\\
-10 Differentiation & 35/33 & 16 & 17 & 0 & 2\\
-11 Significance of the Derivative & 71/67 & 5 & 57 & 2 & 5+2 parts\\
-11 Appendix: Convexity & 13/13 & 3 & 9 & 1 & 1 part\\
-12 Inverse Functions & 27/26 & 16 & 9 & 1 & 1\\
-12 Appendix: Parametric Curves & 10/10 & 7 & 0 & 3 & 1 part\\
-13 Integrals (+ appendix) & 40/40 & 36+5 & 0 & 4 & 1 part\\
-14 Fundamental Theorem & 30/30 & 13 & 14 & 3 & 3 parts\\
-15 Trigonometric Functions & 33/33 & 30 & 0 & 3 & 0\\
-16 $\pi$ is Irrational & 2/2 & 4 parts & 0 & 1 part & 0\\
-17 Planetary Motion & --- & --- & --- & 4 text changes & ---\\
-18 Logarithm and Exponential & 49/49 & 39 & 19 & 5 & 4 parts\\
-19 Integration in Elementary Terms & 49/48 & 42+12 & 42 & 5 & 1+1 part\\
-20 Approximation by Polynomials & 28/21 & 18 & 13 & 3 & 7\\
-21 $e$ is Transcendental & 8/8 & 20 parts & 0 & 1 & 0\\
-22 Infinite Sequences & 33/33 & 20 & 0 & 13 & 1 part\\
-23 Infinite Series & 30/27 & 24 & 20 & 3 & 3+3 parts\\
-24 Uniform Convergence & 31/30 & 26 & 0 & 4 & 1+1 part\\
-25 Complex Numbers & 12/12 & 26 parts & 0 & 6 parts & 0\\
-26 Complex Functions & 10/10 & 24 parts & 0 & 2 & 0\\
-27 Complex Power Series & 19/19 & 65 parts & 5 & 9 & 2\\
-28 Fields & 11/11 & 17 parts & 0 & 2 & 0\\
-29 Construction of $\R$ & 2/2 & 8 parts & 0 & 0 & 0\\
-30 Uniqueness of $\R$ & 5/5 & 9 parts & 0 & 0 & 0\\
-\hline
-\end{longtable}
-}
-
-\subsection{What the comparison showed}
-
-Two things, and they are the reason it was worth doing.
-
-First, \textbf{in twenty-six places the fourth edition makes exactly a
-correction this project had already had to make to the third}. These were found
-independently and years apart, by a reader with page images and a proof
-assistant on one side and by the author revising his own book on the other, and
-they agree item for item. The list is
-Section~\ref{sec:corr-agree}. In about a dozen further places the fourth edition
-adds a hypothesis the Lean statement already carried --- 5-32's nonzero leading
-coefficients, 7-1(v), (vi)'s $a > -1$, 13-15's $a,b > 1$, Theorem 17-4 for a
-general conic, 26-7's $m_i > 0$, 27-18(a) for all $n$ --- so nothing had to
-change.
-
-Second, \textbf{the fourth edition introduces errors of its own}, twelve of
-them, in material that did not exist before; they are
-Section~\ref{sec:corr-fourth}.
-
 \section{Corrections to Spivak}\label{sec:corrections}
 
 In the following places Spivak's statement, as printed, is false or does not
@@ -3473,7 +3290,7 @@ $0.999\ldots$ is the one meant.
 \item[23-6 (\lean{problem6}, \lean{problem6\_strict\_false})]
 The Leibniz estimate $< a_N$ can fail; the sharp statement is
 $\le a_{N+1} \le a_N$. (The fourth edition changes $a_N$ to $a_{N+1}$ but keeps
-the strict inequality --- see Section~\ref{sec:corr-fourth}.)
+the strict inequality, so its form is wrong too.)
 
 \item[23-25(b) (\lean{problem25\_b}, \lean{problem25\_b\_needs\_pos})]
 Needs $1 + a_n > 0$ for the logarithm to make sense.
@@ -3610,124 +3427,44 @@ writes the ratio of successive terms as $((n+1)/n)^2\abs z$ where it should be
 $(n/(n+1))^2\abs z$; the limit $\abs z$, and hence the answer, is unaffected.
 The fourth edition corrects it.
 
-\subsection{Material new in the fourth edition}\label{sec:corr-fourth}
-
-\begin{description}[leftmargin=1.5em,style=nextline,itemsep=3pt]
-
-\item[Chapter 5, the text, p.\ 92 (\lean{Fourth.Chapter05.text\_3000000x})]
-For $f(x) = 3{,}000{,}000x$ the text says $\delta = \eps/3{,}000{,}000$ ensures
-$\abs{f(x) - a} < \eps$; it ensures $\abs{f(x) - 3{,}000{,}000a} < \eps$. (The
-figure reference in Problem 42, ``Figure 19'', should also be Figure 20.)
-
-\item[3-8, the expected answer (\lean{Fourth.Chapter03.problem8}, \lean{problem8\_vacuous})]
-Even with the fourth edition's new wording ``for all $x$ for which this equation
-makes sense'', the expected answer ``$a+d = 0$ or $f = I$'' misses the vacuous
-case $f(x) = (x-1)/(x-1)$.
-
-\item[11-45 (\lean{Fourth.Chapter11.problem45})]
-Needs $n \ge 1$: for $n = 0$ a single zero of $f$ would have to produce a zero
-of $f^{(0)} = f$ in the open interval.
-
-\item[11-59 (\lean{Fourth.Chapter11.problem59}, \lean{problem59\_counterexample})]
-The expected answer $f'' = \tfrac12 + 1/f^3$ fails for the solution $f \equiv 1$.
-What is true is a dichotomy: at every point where $f' \ne 0$ the formula holds;
-at a zero of $f'$ one has $f = 1$ and $f'' \in \{0, 3/2\}$.
-
-\item[Appendix 11, 8(c) (\lean{Fourth.Chapter11Appendix.appendix\_problem8\_c})]
-The fourth edition's strict Jensen inequality fails when all the $x_i$ are
-equal; the hypothesis that they are not all equal is needed.
-
-\item[15-32, the closing remark (\lean{Fourth.Chapter15.problem32\_example\_interval})]
-The interval must lie where the comparison with $y''+y = 0$ is available, i.e.\
-$(n\pi, (n+1)\pi)$ with $n \ge 0$ (the third edition said ``on the
-\emph{positive} horizontal axis''); for $n < 0$ the coefficient $x+1$ is
-eventually negative and the conclusion fails.
-
-\item[Chapter 19, the text, p.\ 395 (\lean{Fourth.Chapter19.wallis\_closed\_form}, \lean{wallis\_closed\_form\_printed\_false})]
-In the new two pages on Wallis' own derivation, the closed form is printed
-$\int_0^1(1-x^2)^n\,dx = \frac{2^n}{2n+1}\frac{(n!)^2}{(2n)!}$; the exponent
-must be $2n$. At $n = 1$ the printed value is $1/3$, whereas
-$\int_0^1(1-x^2)\,dx = 2/3$. The very next display, evaluating the same formula
-at $n = 1/2$, already uses the exponent $2n$.
-
-\item[21-3(c) (\lean{Fourth.Chapter21.problem3\_c\_min})]
-The fourth edition corrects $\max$ to $\min$, exactly as this project's audit had
-predicted, but a smaller inaccuracy survives: the printed inequality is strict,
-while with $c = \min(1,1/M)$ the argument gives only $\ge$.
-
-\item[22-32(a) (\lean{Fourth.Chapter22.problem32\_a\_examples})]
-With $N(n;a,b)$ now counting the terms in the \emph{open} interval, the
-illustrative values $N(2;\tfrac13,\tfrac23) = 2$ and
-$N(4;\tfrac13,\tfrac23) = 3$ are wrong: both counts are $1$. They are the
-correct counts for the closed interval used in the third edition.
-
-\item[23-8 (\lean{Fourth.Chapter23.problem8\_strict\_false})]
-Even the improved Leibniz estimate must be $\le a_{N+1}$, not $< a_{N+1}$: for
-the series $1, 1, 0, 0, \ldots$ and $N = 1$ the error is exactly $a_2 = 1$.
-
-\item[24-11(b) (\lean{Chapter24.problem10\_b}, \lean{Chapter24Audit.problem10\_b'})]
-The displayed inequality is
-$f(1/N) \ge (N/2)\sum_{n\ge\sqrt N}1/n^3$, but the conclusion drawn from it is
-written $f(1/N^2) \ge 1/4$; what the computation gives is $f(1/N) \ge 1/4$,
-which is what the third edition states. Both readings are covered, since
-$f(1/N) \ge 1/4$ is proved for every $N \ge 1$.
-
-\item[27, the answer to ``3(iii)'' (\lean{Fourth.Chapter27.problem3\_ii}, \lean{problem3\_iii})]
-The fourth edition drops the third edition's wrong answer, but its replacement
-is mislabelled: under the heading ``3(iii)'' it computes the radius $2$, which
-is the answer to the fourth edition's 3(ii). With the parts interchanged, its
-own 3(iii) --- $\sum n!z^n/n^n$, radius $e$ --- is left unanswered.
-
-\end{description}
-
-\subsection{Corrections the fourth edition makes independently}
+\subsection{The fourth edition's independent agreement}
 \label{sec:corr-agree}
 
-In each of the following the fourth edition changes exactly what the
-formalization of the third had had to change. Nothing new was needed in Lean:
-the existing statement is already the fourth edition's.
+The strongest external check on the list above is not part of this branch of
+the development at all. In twenty-six of the places listed in
+Section~\ref{sec:corr-third}, Spivak's own fourth edition (2008) changes
+exactly what the formalization of the third had had to change: $\lambda \ge 0$
+in 1-19(a), (d); the degenerate cases of 4-16; the reduced cone--plane equation
+of Appendix 2 to Chapter 4, without the spurious $\alpha^2$;
+$\binom{n+k-1}{k}$ in 10-28; the hypothesis $f'(f^{-1}(x)) \ne 0$ in 12-21;
+$\arccos((a-y)/a)$ and the endpoints $P = (u(a),v(a))$, $Q = (u(b),v(b))$ in
+Appendix 12; the open interval $(0,\pi/2)$ in 14-4(ii); the rewriting of
+15-29(c) so that the $\abs{\cos}$ difficulty cannot arise; the sign in
+15-32(b); the hypothesis $\angle AOB \le \pi/4$ in 16-1(a); the positivity of
+$a$ in the text of Chapter 16; the lower limit $\theta(0)$ in Chapter 17;
+$\sinh x\cosh y + \cosh x\sinh y$ in 18-7(c); $\lim_{\lambda\to\infty}$ in
+19-42(c); the signs of the bounds in 19-46(b); Simpson's factor $(b-a)/6n$ in
+19-48(d); $-2hf'(a)$ in 20-16(d); $\abs{b_j^k} \le 2^kN^{k+1}$ in 20-19(c);
+$c = \min(1,1/M)$ in 21-3(c); the proviso $b_n \ne b$ in 22-25; the Leibniz
+estimate against $a_{N+1}$ in 23-6; $a < 0$ in 24-3(ii); the insufficiency of
+$M \ge \sqrt2$ in 24-17(b); $\tfrac12\log(1+x^2)$ in 27-12(a); and the upper
+limit $n-1$ in 27-17(d).
 
-\begin{center}
-{\small
-\begin{longtable}{lll}
-\hline
-3rd ed. & 4th ed. & The shared correction\\
-\hline
-\endhead
-1-19(a), (d) & 1-19(a), (d) & $\lambda$ must be $\ge 0$\\
-4-16 & 4-16 & the degenerate cases: two lines, one line, a point, $\emptyset$\\
-App.\ 2 to Ch.\ 4 & same & the reduced equation, without the spurious $\alpha^2$\\
-10-28 & 10-30 & $\binom{n+k-1}{k}$ for $\binom{n+k-1}{k-1}$\\
-12-21 & 12-12 & the hypothesis is $f'(f^{-1}(x)) \ne 0$\\
-App.\ 12, 8(d) & App.\ 12, 8(e) & $\arccos((a-y)/a)$\\
-App.\ 12, 9 & App.\ 12, 9 & $P = (u(a),v(a))$, $Q = (u(b),v(b))$\\
-14-4(ii) & 14-3(ii) & the open interval $(0,\pi/2)$\\
-15-29(c) & 15-29(c) & rewritten so the $\abs{\cos}$ difficulty cannot arise\\
-15-32(b) & 15-32(b) & the sign between the brackets is $-$\\
-16-1(a) & 16-1(a) & the hypothesis $\angle AOB \le \pi/4$\\
-Ch.\ 16, text & same & $a^n/n! \to 0$ needs $a$ \emph{positive}\\
-Ch.\ 17, eq.\ $(*)$ & same & the lower limit of the integral is $\theta(0)$\\
-18-7(c) & 18-8(c) & $\sinh x\cosh y + \cosh x\sinh y$\\
-19-42(c) & 19-43(c) & $\lim_{\lambda\to\infty}$\\
-19-46(b) & 19-47(b) & the signs of the bounds\\
-19-48(d) & 19-49(d) & Simpson's factor $(b-a)/6n$\\
-20-16(d) & 20-23(d) & $-2hf'(a)$\\
-20-19(c) & 20-26(c) & $\abs{b_j^k} \le 2^kN^{k+1}$\\
-21-3(c) & 21-3(c) & $c = \min(1, 1/M)$, not $\max$\\
-22-25 & 22-25 & the proviso that $b_n \ne b$\\
-23-6 & 23-8 & the Leibniz estimate is against $a_{N+1}$\\
-24-3(ii) & 24-3(ii) & $\log(x-a)$ needs $a < 0$\\
-24-17(b) & 24-18(b) & $M \ge \sqrt2$ is not enough\\
-27-12(a) & 27-12(a) & the real part is $\tfrac12\log(1+x^2)$\\
-27-17(d) & 27-17(d) & the left sum runs to $n-1$\\
-\hline
-\end{longtable}
-}
-\end{center}
+The two sets of corrections were arrived at independently and years apart --- by
+a reader with page images and a proof assistant on one side, and by the author
+revising his own book on the other --- and they agree item for item. In about a
+dozen further places the fourth edition adds a hypothesis the Lean statement
+already carried (5-32's nonzero leading coefficients, 7-1(v), (vi)'s $a > -1$,
+13-15's $a,b > 1$, Theorem 17-4 for a general conic, 26-7's $m_i > 0$,
+27-18(a) for all $n$), so nothing had to change.
+
+This is a fact about the third-edition corrections, not about any Lean code on
+this branch. The item-by-item table, and the errors the fourth edition
+introduces in material of its own, are on the \texttt{fourth-edition} branch.
 
 \section{Caveats}\label{sec:caveats}
 
-Everything in both editions is formalized. What remains are matters of
+Everything in the book is formalized. What remains are matters of
 modelling, not of coverage.
 
 \begin{itemize}
@@ -3737,15 +3474,12 @@ real elementary expression into such a tower is not formalized.
 \item Drawing problems, and the Appendix to Chapter 19 (whose volumes and areas
 the book never defines), are formalized through their analytic content, as
 described in the relevant sections. The drawing requests of Appendix 12 Problem
-6(b) have no content beyond 6(b) itself. The new Appendix 19 Problem 11(c)
-takes from the Appendix's own ``elementary geometry (and a little fudging)'' the
-single fact that two spherical bands about different axes overlap in a set of
-positive area.
+6(b) have no content beyond 6(b) itself.
 \item Where Spivak's hypotheses are implicit (``$\lim f'/g'$ exists'' in
 l'H\^opital's Rule, the domain on which a logarithm is defined, Lean's
 convention $1/0=0$), they are made explicit hypotheses.
-\item Two results are proved under hypotheses \emph{weaker} than the fourth
-edition's, so that one statement covers both editions:
+\item Two results are proved under hypotheses \emph{weaker} than Spivak's, so
+that one statement covers both editions:
 \lean{Chapter22.problem22\_c} ($c < 1$ rather than $0 < c < 1$) and
 \lean{Chapter23.problem22} ($a_n \ge 0$ rather than $a_n > 0$).
 \end{itemize}
@@ -3759,12 +3493,10 @@ the continuations \lean{ChapterNNProblemsB.lean}, \lean{ChapterNNProblemsC.lean}
 its appendices in \lean{ChapterNNAppendix*.lean}, the audit against the page
 images in \lean{ChapterNNAudit.lean} and \lean{ChapterNNAnswers.lean}, and the
 restatements under Spivak's continuity on $[a,b]$ in \lean{ChapterNNContS.lean}.
-The root module \lean{SpivakCalculus.lean} imports the 129 modules of the third
-edition; \lean{SpivakCalculus/Fourth.lean} imports those and the 29 modules of
-the fourth. Building:
+The root module \lean{SpivakCalculus.lean} imports the 129 modules of the
+development. Building:
 \begin{center}
-\lean{../lakex build +SpivakCalculus} \qquad
-\lean{../lakex build SpivakCalculus.Fourth}
+\lean{../lakex build +SpivakCalculus}
 \end{center}
 Line counts (from \lean{wc -l}):
 
@@ -3934,54 +3666,21 @@ File & Content & Lines\\
 \lean{Verify} & axioms of 148 representative results & 181\\
 \lean{AuditAll} & full axiom audit & 26\\
 \hline
-\lean{Fourth/Chapter01} & 4th-edition text and problems & 94\\
-\lean{Fourth/Chapter02} & 4th-edition text and problems & 93\\
-\lean{Fourth/Chapter03} & 4th-edition text and problems & 60\\
-\lean{Fourth/Chapter04} & 4th-edition text and problems & 473\\
-\lean{Fourth/Chapter05} & 4th-edition text and problems & 423\\
-\lean{Fourth/Chapter06} & 4th-edition text and problems & 74\\
-\lean{Fourth/Chapter07} & 4th-edition text and problems & 142\\
-\lean{Fourth/Chapter08} & 4th-edition text and problems & 104\\
-\lean{Fourth/Chapter10} & 4th-edition text and problems & 155\\
-\lean{Fourth/Chapter11} & 4th-edition text and problems & 794\\
-\lean{Fourth/Chapter11Appendix} & appendix: strict Jensen, gluing convex functions & 271\\
-\lean{Fourth/Chapter12} & 4th-edition text and problems & 111\\
-\lean{Fourth/Chapter12Appendix} & Appendix Problems 3, 8(c) & 146\\
-\lean{Fourth/Chapter13} & 4th-edition text and problems & 414\\
-\lean{Fourth/Chapter14} & 4th-edition text and problems & 237\\
-\lean{Fourth/Chapter15} & 4th-edition text and problems & 144\\
-\lean{Fourth/Chapter16} & 4th-edition text and problems & 55\\
-\lean{Fourth/Chapter17} & 4th-edition text and problems & 77\\
-\lean{Fourth/Chapter18} & 4th-edition text and problems & 231\\
-\lean{Fourth/Chapter19} & 4th-edition text and problems & 318\\
-\lean{Fourth/Chapter20} & the rewritten text; Problems 5(a), 12--16, 19 & 739\\
-\lean{Fourth/Chapter20B} & Problems 9--11 via \lean{ApproxAt} & 1139\\
-\lean{Fourth/Chapter21} & 4th-edition text and problems & 127\\
-\lean{Fourth/Chapter22} & 4th-edition text and problems & 347\\
-\lean{Fourth/Chapter23} & 4th-edition text and problems & 1037\\
-\lean{Fourth/Chapter24} & 4th-edition text and problems & 462\\
-\lean{Fourth/Chapter25} & 4th-edition text and problems & 100\\
-\lean{Fourth/Chapter26} & 4th-edition text and problems & 87\\
-\lean{Fourth/Chapter27} & 4th-edition text and problems & 393\\
 \hline
-\lean{SpivakCalculus.lean} & root module, 3rd edition (129 imports) & 135\\
-\lean{Fourth.lean} & root module, both editions (29 further imports) & 37\\
+\lean{SpivakCalculus.lean} & root module (129 imports) & 135\\
 \hline
-\multicolumn{2}{l}{\textbf{Total}, 160 files} & 115{,}360\\
+\multicolumn{2}{l}{\textbf{Total}, 130 files} & 106{,}476\\
 \hline
 \end{longtable}
 }
 
-\noindent Of these, 130 files and 106{,}476 lines are the third edition and its
-audit; 30 files and 8{,}884 lines are the fourth.
-
-\paragraph{The audit.} \lean{AuditAll.lean} imports both editions and runs
-Lean's \lean{collectAxioms} over every declaration whose name lies in the
-\lean{Spivak} namespace (excluding compiler-generated internal names), failing
-if any of them depends on an axiom other than \lean{propext},
-\lean{Classical.choice} and \lean{Quot.sound}. The result is
+\paragraph{The audit.} \lean{AuditAll.lean} runs Lean's \lean{collectAxioms}
+over every declaration whose name lies in the \lean{Spivak} namespace
+(excluding compiler-generated internal names), failing if any of them depends
+on an axiom other than \lean{propext}, \lean{Classical.choice} and
+\lean{Quot.sound}. The result is
 \begin{center}
-\lean{audited 9068 declarations: all use only}\\ \lean{propext, Classical.choice, Quot.sound}
+\lean{audited 8593 declarations: all use only}\\ \lean{propext, Classical.choice, Quot.sound}
 \end{center}
 In particular no declaration depends on \lean{sorryAx}: there is no
 \lean{sorry} anywhere in the project, nor any \lean{axiom} of its own, nor any
@@ -3998,5 +3697,26 @@ of Section~\ref{sec:conventions}, for computing concrete derivatives, limits and
 integrals. The definitions of limit, continuity, derivative and integral, the
 constructions of $\pi$, $\sin$, $\cos$, $\log$, $\exp$, of the complex numbers
 and of the real numbers, and the proofs of the book's theorems are Spivak's.
+
+\section{The companion \texttt{fourth-edition} branch}\label{sec:fourth-branch}
+
+Everything above describes the third edition (1994) alone, and every problem
+number in this document is a third-edition number.
+
+A companion branch of the repository, \texttt{fourth-edition}, contains
+everything described here and extends the development to the \emph{fourth}
+edition (2008). The fourth edition was compared with the third page by page,
+and its new, changed and rewritten material formalized on top of what is
+described above; the comparison itself is recorded as a per-chapter
+concordance, which gives for every problem and lettered part its fourth-edition
+number, its third-edition number, its status (identical, renumbered, changed,
+new) and the name of the Lean declaration.
+
+That concordance is needed because \emph{the two editions number their problems
+differently}. Renumbering is extensive in some chapters and absent in others,
+so a number used in this document --- 10-28, say, or 19-48(d) --- frequently
+denotes a different problem in the fourth edition. Section~\ref{sec:corr-agree}
+above depends on exactly that translation: the twenty-six corrections the two
+editions share are matched up by the concordance, not by their numbers.
 
 \end{document}
